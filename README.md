@@ -1,2 +1,2 @@
 # jeva
-Demo project based on the SEVA Foundation
+Jake's Seva. Demo app based on the SEVA Foundation
