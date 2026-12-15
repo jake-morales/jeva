@@ -28,15 +28,9 @@ const DEMO_ROLES = [
     where: 'Program staff',
     can: 'Review reports and watch the live dashboard',
   },
-  {
-    key: 'admin',
-    role: 'Admin',
-    email: 'admin@jeva.demo',
-    person: 'Sam Ortega',
-    where: 'Program staff, administrator',
-    can: 'Everything staff can do, plus create accounts',
-  },
 ] as const
+// Admin is deliberately not a one-click role: it can create accounts, so its
+// password is private (ADMIN_PASSWORD, never shipped to the browser).
 
 export default function LoginPage() {
   const { session, initializing } = useAuth()
@@ -106,7 +100,8 @@ export default function LoginPage() {
               ))}
             </ul>
             <p className="mt-3 text-center text-xs text-muted-foreground">
-              Demo accounts share the same live data, so changes you make are seen by the other roles.
+              Demo accounts share the same live data, so changes you make are seen by the other roles. Admin access, which
+              can create accounts, is shared on request.
             </p>
           </section>
         )}

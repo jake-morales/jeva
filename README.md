@@ -51,7 +51,8 @@ npm run dev
 | Variable | Notes |
 |---|---|
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | From the Supabase dashboard (Project Settings → API) |
-| `DEMO_PASSWORD`, `VITE_DEMO_PASSWORD` | One shared password for the demo accounts. The `VITE_` copy powers the one-click demo buttons on the sign-in page |
+| `DEMO_PASSWORD`, `VITE_DEMO_PASSWORD` | Password for the partner and staff demo accounts. It is **public**: the `VITE_` copy is built into the app for the one-click demo buttons |
+| `ADMIN_PASSWORD` | Password for `admin@jeva.demo` only. It is **private** and never `VITE_`-prefixed, because admins can create accounts |
 | `SUPABASE_SECRET_KEY` | **Server-side only.** Used by the seed script. Never give it a `VITE_` prefix |
 
 ### Database
@@ -65,20 +66,22 @@ npm run seed -- --reset # wipe reports and files, then seed again
 
 The seed signs in as each demo user and creates the reports through the same RPCs the app uses. It then backdates timestamps so the dashboard has a believable history.
 
-Demo accounts (all share `DEMO_PASSWORD`):
+Demo accounts:
 
-| Email | Role | Organization |
-|---|---|---|
-| `partner@jeva.demo` | Partner | Himalaya Sight Collective, Nepal |
-| `partner.kaveri@jeva.demo` | Partner | Kaveri Vision Trust, India |
-| `partner.lagoclaro@jeva.demo` | Partner | Lago Claro Eye Clinic, Guatemala |
-| `staff@jeva.demo` | Staff | |
-| `admin@jeva.demo` | Admin | |
+| Email | Role | Organization | Password |
+|---|---|---|---|
+| `partner@jeva.demo` | Partner | Himalaya Sight Collective, Nepal | `DEMO_PASSWORD` (one-click on sign-in) |
+| `partner.kaveri@jeva.demo` | Partner | Kaveri Vision Trust, India | `DEMO_PASSWORD` |
+| `partner.lagoclaro@jeva.demo` | Partner | Lago Claro Eye Clinic, Guatemala | `DEMO_PASSWORD` |
+| `staff@jeva.demo` | Staff | | `DEMO_PASSWORD` (one-click on sign-in) |
+| `admin@jeva.demo` | Admin | | `ADMIN_PASSWORD`, private and shared on request |
+
+Partner and staff are open to anyone on purpose: visitors can create reports and move them through review, and `npm run seed -- --reset` restores the sample data. Admin is not one-click, because it can create accounts.
 
 ## Deploy (Vercel)
 
 1. Import the repository in Vercel. The framework preset is Vite, and `vercel.json` already has the SPA rewrite.
-2. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_DEMO_PASSWORD` as environment variables. Do **not** add the secret key.
+2. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_DEMO_PASSWORD` as environment variables. Do **not** add `SUPABASE_SECRET_KEY` or `ADMIN_PASSWORD`: neither is needed by the app.
 3. In Supabase → Authentication → URL Configuration, set the Site URL to the Vercel domain and add `https://<domain>/update-password` to the Redirect URLs, so that password-reset links work.
 
 ## Project layout

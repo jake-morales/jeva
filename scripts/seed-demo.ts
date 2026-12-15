@@ -4,7 +4,10 @@
 //   npm run seed -- --reset   delete all reports + files first, then re-seed
 //
 // Needs in .env.local: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY,
-// SUPABASE_SECRET_KEY (server-side only) and DEMO_PASSWORD.
+// SUPABASE_SECRET_KEY (server-side only), DEMO_PASSWORD (partner + staff demo
+// accounts; public, because the sign-in page's demo buttons use it) and
+// ADMIN_PASSWORD (admin demo account; private, so strangers can't create accounts).
+// Re-running without --reset only syncs users and passwords: existing reports are kept.
 //
 // Users are created through the Auth admin API (secret key). Reports are then
 // driven through the REAL workflow: each step signs in as the partner or staff
@@ -24,12 +27,19 @@ type Client = SupabaseClient<Database>
 const url = process.env.VITE_SUPABASE_URL
 const publishableKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
 const secretKey = process.env.SUPABASE_SECRET_KEY
-const password = process.env.DEMO_PASSWORD
+const demoPassword = process.env.DEMO_PASSWORD
+const adminPassword = process.env.ADMIN_PASSWORD
 
-if (!url || !publishableKey || !secretKey || !password) {
-  console.error('Missing env. Need VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, DEMO_PASSWORD in .env.local')
+if (!url || !publishableKey || !secretKey || !demoPassword || !adminPassword) {
+  console.error('Missing env. Need VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, DEMO_PASSWORD, ADMIN_PASSWORD in .env.local')
   process.exit(1)
 }
+if (adminPassword === demoPassword) {
+  console.error('ADMIN_PASSWORD must differ from DEMO_PASSWORD: the demo password is public.')
+  process.exit(1)
+}
+
+const passwordFor = (u: { role: string }) => (u.role === 'admin' ? adminPassword! : demoPassword!)
 
 const admin = createClient<Database>(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
 
@@ -100,7 +110,7 @@ async function ensureUsers(): Promise<Map<string, string>> {
     const existing = list.users.find((x) => x.email === u.email)
 
     if (existing) {
-      const { error: updErr } = await admin.auth.admin.updateUserById(existing.id, { password, app_metadata })
+      const { error: updErr } = await admin.auth.admin.updateUserById(existing.id, { password: passwordFor(u), app_metadata })
       if (updErr) throw updErr
       // keep the profile in sync with app_metadata
       const { error: profErr } = await admin.from('profiles')
@@ -111,7 +121,7 @@ async function ensureUsers(): Promise<Map<string, string>> {
       console.log(`  user exists  ${u.email}`)
     } else {
       const { data, error: createErr } = await admin.auth.admin.createUser({
-        email: u.email, password, email_confirm: true, app_metadata, user_metadata: { full_name: u.full_name },
+        email: u.email, password: passwordFor(u), email_confirm: true, app_metadata, user_metadata: { full_name: u.full_name },
       })
       if (createErr || !data.user) throw createErr ?? new Error('createUser returned no user')
       ids.set(u.key, data.user.id)
@@ -127,7 +137,7 @@ async function as(key: string): Promise<Client> {
   if (cached) return cached
   const user = USERS.find((u) => u.key === key)!
   const client = createClient<Database>(url!, publishableKey!, { auth: { persistSession: false, autoRefreshToken: false } })
-  const { error } = await client.auth.signInWithPassword({ email: user.email, password: password! })
+  const { error } = await client.auth.signInWithPassword({ email: user.email, password: passwordFor(user) })
   if (error) throw new Error(`sign in as ${user.email}: ${error.message}`)
   sessions.set(key, client)
   return client
