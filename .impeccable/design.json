@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T00:00:00Z",
+  "title": "Design System: JEVA",
+  "extensions": {
+    "colorMeta": {
+      "plum": { "role": "primary", "displayName": "SEVA Plum", "canonical": "#801a50", "source": "src/index.css --seva-plum / --primary", "tonalRamp": ["#1f000d", "#460b2a", "#71244a", "#9f3e6c", "#c4658f", "#e391b3", "#ffbad5", "#ffdcf2"] },
+      "plum-deep": { "role": "primary", "displayName": "Deep Plum", "canonical": "#5e1239", "source": "src/index.css --seva-plum-deep", "tonalRamp": ["#1b010d", "#401429", "#692e48", "#95496a", "#b96e8d", "#d998b1", "#f7bfd4", "#ffe0f1"] },
+      "ground": { "role": "neutral", "displayName": "Ground", "canonical": "#ffffff", "source": "--background / --card / --popover" },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1f1a1d", "source": "--foreground", "tonalRamp": ["#0d0a0c", "#292527", "#484346", "#6a6468", "#8d878b", "#b1acaf", "#d4cfd2", "#f1edef"] },
+      "muted-ink": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#6b6166", "source": "--muted-foreground", "tonalRamp": ["#0e0a0c", "#2a2527", "#4a4346", "#6c6368", "#90868b", "#b3abaf", "#d6cfd2", "#f2edef"] },
+      "wash": { "role": "neutral", "displayName": "Wash", "canonical": "#f6f3f5", "source": "--muted / --secondary" },
+      "plum-wash": { "role": "neutral", "displayName": "Plum Wash", "canonical": "#f6eef2", "source": "--accent" },
+      "rail": { "role": "neutral", "displayName": "Rail", "canonical": "#fbf9fa", "source": "--sidebar" },
+      "rail-active": { "role": "neutral", "displayName": "Rail Active", "canonical": "#f3ebef", "source": "--sidebar-accent" },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#e7e1e4", "source": "--border" },
+      "rail-hairline": { "role": "neutral", "displayName": "Rail Hairline", "canonical": "#ece6e9", "source": "--sidebar-border" },
+      "field-edge": { "role": "neutral", "displayName": "Field Edge", "canonical": "#d9d1d5", "source": "--input" },
+      "error": { "role": "error", "displayName": "Error", "canonical": "#b42318", "source": "--destructive", "tonalRamp": ["#260000", "#520000", "#81130b", "#b42e22", "#da5b4b", "#f88b7a", "#ffb5a7", "#ffd9cc"] },
+      "status-submitting-fg": { "role": "status", "displayName": "Draft text", "canonical": "#5d5458" },
+      "status-submitting-bg": { "role": "status", "displayName": "Draft wash", "canonical": "#f4f1f3" },
+      "status-submitted-fg": { "role": "status", "displayName": "Submitted text", "canonical": "#801a50" },
+      "status-submitted-bg": { "role": "status", "displayName": "Submitted wash", "canonical": "#f7e9f0" },
+      "status-review-fg": { "role": "status", "displayName": "Under review text", "canonical": "#9a4a00" },
+      "status-review-bg": { "role": "status", "displayName": "Under review wash", "canonical": "#fff2e0" },
+      "status-approved-fg": { "role": "status", "displayName": "Approved text", "canonical": "#17663c" },
+      "status-approved-bg": { "role": "status", "displayName": "Approved wash", "canonical": "#e6f4ec" },
+      "status-changes-fg": { "role": "status", "displayName": "Attention orange (changes requested text)", "canonical": "#b93a0e", "tonalRamp": ["#240000", "#4f0300", "#7d1d00", "#af3810", "#d56241", "#f29073", "#ffb9a1", "#ffdcc7"] },
+      "status-changes-bg": { "role": "status", "displayName": "Changes requested wash", "canonical": "#fff0e9" },
+      "status-rejected-fg": { "role": "status", "displayName": "Rejected text", "canonical": "#a3135f" },
+      "status-rejected-bg": { "role": "status", "displayName": "Rejected wash", "canonical": "#fbe9f2" },
+      "chart-submitted": { "role": "chart", "displayName": "Submitted fill (violet-plum)", "canonical": "#7a4a8c", "tonalRamp": ["#14031b", "#34193e", "#583465", "#7e5190", "#a275b3", "#c49dd3", "#e3c4f0", "#fee4ff"] },
+      "chart-review": { "role": "chart", "displayName": "Review fill (amber, under 3:1 on white)", "canonical": "#f0a020", "tonalRamp": ["#1d0200", "#431900", "#6c3500", "#995200", "#bd7800", "#dca154", "#f8c78b", "#ffe7b6"] },
+      "chart-approved": { "role": "chart", "displayName": "Approved fill", "canonical": "#2f8f5b", "tonalRamp": ["#001202", "#003115", "#00532e", "#1a7949", "#4c9c6d", "#7ebf96", "#abe0bd", "#d0fbde"] },
+      "chart-changes": { "role": "chart", "displayName": "Changes fill (SEVA sunrise)", "canonical": "#e8451a", "tonalRamp": ["#290000", "#560000", "#870000", "#bc1f00", "#e25331", "#ff8669", "#ffb399", "#ffd7c1"] },
+      "chart-rejected": { "role": "chart", "displayName": "Rejected fill (magenta)", "canonical": "#d6338a", "tonalRamp": ["#26000f", "#51002c", "#81004c", "#b31470", "#da4c93", "#f880b6", "#ffadd8", "#ffd2f4"] },
+      "chart-submitting": { "role": "chart", "displayName": "Draft fill (neutral)", "canonical": "#c9c1c5" }
+    },
+    "typographyMeta": {
+      "wordmark": { "displayName": "Wordmark", "purpose": "The plain letterspaced JEVA mark in plum; 24px on login, 18px in the rail. Not a logo." },
+      "headline": { "displayName": "Page title", "purpose": "PageHeader h1, one per screen; 20px, 24px from md." },
+      "title": { "displayName": "Section title", "purpose": "Section h2s on dashboard and detail pages, followed by a 14px muted description." },
+      "body": { "displayName": "Body", "purpose": "Tables, rows, nav, buttons, callouts." },
+      "label": { "displayName": "Label", "purpose": "Badges, metadata, count chips, helper text." },
+      "code": { "displayName": "Code", "purpose": "Report codes (HSC-26Q3) and one-time passwords only." }
+    },
+    "shadows": [
+      { "name": "shadow-md", "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)", "purpose": "Select menus and dropdown content, paired with ring-1 ring-foreground/10." },
+      { "name": "shadow-lg", "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)", "purpose": "Dropdown sub-menus." },
+      { "name": "surface-ring", "value": "0 0 0 1px color-mix(in oklab, #1f1a1d 10%, transparent)", "purpose": "Card and Dialog edge in place of a shadow." }
+    ],
+    "focus": [
+      { "name": "control-ring", "value": "border-color: #801a50; box-shadow: 0 0 0 3px color-mix(in oklab, #801a50 50%, transparent)", "purpose": "Buttons, inputs, selects (focus-visible:ring-3 ring-ring/50)." },
+      { "name": "row-outline", "value": "outline: 2px solid #801a50; outline-offset: -2px", "purpose": "Linked list rows and chart segments." },
+      { "name": "invalid-ring", "value": "border-color: #b42318; box-shadow: 0 0 0 3px color-mix(in oklab, #b42318 20%, transparent)", "purpose": "aria-invalid fields." }
+    ],
+    "motion": [
+      { "name": "color-transition", "value": "transition-colors 150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Hover on nav, rows, tabs, buttons." },
+      { "name": "popover-in", "value": "100ms fade/zoom/slide (tw-animate-css)", "purpose": "Menus, selects, dialogs, tooltips." },
+      { "name": "press", "value": "translateY(1px) on :active", "purpose": "Buttons." },
+      { "name": "arrow-nudge", "value": "translateX(2px) on group hover", "purpose": "Demo-role arrow on login." },
+      { "name": "live-ping", "value": "animate-ping on an approved-green dot; hidden under prefers-reduced-motion", "purpose": "Dashboard realtime indicator." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px", "purpose": "Rail appears; gutters 32px; headline 24px." },
+      { "name": "lg", "value": "1024px", "purpose": "Report detail gains 340px sticky side panel." },
+      { "name": "xl", "value": "1280px", "purpose": "Dashboard gains 380px sticky activity column." }
+    ],
+    "layout": {
+      "railWidth": "232px",
+      "loginColumn": "420px",
+      "detailAside": "340px",
+      "dashboardAside": "380px"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Plum fill, one per panel; full width as the side panel's action.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Send for review</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:32px; padding:0 10px; border:1px solid transparent; border-radius:8px; font:500 14px/1 'Geist Variable', sans-serif; cursor:pointer; transition:background-color 150ms, box-shadow 150ms; outline:none; } .ds-btn-primary { background:#801a50; color:#fff; } .ds-btn-primary:hover { background:color-mix(in oklab, #801a50 80%, transparent); } .ds-btn-primary:focus-visible { border-color:#801a50; box-shadow:0 0 0 3px color-mix(in oklab, #801a50 50%, transparent); } .ds-btn-primary:active { transform:translateY(1px); } .ds-btn-primary:disabled { opacity:.5; pointer-events:none; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions and Retry.",
+      "html": "<button class=\"ds-btn-outline\">Retry</button>",
+      "css": ".ds-btn-outline { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 10px; border:1px solid #e7e1e4; border-radius:8px; background:#fff; color:#1f1a1d; font:500 14px/1 'Geist Variable', sans-serif; cursor:pointer; outline:none; transition:background-color 150ms; } .ds-btn-outline:hover { background:#f6f3f5; } .ds-btn-outline:focus-visible { border-color:#801a50; box-shadow:0 0 0 3px color-mix(in oklab, #801a50 50%, transparent); } .ds-btn-outline:active { transform:translateY(1px); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "32px field with plum focus ring and error ring when invalid.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search reports\" />",
+      "css": ".ds-input { height:32px; width:240px; padding:4px 10px; border:1px solid #d9d1d5; border-radius:8px; background:transparent; color:#1f1a1d; font:400 14px/1.4 'Geist Variable', sans-serif; caret-color:#801a50; outline:none; transition:border-color 150ms, box-shadow 150ms; } .ds-input::placeholder { color:#6b6166; } .ds-input:focus-visible { border-color:#801a50; box-shadow:0 0 0 3px color-mix(in oklab, #801a50 50%, transparent); } .ds-input[aria-invalid=true] { border-color:#b42318; box-shadow:0 0 0 3px color-mix(in oklab, #b42318 20%, transparent); }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "Colour, icon and (for drafts) dashed border; never colour alone.",
+      "html": "<span class=\"ds-badge ds-badge-review\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>Under review</span> <span class=\"ds-badge ds-badge-draft\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"3 3\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg>Submitting</span>",
+      "css": ".ds-badge { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; padding:2px 10px; border:1px solid; border-radius:9999px; font:500 12px/16px 'Geist Variable', sans-serif; } .ds-badge-review { color:#9a4a00; background:#fff2e0; border-color:color-mix(in oklab, #9a4a00 28%, transparent); } .ds-badge-draft { color:#5d5458; background:#f4f1f3; border-color:color-mix(in oklab, #5d5458 28%, transparent); border-style:dashed; }"
+    },
+    {
+      "name": "Rail Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Left-rail link on the 232px rail; active and hover share Rail Active.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-nav ds-nav-active\" href=\"#\">Reports</a><a class=\"ds-nav\" href=\"#\">Accounts</a></nav>",
+      "css": ".ds-rail { width:232px; padding:12px; background:#fbf9fa; border-right:1px solid #ece6e9; display:flex; flex-direction:column; gap:4px; } .ds-nav { display:flex; align-items:center; gap:10px; padding:6px 10px; border-radius:6.4px; color:#6b6166; font:500 14px/20px 'Geist Variable', sans-serif; text-decoration:none; transition:background-color 150ms, color 150ms; outline:none; } .ds-nav:hover, .ds-nav-active { background:#f3ebef; color:#5e1239; } .ds-nav:focus-visible { box-shadow:0 0 0 3px color-mix(in oklab, #801a50 50%, transparent); }"
+    },
+    {
+      "name": "Underline Tabs with Counts",
+      "kind": "nav",
+      "refersTo": "count-chip-active",
+      "description": "Status filter tabs on the reports page header hairline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" aria-selected=\"true\">Needs action <span class=\"ds-count\">3</span></button><button class=\"ds-tab\" aria-selected=\"false\">All <span class=\"ds-count\">13</span></button></div>",
+      "css": ".ds-tabs { display:flex; gap:20px; border-bottom:1px solid #e7e1e4; } .ds-tab { display:flex; align-items:center; gap:6px; padding:0 0 12px; background:none; border:0; border-bottom:2px solid transparent; color:#6b6166; font:500 14px/20px 'Geist Variable', sans-serif; cursor:pointer; outline:none; } .ds-tab:hover { color:#1f1a1d; } .ds-tab[aria-selected=true] { color:#1f1a1d; border-bottom-color:#801a50; } .ds-tab:focus-visible { box-shadow:0 0 0 3px color-mix(in oklab, #801a50 50%, transparent); } .ds-count { padding:0 6px; border-radius:9999px; background:#f6f3f5; color:#6b6166; font:500 12px/16px 'Geist Variable', sans-serif; font-variant-numeric:tabular-nums; } .ds-tab[aria-selected=true] .ds-count { background:#f6eef2; color:#5e1239; }"
+    },
+    {
+      "name": "Next-step Callout",
+      "kind": "card",
+      "refersTo": "data-panel",
+      "description": "Top of the detail side panel; status-tinted when the partner must act or a decision comment exists.",
+      "html": "<div class=\"ds-callout\"><p class=\"ds-callout-next\">Read the reviewer’s comment, reopen the report, update the files and send it again.</p><figure class=\"ds-callout-quote\"><blockquote>Please add the Q3 outreach figures.</blockquote><figcaption>Dana Whitfield, 12 Dec 2026</figcaption></figure></div>",
+      "css": ".ds-callout { padding:16px; border:1px solid color-mix(in oklab, #b93a0e 25%, transparent); border-radius:8px; background:#fff0e9; color:#1f1a1d; font:400 14px/20px 'Geist Variable', sans-serif; max-width:340px; } .ds-callout-next { margin:0; font-weight:500; } .ds-callout-quote { margin:12px 0 0; padding-top:12px; border-top:1px solid color-mix(in oklab, #b93a0e 20%, transparent); } .ds-callout-quote blockquote { margin:0; line-height:1.625; } .ds-callout-quote figcaption { margin-top:6px; font-size:12px; color:#6b6166; }"
+    },
+    {
+      "name": "Pipeline Bar",
+      "kind": "custom",
+      "description": "One-scale stacked bar of report status with a counted legend.",
+      "html": "<div class=\"ds-pipe\"><span style=\"flex:2;background:#c9c1c5\"></span><span style=\"flex:3;background:#7a4a8c\"></span><span style=\"flex:2;background:#f0a020\"></span><span style=\"flex:1;background:#e8451a\"></span><span style=\"flex:4;background:#2f8f5b\"></span><span style=\"flex:1;background:#d6338a\"></span></div><ul class=\"ds-legend\"><li><i style=\"background:#7a4a8c\"></i>Submitted <b>3</b></li><li><i style=\"background:#f0a020\"></i>Under review <b>2</b></li><li><i style=\"background:#2f8f5b\"></i>Approved <b>4</b></li></ul>",
+      "css": ".ds-pipe { display:flex; gap:2px; height:40px; width:100%; } .ds-pipe span { min-width:6px; height:100%; transition:opacity 150ms; } .ds-pipe span:hover { opacity:.85; } .ds-legend { display:flex; flex-wrap:wrap; gap:8px 24px; margin:12px 0 0; padding:0; list-style:none; font:400 14px/20px 'Geist Variable', sans-serif; color:#6b6166; } .ds-legend li { display:inline-flex; align-items:center; gap:8px; } .ds-legend i { width:10px; height:10px; border-radius:4.8px; } .ds-legend b { color:#1f1a1d; font-weight:600; font-variant-numeric:tabular-nums; }"
+    },
+    {
+      "name": "Data Table",
+      "kind": "card",
+      "refersTo": "data-panel",
+      "description": "Bordered 8px table with washed header and hairline rows.",
+      "html": "<div class=\"ds-table-wrap\"><table class=\"ds-table\"><thead><tr><th>Report</th><th>Period</th><th class=\"r\">Updated</th></tr></thead><tbody><tr><td><a href=\"#\">Q3 narrative and financials</a><div class=\"code\">HSC-26Q3</div></td><td>2026 Q3</td><td class=\"r muted\">2 days ago</td></tr></tbody></table></div>",
+      "css": ".ds-table-wrap { border:1px solid #e7e1e4; border-radius:8px; overflow:hidden; } .ds-table { width:100%; border-collapse:collapse; font:400 14px/20px 'Geist Variable', sans-serif; color:#1f1a1d; } .ds-table thead { background:color-mix(in oklab, #f6f3f5 50%, transparent); } .ds-table th { padding:10px 16px; text-align:left; font-weight:500; color:#6b6166; border-bottom:1px solid #e7e1e4; } .ds-table td { padding:12px 16px; font-variant-numeric:tabular-nums; } .ds-table tbody tr:hover { background:color-mix(in oklab, #f6f3f5 50%, transparent); } .ds-table a { color:#1f1a1d; font-weight:500; text-decoration:none; } .ds-table a:hover { color:#801a50; } .ds-table a:focus-visible { text-decoration:underline; outline:none; } .ds-table .code { margin-top:2px; font:400 12px/16px ui-monospace, SFMono-Regular, Menlo, monospace; color:#6b6166; } .ds-table .r { text-align:right; } .ds-table .muted { color:#6b6166; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Status Ledger",
+    "overview": "JEVA is a calm, data-honest admin tool in which a report's status is always the clearest thing on screen. It follows the category standard (the left-rail admin app) and holds it to the Stripe Dashboard bar: white ground, hairline borders, dense but readable tables, detail pages with a sticky side panel. The brand comes from the pinned SEVA palette alone. Plum carries identity and primary action, and every other hue in the system belongs to a report status. Neutrals are tinted very slightly toward plum, so the greys feel warm instead of the blue-grey of generic SaaS.\n\nThe system rejects decoration. There is no hero imagery, no gradients, no illustration and no logo. The wordmark is plain letterspaced type, so JEVA can never be mistaken for an official SEVA product (`src/components/jeva-mark.tsx`). Depth comes from 1px borders and pale tonal washes. The only drop shadows are on floating menus.\n\nStatus is encoded three ways everywhere: colour, a fixed Lucide icon and, for drafts, a dashed outline (`src/components/status-badge.tsx`). It always uses the same words, taken from `STATUS_META` and `statusVerb` in `src/lib/status.ts`.",
+    "keyCharacteristics": [
+      "White ground with plum-tinted neutrals and 1px hairlines (#e7e1e4).",
+      "Plum (#801a50) for the wordmark, primary buttons, focus rings, active tabs and links.",
+      "One colour family per status, split into text/icon tokens (`--status-*-fg/bg`) and chart fills (`--chart-*`).",
+      "Geist Variable at a compact 12/14/16/20/24px ramp with tabular numerals on every figure.",
+      "8px radius on controls and panels, and pill shapes only for status and counts.",
+      "Every chart carries visible counts plus a table or list, and never relies on colour alone."
+    ],
+    "rules": [
+      { "name": "The Status Owns Colour Rule", "body": "Apart from plum for brand and action, and red for errors, every hue on screen means a report status. Audit test: any coloured element that is not plum, error red or a `--status-*`/`--chart-*` token is drift.", "section": "colors" },
+      { "name": "The Two-Token Rule", "body": "Text and icons use `--status-*-fg`. Filled marks use `STATUS_FILL`. Never set text in a chart fill, because amber and magenta fills fail contrast as text.", "section": "colors" },
+      { "name": "The Attention Orange Rule", "body": "The changes-requested orange (#b93a0e as text) also marks anything that needs the partner's action: a missing document, the \"changes requested\" note in a table row, and any queue wait of seven days or more.", "section": "colors" },
+      { "name": "The Tabular Figures Rule", "body": "Every count, period, duration and code gets the `.tabular` class (`font-variant-numeric: tabular-nums`), so numbers align in columns and do not jitter during realtime updates.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "Headings, buttons and labels are sentence case (\"Send for review\", \"Or try a demo role\"). There is no uppercase eyebrow text anywhere in the app.", "section": "typography" },
+      { "name": "The Floating-Only Shadow Rule", "body": "A shadow means the element floats above the page (menus, selects). Panels, cards, tables and callouts are never shadowed.", "section": "elevation" },
+      { "name": "The Dashed Means Draft Rule", "body": "A dashed outline only ever means \"not yet done\": the Submitting badge and unmet checklist items in the submit panel.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do take status words from `STATUS_META`/`statusVerb` in `src/lib/status.ts`, the same everywhere.",
+      "Do pair every status colour with its icon, and pair drafts with a dashed border.",
+      "Do use `--status-*-fg` for status text and icons, and `STATUS_FILL` (`--chart-*`) for bars and swatches.",
+      "Do show counts next to every chart mark, and back every chart with a table or list.",
+      "Do put `.tabular` on every number.",
+      "Do keep primary actions plum (#801a50), with one per panel.",
+      "Do separate surfaces with 1px hairlines (#e7e1e4) and pale washes.",
+      "Do keep the independence line \"Not an official SEVA tool\" on the login page."
+    ],
+    "donts": [
+      "Don't use SEVA's logo, marks, Gotham or official copy. The wordmark stays plain letterspaced text.",
+      "Don't introduce hues outside plum, error red and the status families.",
+      "Don't set text in a chart fill, especially amber #f0a020 or magenta #d6338a.",
+      "Don't shadow panels, cards or tables. Shadows are for floating menus only.",
+      "Don't pre-select a review decision.",
+      "Don't add uppercase kickers, eyebrows, gradients or decorative illustration.",
+      "Don't use unicode glyphs as icons. Use Lucide SVGs, sized 14 to 16px."
+    ]
+  }
+}

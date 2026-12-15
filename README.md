@@ -1,2 +1,100 @@
-# jeva
-Jake's Seva. Demo app based on the SEVA Foundation
+# JEVA
+
+Jake's Seva: a partner-reporting workflow app built as a demo for a role at SEVA Foundation. JEVA is an independent project. It is not an official SEVA tool, and the partner organizations and reports in it are fictional.
+
+Partner eye-care programs send the foundation a **narrative** (Word) and a **financial report** (Excel) each period. Program staff review each report and approve it, reject it or ask for changes. Staff and admins watch the queue on a live dashboard.
+
+**Stack:** React 19 + Vite + TypeScript, Tailwind v4 + shadcn/ui, [Supabase UI Library](https://supabase.com/ui) blocks, and Supabase (Auth, Postgres + RLS, Storage, Realtime, Edge Functions). Hosted on Vercel.
+
+## Roles and workflow
+
+| Role | Can |
+|---|---|
+| **Partner** | Create reports for their own organization, attach files while the report is a draft, send it for review, and reopen it when changes are requested |
+| **Staff** | See every partner's reports, start reviews, decide (a comment is required to reject or request changes), and watch the live dashboard |
+| **Admin** | Everything staff can do, plus create accounts. There is no public sign-up |
+
+```
+submitting ──submit──▶ submitted ──start review──▶ under review ──decide──▶ approved
+     ▲                                                              ├──────▶ rejected
+     └───────────────reopen──────── changes requested ◀─────────────┘
+```
+
+Every transition writes a row to `report_status_events`. The report page shows that history as a timeline, with how long the report sat in each status.
+
+## How Supabase is used
+
+| Feature | Where |
+|---|---|
+| **Auth** | Email and password sign-in using the UI Library `password-based-auth` block. Sign-up is disabled. Role and organization live in `app_metadata`, which users cannot edit, and a trigger syncs them into `profiles` |
+| **Postgres + RLS** | Reads are scoped by RLS: partners see only their organization, and staff see everything. Security-definer helpers live in a `private` schema |
+| **Workflow as RPCs** | `create_report`, `submit_report`, `reopen_report`, `start_review` and `decide_report` are Postgres functions. Clients have **no** INSERT or UPDATE grant on `reports`, so every status change goes through a function that checks the role, organization and current status in one place |
+| **Storage** | A private `report-files` bucket with paths `{org}/{report}/{kind}/{file}`. Storage policies reuse the same org check. Uploads go through the UI Library `dropzone` block, and downloads use 60-second signed URLs |
+| **Realtime** | `postgres_changes` on `reports` and `report_status_events` keeps the dashboard, lists and report pages current without a refresh. RLS applies, so partners only receive their own organization's rows. The `realtime-avatar-stack` block shows which staff are viewing a report |
+| **Edge Function** | `admin-create-user` checks that the caller is an admin, then creates the user with the secret key. That key never reaches the browser |
+| **Views** | `report_status_counts` and `report_turnaround` are `security_invoker` views, so RLS still applies to them |
+
+### The security model in one paragraph
+
+RLS decides what each user can *read*. A few explicit Postgres functions decide what each user can *do*: they are the only way to change a report's status, and direct writes are revoked. The one action that needs elevated privileges, creating a user, runs server-side in an Edge Function. Business rules therefore live in five small functions that are easy to read, and a client cannot get around them, whether it is the React app, curl or the browser console. `supabase/tests/workflow_security.sql` checks this with 23 assertions covering cross-organization reads, forbidden transitions, missing comments and anonymous access, then rolls everything back.
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env.local   # fill in the values (see below)
+npm run dev
+```
+
+`.env.local`:
+
+| Variable | Notes |
+|---|---|
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | From the Supabase dashboard (Project Settings → API) |
+| `DEMO_PASSWORD`, `VITE_DEMO_PASSWORD` | Password for the partner and staff demo accounts. It is **public**: the `VITE_` copy is built into the app for the one-click demo buttons |
+| `ADMIN_PASSWORD` | Password for `admin@jeva.demo` only. It is **private** and never `VITE_`-prefixed, because admins can create accounts |
+| `SUPABASE_SECRET_KEY` | **Server-side only.** Used by the seed script. Never give it a `VITE_` prefix |
+
+### Database
+
+The migrations are in `supabase/migrations/`. Apply them with the Supabase CLI (`npx supabase db push`) or the Supabase MCP server. Then seed the demo:
+
+```bash
+npm run seed            # 5 demo users, 3 partner orgs, 13 reports with real .docx/.xlsx files
+npm run seed -- --reset # wipe reports and files, then seed again
+```
+
+The seed signs in as each demo user and creates the reports through the same RPCs the app uses. It then backdates timestamps so the dashboard has a believable history.
+
+Demo accounts:
+
+| Email | Role | Organization | Password |
+|---|---|---|---|
+| `partner@jeva.demo` | Partner | Himalaya Sight Collective, Nepal | `DEMO_PASSWORD` (one-click on sign-in) |
+| `partner.kaveri@jeva.demo` | Partner | Kaveri Vision Trust, India | `DEMO_PASSWORD` |
+| `partner.lagoclaro@jeva.demo` | Partner | Lago Claro Eye Clinic, Guatemala | `DEMO_PASSWORD` |
+| `staff@jeva.demo` | Staff | | `DEMO_PASSWORD` (one-click on sign-in) |
+| `admin@jeva.demo` | Admin | | `ADMIN_PASSWORD`, private and shared on request |
+
+Partner and staff are open to anyone on purpose: visitors can create reports and move them through review, and `npm run seed -- --reset` restores the sample data. Admin is not one-click, because it can create accounts.
+
+## Deploy (Vercel)
+
+1. Import the repository in Vercel. The framework preset is Vite, and `vercel.json` already has the SPA rewrite.
+2. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_DEMO_PASSWORD` as environment variables. Do **not** add `SUPABASE_SECRET_KEY` or `ADMIN_PASSWORD`: neither is needed by the app.
+3. In Supabase → Authentication → URL Configuration, set the Site URL to the Vercel domain and add `https://<domain>/update-password` to the Redirect URLs, so that password-reset links work.
+
+## Project layout
+
+```
+src/
+  routes/          login, reports, report-new, report-detail, dashboard, accounts
+  components/      app shell, status badge, document uploader, Supabase UI blocks, shadcn/ui
+  lib/             supabase client, auth context, queries + realtime, status vocabulary
+  types/database.ts  generated from the schema
+supabase/
+  migrations/      schema, RLS, workflow RPCs, storage, realtime + dashboard views
+  functions/admin-create-user/
+  tests/workflow_security.sql
+scripts/seed-demo.ts
+```

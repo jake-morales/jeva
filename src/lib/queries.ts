@@ -1,0 +1,247 @@
+import { useEffect } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+
+import { supabase } from '@/lib/supabase/client'
+import type { ReportStatus } from '@/lib/status'
+import type { Tables } from '@/types/database'
+
+// ---------------------------------------------------------------------------
+// Shapes
+// ---------------------------------------------------------------------------
+
+type PersonRef = Pick<Tables<'profiles'>, 'id' | 'full_name' | 'email' | 'role'> | null
+type OrgRef = Pick<Tables<'organizations'>, 'id' | 'name' | 'country'> | null
+
+export type ReportListItem = Tables<'reports'> & {
+  organization: OrgRef
+  created_by_profile: PersonRef
+  reviewer: PersonRef
+  documents: { kind: Tables<'report_documents'>['kind'] }[]
+}
+
+export type ReportEvent = Tables<'report_status_events'> & { actor: PersonRef }
+
+export type ReportDetail = Tables<'reports'> & {
+  organization: OrgRef
+  created_by_profile: PersonRef
+  reviewer: PersonRef
+  documents: (Tables<'report_documents'> & { uploader: PersonRef })[]
+  events: ReportEvent[]
+}
+
+const PERSON = 'id, full_name, email, role'
+
+// ---------------------------------------------------------------------------
+// Reads (RLS decides what each role sees)
+// ---------------------------------------------------------------------------
+
+export function useReports() {
+  return useQuery({
+    queryKey: ['reports'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('reports')
+        .select(
+          `*, organization:organizations(id, name, country),
+           created_by_profile:profiles!reports_created_by_fkey(${PERSON}),
+           reviewer:profiles!reports_reviewed_by_fkey(${PERSON}),
+           documents:report_documents(kind)`,
+        )
+        .order('updated_at', { ascending: false })
+      if (error) throw error
+      return data as unknown as ReportListItem[]
+    },
+  })
+}
+
+export function useReport(id: string | undefined) {
+  return useQuery({
+    queryKey: ['report', id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('reports')
+        .select(
+          `*, organization:organizations(id, name, country),
+           created_by_profile:profiles!reports_created_by_fkey(${PERSON}),
+           reviewer:profiles!reports_reviewed_by_fkey(${PERSON}),
+           documents:report_documents(*, uploader:profiles(${PERSON})),
+           events:report_status_events(*, actor:profiles(${PERSON}))`,
+        )
+        .eq('id', id!)
+        .order('created_at', { referencedTable: 'report_documents', ascending: true })
+        .order('created_at', { referencedTable: 'report_status_events', ascending: true })
+        .maybeSingle()
+      if (error) throw error
+      return data as unknown as ReportDetail | null
+    },
+  })
+}
+
+export function useRecentEvents(limit = 12) {
+  return useQuery({
+    queryKey: ['events', 'recent', limit],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('report_status_events')
+        .select(`*, actor:profiles(${PERSON}), report:reports(id, title, reporting_period, organization:organizations(id, name, country))`)
+        .order('created_at', { ascending: false })
+        .limit(limit)
+      if (error) throw error
+      return data as unknown as (ReportEvent & {
+        report: (Pick<Tables<'reports'>, 'id' | 'title' | 'reporting_period'> & { organization: OrgRef }) | null
+      })[]
+    },
+  })
+}
+
+export function useTurnaround() {
+  return useQuery({
+    queryKey: ['turnaround'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('report_turnaround').select('*')
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export function useOrganizations() {
+  return useQuery({
+    queryKey: ['organizations'],
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('organizations').select('*').order('name')
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export function useAccounts() {
+  return useQuery({
+    queryKey: ['accounts'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*, organization:organizations(id, name, country)')
+        .order('created_at', { ascending: false })
+      if (error) throw error
+      return data as unknown as (Tables<'profiles'> & { organization: OrgRef })[]
+    },
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Realtime: any change to reports or their history refreshes what's on screen.
+// Realtime enforces RLS, so partners only receive their own organization's rows.
+// ---------------------------------------------------------------------------
+
+export function useRealtimeReports(enabled: boolean) {
+  const qc = useQueryClient()
+  useEffect(() => {
+    if (!enabled) return
+    const refresh = (reportId?: string) => {
+      qc.invalidateQueries({ queryKey: ['reports'] })
+      qc.invalidateQueries({ queryKey: ['events'] })
+      qc.invalidateQueries({ queryKey: ['turnaround'] })
+      if (reportId) qc.invalidateQueries({ queryKey: ['report', reportId] })
+    }
+    const channel = supabase
+      .channel('jeva-reports')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, (payload) => {
+        const row = (payload.new ?? payload.old) as { id?: string }
+        refresh(row?.id)
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'report_status_events' }, (payload) => {
+        refresh((payload.new as { report_id?: string }).report_id)
+      })
+      .subscribe()
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [enabled, qc])
+}
+
+// ---------------------------------------------------------------------------
+// Workflow actions: each one is a Postgres function (RPC). The database checks
+// role, organization and current status; errors come back as plain sentences.
+// ---------------------------------------------------------------------------
+
+function useWorkflowAction<TArgs>(
+  fn: (args: TArgs) => PromiseLike<{ error: { message: string } | null }>,
+  success: string,
+) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (args: TArgs) => {
+      const { error } = await fn(args)
+      if (error) throw new Error(error.message)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['reports'] })
+      qc.invalidateQueries({ queryKey: ['report'] })
+      qc.invalidateQueries({ queryKey: ['events'] })
+      toast.success(success)
+    },
+    onError: (err) => toast.error(err.message),
+  })
+}
+
+export const useSubmitReport = () =>
+  useWorkflowAction((id: string) => supabase.rpc('submit_report', { p_report_id: id }), 'Report sent for review')
+
+export const useReopenReport = () =>
+  useWorkflowAction((id: string) => supabase.rpc('reopen_report', { p_report_id: id }), 'Report reopened. You can update the files now.')
+
+export const useStartReview = () =>
+  useWorkflowAction((id: string) => supabase.rpc('start_review', { p_report_id: id }), 'Review started. The partner can see it is being read.')
+
+export const useDecideReport = () =>
+  useWorkflowAction(
+    (a: { id: string; decision: Extract<ReportStatus, 'approved' | 'rejected' | 'changes_requested'>; comment?: string }) =>
+      supabase.rpc('decide_report', { p_report_id: a.id, p_decision: a.decision, p_comment: a.comment }),
+    'Decision saved and shared with the partner',
+  )
+
+export function useCreateReport() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (a: { title: string; period: string }) => {
+      const { data, error } = await supabase.rpc('create_report', { p_title: a.title, p_reporting_period: a.period })
+      if (error) throw new Error(error.message)
+      return data as string
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['reports'] }),
+    onError: (err) => toast.error(err.message),
+  })
+}
+
+export function useRemoveDocument() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (doc: { id: string; storage_path: string; report_id: string }) => {
+      // Row first (RLS: partner + draft only), then the file.
+      const { error } = await supabase.from('report_documents').delete().eq('id', doc.id)
+      if (error) throw new Error(error.message)
+      const { error: storageError } = await supabase.storage.from('report-files').remove([doc.storage_path])
+      if (storageError) throw new Error(storageError.message)
+      return doc.report_id
+    },
+    onSuccess: (reportId) => {
+      qc.invalidateQueries({ queryKey: ['report', reportId] })
+      qc.invalidateQueries({ queryKey: ['reports'] })
+    },
+    onError: (err) => toast.error(err.message),
+  })
+}
+
+export async function downloadDocument(path: string, fileName: string) {
+  const { data, error } = await supabase.storage.from('report-files').createSignedUrl(path, 60, { download: fileName })
+  if (error || !data) {
+    toast.error(error?.message ?? 'Could not create a download link')
+    return
+  }
+  window.location.assign(data.signedUrl)
+}
