@@ -265,8 +265,8 @@
   },
   "upload": {
     "hint": {
-      "narrative": "Word (.docx, .doc) वा PDF, 20 MB सम्म",
-      "financial": "Excel (.xlsx, .xls), CSV वा PDF, 20 MB सम्म"
+      "narrative": "Word (.docx, .doc) वा PDF, {{max}} सम्म",
+      "financial": "Excel (.xlsx, .xls), CSV वा PDF, {{max}} सम्म"
     },
     "drop": "फाइलहरू यहाँ तान्नुहोस् वा <choose>फाइल छान्नुहोस्</choose>",
     "upload": "अपलोड",
@@ -369,6 +369,7 @@
     "samePassword": "नयाँ पासवर्ड पुरानोभन्दा फरक हुनुपर्छ।",
     "rateLimited": "धेरै प्रयास भए। केही बेर पर्खेर फेरि प्रयास गर्नुहोस्।",
     "network": "सर्भरसँग जोडिन सकिएन। आफ्नो इन्टरनेट जाँच गरेर फेरि प्रयास गर्नुहोस्।",
-    "fileExists": "यही नामको फाइल पहिल्यै संलग्न छ।"
+    "fileExists": "यही नामको फाइल पहिल्यै संलग्न छ।",
+    "fileTooLarge": "फाइल {{max}} सीमाभन्दा ठूलो छ।"
   }
 }

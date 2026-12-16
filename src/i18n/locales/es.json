@@ -265,8 +265,8 @@
   },
   "upload": {
     "hint": {
-      "narrative": "Word (.docx, .doc) o PDF, hasta 20 MB",
-      "financial": "Excel (.xlsx, .xls), CSV o PDF, hasta 20 MB"
+      "narrative": "Word (.docx, .doc) o PDF, hasta {{max}}",
+      "financial": "Excel (.xlsx, .xls), CSV o PDF, hasta {{max}}"
     },
     "drop": "Suelte los archivos aquí o <choose>elíjalos</choose>",
     "upload": "Subir",
@@ -369,6 +369,7 @@
     "samePassword": "La nueva contraseña debe ser distinta de la anterior.",
     "rateLimited": "Demasiados intentos. Espere un momento e intente de nuevo.",
     "network": "No se pudo conectar con el servidor. Revise su conexión e intente de nuevo.",
-    "fileExists": "Ya hay un archivo adjunto con este nombre."
+    "fileExists": "Ya hay un archivo adjunto con este nombre.",
+    "fileTooLarge": "El archivo supera el límite de {{max}}."
   }
 }

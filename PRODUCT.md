@@ -28,7 +28,7 @@ The name is a play on SEVA Foundation's. The project was built by Jake Morales a
 
 ## Operating Context
 
-- Partners work from office desktops or laptops, sometimes on shared machines and slow connections. Files come from Word and Excel (.docx, .xlsx, also .csv, .xls, .doc and .pdf), up to 20 MB each.
+- Partners work from office desktops or laptops, sometimes on shared machines and slow connections. Files come from Word and Excel (.docx, .xlsx, also .csv, .xls, .doc and .pdf), up to 10 MB each.
 - Staff work through a review queue on a laptop, alongside the documents themselves. Dashboards update in real time as partners submit and colleagues decide.
 - Reports are identified by a title and a reporting period (for example "2026 Q3" or "FY2026") and belong to a partner organization.
 

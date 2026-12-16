@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth'
 import { serverErrorMessage } from '@/lib/server-errors'
 import type { DocumentKind } from '@/lib/status'
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from '@/lib/uploads'
 import { useSupabaseUpload } from '@/hooks/use-supabase-upload'
 import { Dropzone, DropzoneContent, DropzoneEmptyState } from '@/components/dropzone'
 
@@ -47,7 +48,7 @@ function UploaderRound({ reportId, organizationId, kind, onDone }: Props & { onD
     bucketName: 'report-files',
     path,
     allowedMimeTypes: MIME[kind],
-    maxFileSize: 20 * 1024 * 1024,
+    maxFileSize: MAX_UPLOAD_BYTES,
     maxFiles: 5,
   })
   const recorded = useRef(new Set<string>())
@@ -93,7 +94,7 @@ function UploaderRound({ reportId, organizationId, kind, onDone }: Props & { onD
         <DropzoneEmptyState />
         <DropzoneContent />
       </Dropzone>
-      <p className="mt-1.5 text-xs text-muted-foreground">{t(`upload.hint.${kind}`)}</p>
+      <p className="mt-1.5 text-xs text-muted-foreground">{t(`upload.hint.${kind}`, { max: MAX_UPLOAD_LABEL })}</p>
     </div>
   )
 }
