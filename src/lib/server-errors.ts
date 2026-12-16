@@ -1,4 +1,5 @@
 import i18n from '@/i18n'
+import { MAX_UPLOAD_LABEL } from '@/lib/uploads'
 
 /**
  * The database functions, the Edge Function and Supabase Auth answer in English.
@@ -24,10 +25,11 @@ const KNOWN = [
   [/rate limit|for security purposes/i, 'rateLimited'],
   [/failed to fetch|networkerror|load failed|failed to send a request/i, 'network'],
   [/resource already exists/i, 'fileExists'],
+  [/exceeded the maximum allowed size|payload too large/i, 'fileTooLarge'],
 ] as const
 
 export function serverErrorMessage(message: string | null | undefined) {
   if (!message) return i18n.t('common.unknownError')
   const known = KNOWN.find(([pattern]) => pattern.test(message))
-  return known ? i18n.t(`serverError.${known[1]}`) : message
+  return known ? i18n.t(`serverError.${known[1]}`, { max: MAX_UPLOAD_LABEL }) : message
 }
