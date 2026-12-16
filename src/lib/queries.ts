@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
+import i18n from '@/i18n'
+import { serverErrorMessage } from '@/lib/server-errors'
 import { supabase } from '@/lib/supabase/client'
 import type { ReportStatus } from '@/lib/status'
 import type { Tables } from '@/types/database'
@@ -166,12 +168,13 @@ export function useRealtimeReports(enabled: boolean) {
 
 // ---------------------------------------------------------------------------
 // Workflow actions: each one is a Postgres function (RPC). The database checks
-// role, organization and current status; errors come back as plain sentences.
+// role, organization and current status; errors come back as plain
+// English sentences, which serverErrorMessage() translates.
 // ---------------------------------------------------------------------------
 
 function useWorkflowAction<TArgs>(
   fn: (args: TArgs) => PromiseLike<{ error: { message: string } | null }>,
-  success: string,
+  success: 'submitted' | 'reopened' | 'reviewStarted' | 'decided',
 ) {
   const qc = useQueryClient()
   return useMutation({
@@ -183,26 +186,26 @@ function useWorkflowAction<TArgs>(
       qc.invalidateQueries({ queryKey: ['reports'] })
       qc.invalidateQueries({ queryKey: ['report'] })
       qc.invalidateQueries({ queryKey: ['events'] })
-      toast.success(success)
+      toast.success(i18n.t(`report.toast.${success}`))
     },
-    onError: (err) => toast.error(err.message),
+    onError: (err) => toast.error(serverErrorMessage(err.message)),
   })
 }
 
 export const useSubmitReport = () =>
-  useWorkflowAction((id: string) => supabase.rpc('submit_report', { p_report_id: id }), 'Report sent for review')
+  useWorkflowAction((id: string) => supabase.rpc('submit_report', { p_report_id: id }), 'submitted')
 
 export const useReopenReport = () =>
-  useWorkflowAction((id: string) => supabase.rpc('reopen_report', { p_report_id: id }), 'Report reopened. You can update the files now.')
+  useWorkflowAction((id: string) => supabase.rpc('reopen_report', { p_report_id: id }), 'reopened')
 
 export const useStartReview = () =>
-  useWorkflowAction((id: string) => supabase.rpc('start_review', { p_report_id: id }), 'Review started. The partner can see it is being read.')
+  useWorkflowAction((id: string) => supabase.rpc('start_review', { p_report_id: id }), 'reviewStarted')
 
 export const useDecideReport = () =>
   useWorkflowAction(
     (a: { id: string; decision: Extract<ReportStatus, 'approved' | 'rejected' | 'changes_requested'>; comment?: string }) =>
       supabase.rpc('decide_report', { p_report_id: a.id, p_decision: a.decision, p_comment: a.comment }),
-    'Decision saved and shared with the partner',
+    'decided',
   )
 
 export function useCreateReport() {
@@ -214,7 +217,7 @@ export function useCreateReport() {
       return data as string
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['reports'] }),
-    onError: (err) => toast.error(err.message),
+    onError: (err) => toast.error(serverErrorMessage(err.message)),
   })
 }
 
@@ -233,14 +236,14 @@ export function useRemoveDocument() {
       qc.invalidateQueries({ queryKey: ['report', reportId] })
       qc.invalidateQueries({ queryKey: ['reports'] })
     },
-    onError: (err) => toast.error(err.message),
+    onError: (err) => toast.error(serverErrorMessage(err.message)),
   })
 }
 
 export async function downloadDocument(path: string, fileName: string) {
   const { data, error } = await supabase.storage.from('report-files').createSignedUrl(path, 60, { download: fileName })
   if (error || !data) {
-    toast.error(error?.message ?? 'Could not create a download link')
+    toast.error(error ? serverErrorMessage(error.message) : i18n.t('report.downloadFailed'))
     return
   }
   window.location.assign(data.signedUrl)

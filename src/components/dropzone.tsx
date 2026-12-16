@@ -1,7 +1,9 @@
 import { CheckCircle, File, Loader2, Upload, X } from 'lucide-react'
 import { createContext, useCallback, useContext, type PropsWithChildren } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
+import { serverErrorMessage } from '@/lib/server-errors'
 import { type UseSupabaseUploadReturn } from '@/hooks/use-supabase-upload'
 import { Button } from '@/components/ui/button'
 
@@ -61,6 +63,7 @@ const Dropzone = ({
   )
 }
 const DropzoneContent = ({ className }: { className?: string }) => {
+  const { t } = useTranslation()
   const {
     files,
     setFiles,
@@ -87,7 +90,7 @@ const DropzoneContent = ({ className }: { className?: string }) => {
       <div className={cn('flex flex-row items-center gap-x-2 justify-center', className)}>
         <CheckCircle size={16} className="text-primary" />
         <p className="text-primary text-sm">
-          Successfully uploaded {files.length} file{files.length > 1 ? 's' : ''}
+          {t('upload.uploadedCount', { count: files.length })}
         </p>
       </div>
     )
@@ -122,18 +125,22 @@ const DropzoneContent = ({ className }: { className?: string }) => {
                 <p className="text-xs text-destructive">
                   {file.errors
                     .map((e) =>
-                      e.message.startsWith('File is larger than')
-                        ? `File is larger than ${formatBytes(maxFileSize, 2)} (Size: ${formatBytes(file.size, 2)})`
-                        : e.message
+                      e.code === 'file-too-large'
+                        ? t('upload.tooLarge', { max: formatBytes(maxFileSize, 2), size: formatBytes(file.size, 2) })
+                        : e.code === 'file-invalid-type'
+                          ? t('upload.wrongType')
+                          : e.code === 'too-many-files'
+                            ? t('upload.tooManyFiles')
+                            : e.message
                     )
                     .join(', ')}
                 </p>
               ) : loading && !isSuccessfullyUploaded ? (
-                <p className="text-xs text-muted-foreground">Uploading file...</p>
+                <p className="text-xs text-muted-foreground">{t('upload.uploadingFile')}</p>
               ) : !!fileError ? (
-                <p className="text-xs text-destructive">Failed to upload: {fileError.message}</p>
+                <p className="text-xs text-destructive">{t('upload.failed', { message: serverErrorMessage(fileError.message) })}</p>
               ) : isSuccessfullyUploaded ? (
-                <p className="text-xs text-primary">Successfully uploaded file</p>
+                <p className="text-xs text-primary">{t('upload.uploadedFile')}</p>
               ) : (
                 <p className="text-xs text-muted-foreground">{formatBytes(file.size, 2)}</p>
               )}
@@ -145,6 +152,7 @@ const DropzoneContent = ({ className }: { className?: string }) => {
                 variant="link"
                 className="shrink-0 justify-self-end text-muted-foreground hover:text-foreground"
                 onClick={() => handleRemoveFile(file.name)}
+                aria-label={t('upload.removeFile', { file: file.name })}
               >
                 <X />
               </Button>
@@ -154,8 +162,7 @@ const DropzoneContent = ({ className }: { className?: string }) => {
       })}
       {exceedMaxFiles && (
         <p className="text-sm text-left mt-2 text-destructive">
-          You may upload only up to {maxFiles} files, please remove {files.length - maxFiles} file
-          {files.length - maxFiles > 1 ? 's' : ''}.
+          {t('upload.removeExtra', { max: maxFiles, count: files.length - maxFiles })}
         </p>
       )}
       {files.length > 0 && !exceedMaxFiles && (
@@ -168,10 +175,10 @@ const DropzoneContent = ({ className }: { className?: string }) => {
             {loading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Uploading…
+                {t('upload.uploading')}
               </>
             ) : (
-              <>Upload</>
+              t('upload.upload')
             )}
           </Button>
         </div>
@@ -183,7 +190,8 @@ const DropzoneContent = ({ className }: { className?: string }) => {
 // JEVA: plain copy, and a real <button> (the block's <a> without href isn't keyboard reachable).
 // Type and size limits are shown by the caller, next to the zone.
 const DropzoneEmptyState = ({ className }: { className?: string }) => {
-  const { maxFiles, inputRef, isSuccess } = useDropzoneContext()
+  const { t } = useTranslation()
+  const { inputRef, isSuccess } = useDropzoneContext()
 
   if (isSuccess) {
     return null
@@ -193,14 +201,19 @@ const DropzoneEmptyState = ({ className }: { className?: string }) => {
     <div className={cn('flex flex-col items-center gap-y-1.5', className)}>
       <Upload size={18} className="text-muted-foreground" aria-hidden />
       <p className="text-sm text-muted-foreground">
-        Drop {maxFiles === 1 ? 'a file' : 'files'} here or{' '}
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="font-medium text-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
-        >
-          choose {maxFiles === 1 ? 'a file' : 'files'}
-        </button>
+        <Trans
+          t={t}
+          i18nKey="upload.drop"
+          components={{
+            choose: (
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                className="font-medium text-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+              />
+            ),
+          }}
+        />
       </p>
     </div>
   )

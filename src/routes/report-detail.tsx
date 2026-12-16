@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Check as CheckIcon, Download, FileSpreadsheet, FileText, Loader2, Trash2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { useAuth, isStaffRole } from '@/lib/auth'
 import {
@@ -13,11 +14,13 @@ import {
   useSubmitReport,
   type ReportDetail,
 } from '@/lib/queries'
-import { KIND_LABEL, STATUS_FILL, STATUS_META, reportCode, statusVerb, type DocumentKind, type ReportStatus } from '@/lib/status'
+import { STATUS_FILL, STATUS_TOKEN, reportCode, type DocumentKind, type ReportStatus } from '@/lib/status'
 import { formatBytes, formatDateTime, formatDuration, timeAgo } from '@/lib/format'
+import { serverErrorMessage } from '@/lib/server-errors'
 import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/app-shell'
 import { StatusBadge } from '@/components/status-badge'
+import { StatusEventText } from '@/components/status-event-text'
 import { DocumentUploader } from '@/components/document-uploader'
 import { RealtimeAvatarStack } from '@/components/realtime-avatar-stack'
 import { Button } from '@/components/ui/button'
@@ -26,6 +29,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 
 export default function ReportDetailPage() {
+  const { t } = useTranslation()
   const { id } = useParams()
   const { profile } = useAuth()
   const { data: report, isLoading, error } = useReport(id)
@@ -43,12 +47,12 @@ export default function ReportDetailPage() {
   if (error || !report) {
     return (
       <div className="px-5 py-12 md:px-8">
-        <h1 className="text-lg font-semibold">Report not found</h1>
+        <h1 className="text-lg font-semibold">{t('report.notFound')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {error?.message ?? 'It may have been removed, or it belongs to another organization.'}
+          {error ? serverErrorMessage(error.message) : t('report.notFoundBody')}
         </p>
         <Button variant="outline" className="mt-4" asChild>
-          <Link to="/reports">Back to reports</Link>
+          <Link to="/reports">{t('report.back')}</Link>
         </Button>
       </div>
     )
@@ -79,7 +83,7 @@ export default function ReportDetailPage() {
       >
         <Button variant="link" asChild className="mt-2 -ml-3 h-auto px-3 text-muted-foreground">
           <Link to="/reports">
-            <ArrowLeft className="size-3.5" aria-hidden /> All reports
+            <ArrowLeft className="size-3.5" aria-hidden /> {t('report.all')}
           </Link>
         </Button>
       </PageHeader>
@@ -90,16 +94,16 @@ export default function ReportDetailPage() {
 
           <section aria-labelledby="docs-heading">
             <h2 id="docs-heading" className="text-base font-semibold">
-              Documents
+              {t('report.documents')}
             </h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
               {editable
-                ? 'Attach at least one narrative and one financial report before sending.'
+                ? t('report.documentsHint.editable')
                 : !staff && report.status === 'changes_requested'
-                  ? 'Reopen the report to replace or add files.'
+                  ? t('report.documentsHint.reopen')
                   : staff
-                    ? 'Download to read. Only the partner can change files, and only while the report is a draft.'
-                    : 'Files are locked while the report is with the foundation.'}
+                    ? t('report.documentsHint.staff')
+                    : t('report.documentsHint.locked')}
             </p>
             <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-2">
               {(['narrative', 'financial'] as DocumentKind[]).map((kind) => (
@@ -127,36 +131,34 @@ function latestComment(report: ReportDetail) {
 }
 
 function NextStep({ report, staff }: { report: ReportDetail; staff: boolean }) {
-  const meta = STATUS_META[report.status]
+  const { t } = useTranslation()
   const decision = latestComment(report)
   const showComment =
     decision && decision.to_status === report.status && (report.status === 'changes_requested' || report.status === 'rejected' || report.status === 'approved')
   const attention = !staff && (report.status === 'changes_requested' || report.status === 'submitting')
-  const t = meta.token
+  const token = STATUS_TOKEN[report.status]
   return (
     <div
       className="rounded-lg border p-4"
       style={
         attention || showComment
           ? {
-              backgroundColor: `var(--status-${t}-bg)`,
-              borderColor: `color-mix(in oklab, var(--status-${t}-fg) 25%, transparent)`,
+              backgroundColor: `var(--status-${token}-bg)`,
+              borderColor: `color-mix(in oklab, var(--status-${token}-fg) 25%, transparent)`,
             }
           : undefined
       }
     >
       <p className="text-sm font-medium">
         {staff && report.status === 'under_review'
-          ? `In review since ${formatDateTime([...report.events].reverse().find((e) => e.to_status === 'under_review')?.created_at)}${report.reviewer ? ` · ${report.reviewer.full_name}` : ''}`
-          : staff
-            ? meta.staffNext
-            : meta.partnerNext}
+          ? `${t('report.inReviewSince', { date: formatDateTime([...report.events].reverse().find((e) => e.to_status === 'under_review')?.created_at) })}${report.reviewer ? ` · ${report.reviewer.full_name}` : ''}`
+          : t(`status.${report.status}.${staff ? 'staffNext' : 'partnerNext'}`)}
       </p>
       {showComment && decision && (
-        <figure className="mt-3 border-t pt-3" style={{ borderColor: `color-mix(in oklab, var(--status-${t}-fg) 20%, transparent)` }}>
+        <figure className="mt-3 border-t pt-3" style={{ borderColor: `color-mix(in oklab, var(--status-${token}-fg) 20%, transparent)` }}>
           <blockquote className="text-sm leading-relaxed whitespace-pre-line">“{decision.comment}”</blockquote>
           <figcaption className="mt-1.5 text-xs text-muted-foreground">
-            {decision.actor?.full_name ?? 'Reviewer'}, {formatDateTime(decision.created_at)}
+            {decision.actor?.full_name ?? t('common.reviewer')}, {formatDateTime(decision.created_at)}
           </figcaption>
         </figure>
       )}
@@ -165,6 +167,7 @@ function NextStep({ report, staff }: { report: ReportDetail; staff: boolean }) {
 }
 
 function DocumentGroup({ report, kind, editable }: { report: ReportDetail; kind: DocumentKind; editable: boolean }) {
+  const { t } = useTranslation()
   const docs = report.documents.filter((d) => d.kind === kind)
   const remove = useRemoveDocument()
   const Icon = kind === 'narrative' ? FileText : FileSpreadsheet
@@ -173,10 +176,10 @@ function DocumentGroup({ report, kind, editable }: { report: ReportDetail; kind:
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
           <Icon className="size-4 text-muted-foreground" aria-hidden />
-          {KIND_LABEL[kind]}
+          {t(`kind.${kind}`)}
         </h3>
         <span className={cn('text-xs', docs.length ? 'text-muted-foreground' : 'font-medium')} style={docs.length ? undefined : { color: 'var(--status-changes-fg)' }}>
-          {docs.length ? `${docs.length} ${docs.length === 1 ? 'file' : 'files'}` : 'Required'}
+          {docs.length ? t('report.fileCount', { count: docs.length }) : t('report.required')}
         </span>
       </div>
       <ul className="divide-y divide-border">
@@ -187,10 +190,10 @@ function DocumentGroup({ report, kind, editable }: { report: ReportDetail; kind:
                 {d.file_name}
               </p>
               <p className="text-xs text-muted-foreground">
-                {formatBytes(d.size_bytes)} · {d.uploader?.full_name ?? 'Partner'} · {timeAgo(d.created_at)}
+                {formatBytes(d.size_bytes)} · {d.uploader?.full_name ?? t('role.partner')} · {timeAgo(d.created_at)}
               </p>
             </div>
-            <Button variant="ghost" size="icon" className="size-8" onClick={() => downloadDocument(d.storage_path, d.file_name)} aria-label={`Download ${d.file_name}`}>
+            <Button variant="ghost" size="icon" className="size-8" onClick={() => downloadDocument(d.storage_path, d.file_name)} aria-label={t('report.download', { file: d.file_name })}>
               <Download className="size-4" aria-hidden />
             </Button>
             {editable && (
@@ -200,14 +203,14 @@ function DocumentGroup({ report, kind, editable }: { report: ReportDetail; kind:
                 className="size-8 text-muted-foreground hover:text-destructive"
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(d)}
-                aria-label={`Remove ${d.file_name}`}
+                aria-label={t('report.remove', { file: d.file_name })}
               >
                 <Trash2 className="size-4" aria-hidden />
               </Button>
             )}
           </li>
         ))}
-        {docs.length === 0 && !editable && <li className="px-4 py-3 text-sm text-muted-foreground">No files.</li>}
+        {docs.length === 0 && !editable && <li className="px-4 py-3 text-sm text-muted-foreground">{t('report.noFiles')}</li>}
       </ul>
       {editable && report.organization && (
         <div className="border-t border-border p-3">
@@ -221,6 +224,7 @@ function DocumentGroup({ report, kind, editable }: { report: ReportDetail; kind:
 // ---------------------------------------------------------------------------
 
 function PartnerActions({ report }: { report: ReportDetail }) {
+  const { t } = useTranslation()
   const submit = useSubmitReport()
   const reopen = useReopenReport()
   const hasNarrative = report.documents.some((d) => d.kind === 'narrative')
@@ -229,26 +233,26 @@ function PartnerActions({ report }: { report: ReportDetail }) {
   if (report.status === 'submitting') {
     const ready = hasNarrative && hasFinancial
     return (
-      <Panel title="Send for review">
+      <Panel title={t('report.send.title')}>
         <ul className="space-y-1.5 text-sm">
-          <Check done={hasNarrative}>Narrative attached</Check>
-          <Check done={hasFinancial}>Financial report attached</Check>
+          <Check done={hasNarrative}>{t('report.send.narrativeAttached')}</Check>
+          <Check done={hasFinancial}>{t('report.send.financialAttached')}</Check>
         </ul>
         <Button className="mt-4 w-full" disabled={!ready || submit.isPending} onClick={() => submit.mutate(report.id)}>
           {submit.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-          Send for review
+          {t('report.send.submit')}
         </Button>
-        <p className="mt-2 text-xs text-muted-foreground">After sending, files are locked unless the reviewer asks for changes.</p>
+        <p className="mt-2 text-xs text-muted-foreground">{t('report.send.hint')}</p>
       </Panel>
     )
   }
   if (report.status === 'changes_requested') {
     return (
-      <Panel title="Update and resend">
-        <p className="text-sm text-muted-foreground">Reopen the report to replace or add files, then send it again.</p>
+      <Panel title={t('report.resend.title')}>
+        <p className="text-sm text-muted-foreground">{t('report.resend.body')}</p>
         <Button className="mt-4 w-full" disabled={reopen.isPending} onClick={() => reopen.mutate(report.id)}>
           {reopen.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-          Reopen report
+          {t('report.resend.submit')}
         </Button>
       </Panel>
     )
@@ -257,6 +261,7 @@ function PartnerActions({ report }: { report: ReportDetail }) {
 }
 
 function StaffActions({ report }: { report: ReportDetail }) {
+  const { t } = useTranslation()
   const start = useStartReview()
   const decide = useDecideReport()
   const [decision, setDecision] = useState<'approved' | 'changes_requested' | 'rejected' | null>(null)
@@ -265,25 +270,21 @@ function StaffActions({ report }: { report: ReportDetail }) {
 
   if (report.status === 'submitted') {
     return (
-      <Panel title="Review">
-        <p className="text-sm text-muted-foreground">Starting the review tells the partner their report is being read.</p>
+      <Panel title={t('report.review.title')}>
+        <p className="text-sm text-muted-foreground">{t('report.review.body')}</p>
         <Button className="mt-4 w-full" disabled={start.isPending} onClick={() => start.mutate(report.id)}>
           {start.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-          Start review
+          {t('report.review.submit')}
         </Button>
       </Panel>
     )
   }
   if (report.status !== 'under_review') return null
 
-  const options: { value: NonNullable<typeof decision>; label: string; hint: string; submit: string }[] = [
-    { value: 'approved', label: 'Approve', hint: 'Accept the report as submitted.', submit: 'Approve report' },
-    { value: 'changes_requested', label: 'Request changes', hint: 'Partner updates the files and resends.', submit: 'Request changes' },
-    { value: 'rejected', label: 'Reject', hint: 'Close it. The partner starts a new report if needed.', submit: 'Reject report' },
-  ]
+  const options = ['approved', 'changes_requested', 'rejected'] as const
 
   return (
-    <Panel title="Decision">
+    <Panel title={t('report.decision.title')}>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -292,27 +293,27 @@ function StaffActions({ report }: { report: ReportDetail }) {
         }}
       >
         <fieldset>
-          <legend className="sr-only">Decision</legend>
+          <legend className="sr-only">{t('report.decision.title')}</legend>
           <div className="space-y-1.5">
             {options.map((o) => (
               <label
-                key={o.value}
+                key={o}
                 className={cn(
                   'flex cursor-pointer gap-3 rounded-md border border-border px-3 py-2.5 transition-colors hover:bg-muted/60',
-                  decision === o.value && 'border-primary bg-accent',
+                  decision === o && 'border-primary bg-accent',
                 )}
               >
                 <input
                   type="radio"
                   name="decision"
-                  value={o.value}
-                  checked={decision === o.value}
-                  onChange={() => setDecision(o.value)}
+                  value={o}
+                  checked={decision === o}
+                  onChange={() => setDecision(o)}
                   className="mt-0.5 accent-[var(--seva-plum)]"
                 />
                 <span>
-                  <span className="block text-sm font-medium">{o.label}</span>
-                  <span className="block text-xs text-muted-foreground">{o.hint}</span>
+                  <span className="block text-sm font-medium">{t(`report.decision.${o}.label`)}</span>
+                  <span className="block text-xs text-muted-foreground">{t(`report.decision.${o}.hint`)}</span>
                 </span>
               </label>
             ))}
@@ -320,19 +321,20 @@ function StaffActions({ report }: { report: ReportDetail }) {
         </fieldset>
         <div className="mt-4 grid gap-1.5">
           <Label htmlFor="comment">
-            Comment for the partner {needsComment ? <span className="text-destructive">(required)</span> : <span className="font-normal text-muted-foreground">(optional)</span>}
+            {t('report.decision.comment')}{' '}
+            {needsComment ? <span className="text-destructive">{t('report.decision.required')}</span> : <span className="font-normal text-muted-foreground">{t('report.decision.optional')}</span>}
           </Label>
           <Textarea
             id="comment"
             rows={4}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder={needsComment ? 'Say exactly what needs to change.' : 'Anything the partner should know.'}
+            placeholder={needsComment ? t('report.decision.requiredPlaceholder') : t('report.decision.optionalPlaceholder')}
           />
         </div>
         <Button type="submit" className="mt-4 w-full" disabled={!decision || decide.isPending || (needsComment && !comment.trim())}>
           {decide.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-          {options.find((o) => o.value === decision)?.submit ?? 'Choose a decision'}
+          {decision ? t(`report.decision.${decision}.submit`) : t('report.decision.choose')}
         </Button>
       </form>
     </Panel>
@@ -349,6 +351,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 }
 
 function Check({ done, children }: { done: boolean; children: React.ReactNode }) {
+  const { t } = useTranslation()
   return (
     <li className={cn('flex items-center gap-2', !done && 'text-muted-foreground')}>
       <span
@@ -360,19 +363,22 @@ function Check({ done, children }: { done: boolean; children: React.ReactNode })
       </span>
       <span>
         {children}
-        <span className="sr-only">{done ? ' (done)' : ' (missing)'}</span>
+        <span className="sr-only">{' '}
+          {done ? t('report.send.done') : t('report.send.missing')}
+        </span>
       </span>
     </li>
   )
 }
 
 function Facts({ report }: { report: ReportDetail }) {
+  const { t } = useTranslation()
   const rows: [string, React.ReactNode][] = [
-    ['Partner', `${report.organization?.name ?? ''}${report.organization?.country ? `, ${report.organization.country}` : ''}`],
-    ['Created by', report.created_by_profile?.full_name ?? '—'],
-    ['Submitted', report.submitted_at ? formatDateTime(report.submitted_at) : '—'],
-    ['Reviewer', report.reviewer?.full_name ?? '—'],
-    ['Decided', report.decided_at ? formatDateTime(report.decided_at) : '—'],
+    [t('report.facts.partner'), `${report.organization?.name ?? ''}${report.organization?.country ? `, ${report.organization.country}` : ''}`],
+    [t('report.facts.createdBy'), report.created_by_profile?.full_name ?? '—'],
+    [t('report.facts.submitted'), report.submitted_at ? formatDateTime(report.submitted_at) : '—'],
+    [t('report.facts.reviewer'), report.reviewer?.full_name ?? '—'],
+    [t('report.facts.decided'), report.decided_at ? formatDateTime(report.decided_at) : '—'],
   ]
   return (
     <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-2 rounded-lg border border-border p-4 text-sm">
@@ -389,6 +395,7 @@ function Facts({ report }: { report: ReportDetail }) {
 // ---------------------------------------------------------------------------
 
 function History({ report }: { report: ReportDetail }) {
+  const { t } = useTranslation()
   // Each step's bar is drawn to exact scale: time spent in that status / longest step.
   const steps = useMemo(() => {
     const ev = report.events
@@ -402,9 +409,9 @@ function History({ report }: { report: ReportDetail }) {
   return (
     <section aria-labelledby="history-heading">
       <h2 id="history-heading" className="text-base font-semibold">
-        History
+        {t('report.history.title')}
       </h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">Every status change, who made it, and how long the report stayed there.</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">{t('report.history.description')}</p>
       <ol className="mt-4 divide-y divide-border rounded-lg border border-border">
         {[...steps].reverse().map(({ event: e, ms, current }) => (
           <li key={e.id} className="grid gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[160px_1fr]">
@@ -413,8 +420,7 @@ function History({ report }: { report: ReportDetail }) {
             </div>
             <div className="min-w-0">
               <p className="text-sm">
-                <span className="font-medium">{e.actor?.full_name ?? 'Someone'}</span>{' '}
-                <span className="text-muted-foreground">{statusVerb(e.from_status as ReportStatus | null, e.to_status as ReportStatus)}</span>
+                <StatusEventText actor={e.actor?.full_name} from={e.from_status as ReportStatus | null} to={e.to_status as ReportStatus} />
                 <span className="text-muted-foreground"> · {formatDateTime(e.created_at)}</span>
               </p>
               {e.comment && <p className="mt-1 text-sm whitespace-pre-line text-foreground/90">“{e.comment}”</p>}
@@ -429,7 +435,7 @@ function History({ report }: { report: ReportDetail }) {
                   />
                 </div>
                 <span className="tabular w-36 shrink-0 text-right text-xs text-muted-foreground">
-                  {current ? `${formatDuration(ms)} so far` : formatDuration(ms)}
+                  {current ? t('report.history.soFar', { duration: formatDuration(ms) }) : formatDuration(ms)}
                 </span>
               </div>
             </div>

@@ -1,13 +1,16 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { useRecentEvents, useReports, useTurnaround, type ReportListItem } from '@/lib/queries'
-import { STATUS_FILL, STATUS_META, reportCode, statusVerb, type ReportStatus } from '@/lib/status'
+import { STATUS_FILL, STATUS_TOKEN, reportCode, type ReportStatus } from '@/lib/status'
+import { serverErrorMessage } from '@/lib/server-errors'
 import { useNow } from '@/lib/use-now'
 import { formatDuration, timeAgo } from '@/lib/format'
 import { PageHeader } from '@/components/app-shell'
 import { StatusBadge, STATUS_ICON } from '@/components/status-badge'
+import { StatusEventText } from '@/components/status-event-text'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -32,6 +35,7 @@ function median(xs: number[]) {
 }
 
 export default function DashboardPage() {
+  const { t } = useTranslation()
   const { data: reports, isLoading, error, refetch } = useReports()
   const { data: turnaround } = useTurnaround()
   const all = useMemo(() => reports ?? [], [reports])
@@ -42,21 +46,21 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        title="Dashboard"
+        title={t('dashboard.title')}
         description={
           <span className="inline-flex items-center gap-2">
             <span className="relative flex size-2" aria-hidden>
               <span className="absolute inline-flex size-full animate-ping rounded-full opacity-60 motion-reduce:hidden" style={{ backgroundColor: 'var(--status-approved-fg)' }} />
               <span className="relative inline-flex size-2 rounded-full" style={{ backgroundColor: 'var(--status-approved-fg)' }} />
             </span>
-            Live. Changes from partners and reviewers appear without refreshing.
+            {t('dashboard.description')}
           </span>
         }
       />
 
       {error ? (
         <div className="px-5 py-6 md:px-8">
-          <LoadError message={error.message} onRetry={() => refetch()} />
+          <LoadError message={serverErrorMessage(error.message)} onRetry={() => refetch()} />
         </div>
       ) : (
       <div className="space-y-10 px-5 py-6 md:px-8">
@@ -64,18 +68,24 @@ export default function DashboardPage() {
         <section aria-labelledby="pipeline-heading">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
             <h2 id="pipeline-heading" className="text-base font-semibold">
-              Reports by status
+              {t('dashboard.byStatus')}
             </h2>
             {isLoading ? (
               <Skeleton className="h-4 w-72" />
             ) : (
               <p className="text-sm text-muted-foreground">
-                <span className="tabular font-semibold text-foreground">{waiting.length}</span> waiting on the foundation ·{' '}
-                <span className="tabular font-semibold text-foreground">{all.length}</span> reports in total
+                <Trans t={t} i18nKey="dashboard.waiting" count={waiting.length} components={{ b: <span className="tabular font-semibold text-foreground" /> }} />
+                {' · '}
+                <Trans t={t} i18nKey="dashboard.total" count={all.length} components={{ b: <span className="tabular font-semibold text-foreground" /> }} />
                 {medianHours !== null && (
                   <>
-                    {' '}
-                    · median decision in <span className="font-semibold text-foreground">{formatDuration(medianHours * 3_600_000)}</span>
+                    {' · '}
+                    <Trans
+                      t={t}
+                      i18nKey="dashboard.median"
+                      values={{ duration: formatDuration(medianHours * 3_600_000) }}
+                      components={{ b: <span className="tabular font-semibold text-foreground" /> }}
+                    />
                   </>
                 )}
               </p>
@@ -98,12 +108,13 @@ export default function DashboardPage() {
 }
 
 function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const { t } = useTranslation()
   return (
     <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm" role="alert">
-      <p className="font-medium text-destructive">Couldn’t load reports</p>
+      <p className="font-medium text-destructive">{t('dashboard.loadFailed')}</p>
       <p className="mt-1 text-muted-foreground">{message}</p>
       <Button variant="outline" size="sm" className="mt-3" onClick={onRetry}>
-        Try again
+        {t('dashboard.tryAgain')}
       </Button>
     </div>
   )
@@ -112,10 +123,11 @@ function LoadError({ message, onRetry }: { message: string; onRetry: () => void 
 // ---------------------------------------------------------------------------
 
 function PipelineBar({ counts, total }: { counts: Record<ReportStatus, number>; total: number }) {
-  if (total === 0) return <p className="mt-4 text-sm text-muted-foreground">No reports yet.</p>
+  const { t } = useTranslation()
+  if (total === 0) return <p className="mt-4 text-sm text-muted-foreground">{t('dashboard.noReports')}</p>
   return (
     <div className="mt-4">
-      <div className="flex h-10 w-full gap-0.5" role="img" aria-label={CHART_ORDER.map((s) => `${STATUS_META[s].label} ${counts[s]}`).join(', ')}>
+      <div className="flex h-10 w-full gap-0.5" role="img" aria-label={CHART_ORDER.map((s) => `${t(`status.${s}.label`)} ${counts[s]}`).join(', ')}>
         {CHART_ORDER.filter((s) => counts[s] > 0).map((s, i, arr) => (
           <Tooltip key={s}>
             <TooltipTrigger asChild>
@@ -131,11 +143,11 @@ function PipelineBar({ counts, total }: { counts: Record<ReportStatus, number>; 
                   borderTopRightRadius: i === arr.length - 1 ? 4 : 0,
                   borderBottomRightRadius: i === arr.length - 1 ? 4 : 0,
                 }}
-                aria-label={`${STATUS_META[s].label}: ${counts[s]}`}
+                aria-label={`${t(`status.${s}.label`)}: ${counts[s]}`}
               />
             </TooltipTrigger>
             <TooltipContent>
-              <span className="tabular font-medium">{counts[s]}</span> {STATUS_META[s].label.toLowerCase()} · {Math.round((counts[s] / total) * 100)}%
+              <span className="tabular font-medium">{counts[s]}</span> {t(`status.${s}.label`).toLocaleLowerCase()} · {Math.round((counts[s] / total) * 100)}%
             </TooltipContent>
           </Tooltip>
         ))}
@@ -148,7 +160,7 @@ function PipelineBar({ counts, total }: { counts: Record<ReportStatus, number>; 
               <Link to={`/reports?filter=${s}`} className="group inline-flex items-center gap-2 text-sm">
                 <span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: CHART_VAR[s] }} />
                 <Icon className="size-3.5 text-muted-foreground" aria-hidden />
-                <span className="text-muted-foreground group-hover:text-foreground">{STATUS_META[s].label}</span>
+                <span className="text-muted-foreground group-hover:text-foreground">{t(`status.${s}.label`)}</span>
                 <span className="tabular font-semibold">{counts[s]}</span>
               </Link>
             </li>
@@ -160,6 +172,7 @@ function PipelineBar({ counts, total }: { counts: Record<ReportStatus, number>; 
 }
 
 function NeedsAttention({ reports, loading }: { reports: ReportListItem[]; loading: boolean }) {
+  const { t } = useTranslation()
   // Oldest submission first: that's who has waited longest.
   const sorted = [...reports].sort((a, b) => new Date(a.submitted_at ?? a.updated_at).getTime() - new Date(b.submitted_at ?? b.updated_at).getTime())
   const now = useNow()
@@ -167,13 +180,13 @@ function NeedsAttention({ reports, loading }: { reports: ReportListItem[]; loadi
     <section aria-labelledby="queue-heading">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="queue-heading" className="text-base font-semibold">
-          Review queue
+          {t('dashboard.queue.title')}
         </h2>
         <Link to="/reports" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-          All reports <ArrowRight className="size-3.5" aria-hidden />
+          {t('report.all')} <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       </div>
-      <p className="mt-0.5 text-sm text-muted-foreground">Submitted and in-review reports, longest waiting first.</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">{t('dashboard.queue.description')}</p>
       <div className="mt-4 overflow-hidden rounded-lg border border-border">
         {loading ? (
           <div className="space-y-2 p-4">
@@ -181,7 +194,7 @@ function NeedsAttention({ reports, loading }: { reports: ReportListItem[]; loadi
             <Skeleton className="h-5 w-full" />
           </div>
         ) : sorted.length === 0 ? (
-          <p className="p-6 text-center text-sm text-muted-foreground">Nothing waiting. Every submitted report has a decision.</p>
+          <p className="p-6 text-center text-sm text-muted-foreground">{t('dashboard.queue.empty')}</p>
         ) : (
           <ul className="divide-y divide-border">
             {sorted.map((r) => {
@@ -204,10 +217,10 @@ function NeedsAttention({ reports, loading }: { reports: ReportListItem[]; loadi
                       style={waitedDays >= 7 ? { color: 'var(--status-changes-fg)', fontWeight: 500 } : undefined}
                     >
                       {waitedDays >= 1
-                        ? `${waitedDays} ${waitedDays === 1 ? 'day' : 'days'} waiting`
+                        ? t('dashboard.queue.waiting', { duration: t('time.days', { count: waitedDays }) })
                         : waitedHours >= 1
-                          ? `${waitedHours} ${waitedHours === 1 ? 'hour' : 'hours'} waiting`
-                          : 'just arrived'}
+                          ? t('dashboard.queue.waiting', { duration: t('time.hours', { count: waitedHours }) })
+                          : t('dashboard.queue.justArrived')}
                     </span>
                   </Link>
                 </li>
@@ -229,6 +242,7 @@ function ByPartner({
   turnaround: { organization_id: string | null; hours_to_decision: number | null }[]
   loading: boolean
 }) {
+  const { t } = useTranslation()
   const rows = useMemo(() => {
     const byOrg = new Map<string, { name: string; country: string; reports: ReportListItem[] }>()
     for (const r of reports) {
@@ -251,17 +265,17 @@ function ByPartner({
   return (
     <section aria-labelledby="partners-heading">
       <h2 id="partners-heading" className="text-base font-semibold">
-        By partner
+        {t('dashboard.partners.title')}
       </h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">Bars share one scale, so their lengths compare directly.</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">{t('dashboard.partners.description')}</p>
       <div className="mt-4 overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-muted-foreground">
             <tr>
-              <th className="min-w-52 px-4 py-2.5 font-medium">Partner</th>
-              <th className="w-1/2 px-4 py-2.5 font-medium">Reports</th>
-              <th className="px-4 py-2.5 text-right font-medium">Waiting</th>
-              <th className="px-4 py-2.5 text-right font-medium whitespace-nowrap">Median decision</th>
+              <th className="min-w-52 px-4 py-2.5 font-medium">{t('dashboard.partners.partner')}</th>
+              <th className="w-1/2 px-4 py-2.5 font-medium">{t('dashboard.partners.reports')}</th>
+              <th className="px-4 py-2.5 text-right font-medium whitespace-nowrap">{t('dashboard.partners.waiting')}</th>
+              <th className="px-4 py-2.5 text-right font-medium whitespace-nowrap">{t('dashboard.partners.median')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -275,7 +289,7 @@ function ByPartner({
             {!loading && rows.length === 0 && (
               <tr>
                 <td colSpan={4} className="p-6 text-center text-muted-foreground">
-                  No partner reports yet.
+                  {t('dashboard.partners.empty')}
                 </td>
               </tr>
             )}
@@ -305,11 +319,11 @@ function ByPartner({
                                 borderTopRightRadius: i === arr.length - 1 ? 3 : 0,
                                 borderBottomRightRadius: i === arr.length - 1 ? 3 : 0,
                               }}
-                              aria-label={`${STATUS_META[s].label}: ${row.counts[s]}`}
+                              aria-label={`${t(`status.${s}.label`)}: ${row.counts[s]}`}
                             />
                           </TooltipTrigger>
                           <TooltipContent>
-                            {row.name}: <span className="tabular font-medium">{row.counts[s]}</span> {STATUS_META[s].label.toLowerCase()}
+                            {row.name}: <span className="tabular font-medium">{row.counts[s]}</span> {t(`status.${s}.label`).toLocaleLowerCase()}
                           </TooltipContent>
                         </Tooltip>
                       ))}
@@ -331,13 +345,14 @@ function ByPartner({
 }
 
 function RecentActivity() {
+  const { t } = useTranslation()
   const { data: events, isLoading, error } = useRecentEvents(14)
   return (
     <section aria-labelledby="activity-heading" className="min-w-0 xl:sticky xl:top-6 xl:self-start">
       <h2 id="activity-heading" className="text-base font-semibold">
-        Recent activity
+        {t('dashboard.activity.title')}
       </h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">Every status change across partners.</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">{t('dashboard.activity.description')}</p>
       <ol className="mt-4 divide-y divide-border rounded-lg border border-border" aria-live="polite">
         {isLoading &&
           Array.from({ length: 5 }).map((_, i) => (
@@ -351,11 +366,10 @@ function RecentActivity() {
           return (
             <li key={e.id}>
               <Link to={`/reports/${e.report_id}`} className="flex gap-3 px-3.5 py-3 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
-                <Icon className="mt-0.5 size-4 shrink-0" style={{ color: `var(--status-${STATUS_META[s].token}-fg)` }} aria-hidden />
+                <Icon className="mt-0.5 size-4 shrink-0" style={{ color: `var(--status-${STATUS_TOKEN[s]}-fg)` }} aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm">
-                    <span className="font-medium">{e.actor?.full_name ?? 'Someone'}</span>{' '}
-                    <span className="text-muted-foreground">{statusVerb(e.from_status as ReportStatus | null, s)}</span>
+                    <StatusEventText actor={e.actor?.full_name} from={e.from_status as ReportStatus | null} to={s} />
                   </p>
                   <p className="truncate text-xs text-muted-foreground">
                     {e.report ? `${e.report.title} · ${reportCode(e.report.organization?.name, e.report.reporting_period, e.report.id)}` : ''}
@@ -370,10 +384,10 @@ function RecentActivity() {
         })}
         {error && (
           <li className="p-4 text-sm text-destructive" role="alert">
-            Couldn’t load activity: {error.message}
+            {t('dashboard.activity.loadFailed', { message: serverErrorMessage(error.message) })}
           </li>
         )}
-        {events?.length === 0 && <li className="p-4 text-sm text-muted-foreground">No activity yet.</li>}
+        {events?.length === 0 && <li className="p-4 text-sm text-muted-foreground">{t('dashboard.activity.empty')}</li>}
       </ol>
     </section>
   )

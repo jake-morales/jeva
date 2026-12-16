@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import i18n from '@/i18n'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth'
-import { KIND_LABEL, type DocumentKind } from '@/lib/status'
+import { serverErrorMessage } from '@/lib/server-errors'
+import type { DocumentKind } from '@/lib/status'
 import { useSupabaseUpload } from '@/hooks/use-supabase-upload'
 import { Dropzone, DropzoneContent, DropzoneEmptyState } from '@/components/dropzone'
 
@@ -22,11 +25,6 @@ const MIME: Record<DocumentKind, string[]> = {
   ],
 }
 
-const HINT: Record<DocumentKind, string> = {
-  narrative: 'Word (.docx, .doc) or PDF, up to 20 MB',
-  financial: 'Excel (.xlsx, .xls), CSV or PDF, up to 20 MB',
-}
-
 /**
  * Supabase UI Library Dropzone + useSupabaseUpload, wired to JEVA:
  * files go to report-files/{org}/{report}/{kind}/, then a report_documents row
@@ -41,6 +39,7 @@ export function DocumentUploader(props: Props) {
 }
 
 function UploaderRound({ reportId, organizationId, kind, onDone }: Props & { onDone: () => void }) {
+  const { t } = useTranslation()
   const { profile } = useAuth()
   const qc = useQueryClient()
   const path = `${organizationId}/${reportId}/${kind}`
@@ -77,10 +76,10 @@ function UploaderRound({ reportId, organizationId, kind, onDone }: Props & { onD
       .insert(rows)
       .then(({ error }) => {
         if (error) {
-          toast.error(`Uploaded, but couldn’t attach to the report: ${error.message}`)
+          toast.error(i18n.t('upload.attachFailed', { message: serverErrorMessage(error.message) }))
           return
         }
-        toast.success(`${KIND_LABEL[kind]} attached`)
+        toast.success(i18n.t(`upload.attached.${kind}`))
         qc.invalidateQueries({ queryKey: ['report', reportId] })
         qc.invalidateQueries({ queryKey: ['reports'] })
         // fresh dropzone once everything in it is recorded
@@ -94,7 +93,7 @@ function UploaderRound({ reportId, organizationId, kind, onDone }: Props & { onD
         <DropzoneEmptyState />
         <DropzoneContent />
       </Dropzone>
-      <p className="mt-1.5 text-xs text-muted-foreground">{HINT[kind]}</p>
+      <p className="mt-1.5 text-xs text-muted-foreground">{t(`upload.hint.${kind}`)}</p>
     </div>
   )
 }

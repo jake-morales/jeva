@@ -1,0 +1,374 @@
+{
+  "app": {
+    "title": "JEVA · Partner reporting",
+    "tagline": "Partner reporting for eye-care programs",
+    "disclaimer": "An independent demo inspired by SEVA Foundation’s partner model. Not an official SEVA tool."
+  },
+  "language": {
+    "label": "Language"
+  },
+  "common": {
+    "loading": "Loading",
+    "signOut": "Sign out",
+    "cancel": "Cancel",
+    "close": "Close",
+    "someone": "Someone",
+    "reviewer": "Reviewer",
+    "yourOrganization": "your organization",
+    "programStaff": "Program staff",
+    "unknownError": "Something went wrong"
+  },
+  "nav": {
+    "main": "Main",
+    "dashboard": "Dashboard",
+    "reports": "Reports",
+    "accounts": "Accounts"
+  },
+  "role": {
+    "partner": "Partner",
+    "staff": "Staff",
+    "admin": "Admin"
+  },
+  "kind": {
+    "narrative": "Narrative",
+    "financial": "Financial report"
+  },
+  "status": {
+    "submitting": {
+      "label": "Submitting",
+      "partnerNext": "Attach a narrative and a financial report, then send it for review.",
+      "staffNext": "Waiting for the partner to send it."
+    },
+    "submitted": {
+      "label": "Submitted",
+      "partnerNext": "Nothing to do. A reviewer will pick it up soon.",
+      "staffNext": "Start the review to let the partner know it is being read."
+    },
+    "under_review": {
+      "label": "Under review",
+      "partnerNext": "Nothing to do. You will see the decision here.",
+      "staffNext": "Approve, reject, or request changes with a comment."
+    },
+    "changes_requested": {
+      "label": "Changes requested",
+      "partnerNext": "Read the reviewer’s comment, reopen the report, update the files and send it again.",
+      "staffNext": "Waiting for the partner to update and resend."
+    },
+    "approved": {
+      "label": "Approved",
+      "partnerNext": "Done. No further action needed.",
+      "staffNext": "Approved. The partner can see your decision and comment."
+    },
+    "rejected": {
+      "label": "Rejected",
+      "partnerNext": "Read the reviewer’s comment. Start a new report if asked.",
+      "staffNext": "Rejected. The partner can see your comment."
+    }
+  },
+  "event": {
+    "started": "<actor>{{name}}</actor> started the report",
+    "sent": "<actor>{{name}}</actor> sent it for review",
+    "resubmitted": "<actor>{{name}}</actor> resubmitted it",
+    "reviewStarted": "<actor>{{name}}</actor> started the review",
+    "approved": "<actor>{{name}}</actor> approved it",
+    "rejected": "<actor>{{name}}</actor> rejected it",
+    "changesRequested": "<actor>{{name}}</actor> requested changes",
+    "reopened": "<actor>{{name}}</actor> reopened it to make changes"
+  },
+  "time": {
+    "justNow": "just now",
+    "minutesAgo_one": "{{count}} minute ago",
+    "minutesAgo_other": "{{count}} minutes ago",
+    "hoursAgo_one": "{{count}} hour ago",
+    "hoursAgo_other": "{{count}} hours ago",
+    "yesterday": "yesterday",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "underAnHour": "under an hour",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "login": {
+    "title": "Sign in",
+    "description": "Use the email and password your JEVA administrator gave you.",
+    "email": "Email",
+    "emailPlaceholder": "name@organization.org",
+    "password": "Password",
+    "forgot": "Forgot password?",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "enterBoth": "Enter your email and password.",
+    "enterEmail": "Enter your email.",
+    "enterPassword": "Enter your password.",
+    "badCredentials": "That email and password don’t match an account. Check both, or reset your password."
+  },
+  "demo": {
+    "heading": "Or try a demo role",
+    "partnerWhere": "Himalaya Sight Collective, Nepal",
+    "partnerCan": "Create reports, attach files, send them for review",
+    "staffCan": "Review reports and watch the live dashboard",
+    "note": "Demo accounts share the same live data, so changes you make are seen by the other roles. Admin access, which can create accounts, is shared on request.",
+    "openFailed": "Couldn’t open the demo account: {{message}}"
+  },
+  "password": {
+    "resetTitle": "Reset your password",
+    "resetDescription": "Type in your email and we’ll send you a link to reset your password",
+    "sendReset": "Send reset email",
+    "sending": "Sending…",
+    "haveAccount": "Already have an account?",
+    "sentTitle": "Check your email",
+    "sentDescription": "Password reset instructions sent",
+    "sentBody": "If you registered using your email and password, you will receive a password reset email.",
+    "newDescription": "Please enter your new password below.",
+    "newPassword": "New password",
+    "save": "Save new password",
+    "saving": "Saving…"
+  },
+  "noAccess": {
+    "title": "Your account isn’t set up yet",
+    "body": "{{email}} is signed in but has no JEVA role. Ask your JEVA administrator to finish setting up your account."
+  },
+  "reports": {
+    "title": "Reports",
+    "staffDescription": "Every partner report, newest activity first. Updates arrive live.",
+    "partnerDescription": "Reports from {{organization}}. Updates arrive live.",
+    "new": "New report",
+    "filterByStatus": "Filter reports by status",
+    "filterByPartner": "Filter by partner",
+    "allPartners": "All partners",
+    "searchStaff": "Search title, partner, period or code",
+    "searchPartner": "Search title, period or code",
+    "searchLabel": "Search reports",
+    "loadFailed": "Couldn’t load reports: {{message}}",
+    "filter": {
+      "all": "All",
+      "needsReview": "Needs review",
+      "needsYou": "Needs you",
+      "withFoundation": "With the foundation",
+      "drafts": "Drafts"
+    },
+    "column": {
+      "report": "Report",
+      "partner": "Partner",
+      "period": "Period",
+      "status": "Status",
+      "files": "Files",
+      "updated": "Updated"
+    },
+    "files": {
+      "both": "Both attached",
+      "none": "None yet",
+      "narrativeMissing": "Narrative missing",
+      "financialMissing": "Financial missing"
+    },
+    "empty": {
+      "filtered": "No reports match this filter.",
+      "staff": "No partner reports yet. They’ll appear here the moment a partner starts one.",
+      "partnerTitle": "No reports yet",
+      "partnerBody": "Start your first report for this period. You can attach files next."
+    }
+  },
+  "newReport": {
+    "description": "For {{organization}}. You’ll attach the files on the next screen.",
+    "title": "Report title",
+    "titlePlaceholder": "e.g. Mobile Eye Camp — Far West Province",
+    "titleHint": "Use the program or grant name your foundation contact knows.",
+    "period": "Reporting period",
+    "periodHint": "For example 2026 Q3, 2026 H1 or FY2026.",
+    "submit": "Create and attach files",
+    "submitting": "Creating…"
+  },
+  "report": {
+    "notFound": "Report not found",
+    "notFoundBody": "It may have been removed, or it belongs to another organization.",
+    "back": "Back to reports",
+    "all": "All reports",
+    "alsoViewing": "Also viewing",
+    "inReviewSince": "In review since {{date}}",
+    "documents": "Documents",
+    "documentsHint": {
+      "editable": "Attach at least one narrative and one financial report before sending.",
+      "reopen": "Reopen the report to replace or add files.",
+      "staff": "Download to read. Only the partner can change files, and only while the report is a draft.",
+      "locked": "Files are locked while the report is with the foundation."
+    },
+    "fileCount_one": "{{count}} file",
+    "fileCount_other": "{{count}} files",
+    "required": "Required",
+    "noFiles": "No files.",
+    "download": "Download {{file}}",
+    "remove": "Remove {{file}}",
+    "downloadFailed": "Could not create a download link",
+    "send": {
+      "title": "Send for review",
+      "narrativeAttached": "Narrative attached",
+      "financialAttached": "Financial report attached",
+      "done": "(done)",
+      "missing": "(missing)",
+      "submit": "Send for review",
+      "hint": "After sending, files are locked unless the reviewer asks for changes."
+    },
+    "resend": {
+      "title": "Update and resend",
+      "body": "Reopen the report to replace or add files, then send it again.",
+      "submit": "Reopen report"
+    },
+    "review": {
+      "title": "Review",
+      "body": "Starting the review tells the partner their report is being read.",
+      "submit": "Start review"
+    },
+    "decision": {
+      "title": "Decision",
+      "choose": "Choose a decision",
+      "approved": {
+        "label": "Approve",
+        "hint": "Accept the report as submitted.",
+        "submit": "Approve report"
+      },
+      "changes_requested": {
+        "label": "Request changes",
+        "hint": "Partner updates the files and resends.",
+        "submit": "Request changes"
+      },
+      "rejected": {
+        "label": "Reject",
+        "hint": "Close it. The partner starts a new report if needed.",
+        "submit": "Reject report"
+      },
+      "comment": "Comment for the partner",
+      "required": "(required)",
+      "optional": "(optional)",
+      "requiredPlaceholder": "Say exactly what needs to change.",
+      "optionalPlaceholder": "Anything the partner should know."
+    },
+    "facts": {
+      "partner": "Partner",
+      "createdBy": "Created by",
+      "submitted": "Submitted",
+      "reviewer": "Reviewer",
+      "decided": "Decided"
+    },
+    "history": {
+      "title": "History",
+      "description": "Every status change, who made it, and how long the report stayed there.",
+      "soFar": "{{duration}} so far"
+    },
+    "toast": {
+      "submitted": "Report sent for review",
+      "reopened": "Report reopened. You can update the files now.",
+      "reviewStarted": "Review started. The partner can see it is being read.",
+      "decided": "Decision saved and shared with the partner"
+    }
+  },
+  "upload": {
+    "hint": {
+      "narrative": "Word (.docx, .doc) or PDF, up to 20 MB",
+      "financial": "Excel (.xlsx, .xls), CSV or PDF, up to 20 MB"
+    },
+    "drop": "Drop files here or <choose>choose files</choose>",
+    "upload": "Upload",
+    "uploading": "Uploading…",
+    "uploadingFile": "Uploading file…",
+    "uploadedFile": "File uploaded",
+    "failed": "Failed to upload: {{message}}",
+    "removeFile": "Remove {{file}}",
+    "uploadedCount_one": "{{count}} file uploaded",
+    "uploadedCount_other": "{{count}} files uploaded",
+    "tooLarge": "File is larger than {{max}} (size: {{size}})",
+    "wrongType": "This file type isn’t accepted",
+    "tooManyFiles": "Too many files",
+    "removeExtra_one": "You can upload up to {{max}} files at a time. Remove {{count}} file.",
+    "removeExtra_other": "You can upload up to {{max}} files at a time. Remove {{count}} files.",
+    "attached": {
+      "narrative": "Narrative attached",
+      "financial": "Financial report attached"
+    },
+    "attachFailed": "Uploaded, but couldn’t attach to the report: {{message}}"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "Live. Changes from partners and reviewers appear without refreshing.",
+    "loadFailed": "Couldn’t load reports",
+    "tryAgain": "Try again",
+    "byStatus": "Reports by status",
+    "waiting": "<b>{{count}}</b> waiting on the foundation",
+    "total_one": "<b>{{count}}</b> report in total",
+    "total_other": "<b>{{count}}</b> reports in total",
+    "median": "median decision in <b>{{duration}}</b>",
+    "noReports": "No reports yet.",
+    "queue": {
+      "title": "Review queue",
+      "description": "Submitted and in-review reports, longest waiting first.",
+      "empty": "Nothing waiting. Every submitted report has a decision.",
+      "waiting": "{{duration}} waiting",
+      "justArrived": "just arrived"
+    },
+    "partners": {
+      "title": "By partner",
+      "description": "Bars share one scale, so their lengths compare directly.",
+      "partner": "Partner",
+      "reports": "Reports",
+      "waiting": "Waiting",
+      "median": "Median decision",
+      "empty": "No partner reports yet."
+    },
+    "activity": {
+      "title": "Recent activity",
+      "description": "Every status change across partners.",
+      "loadFailed": "Couldn’t load activity: {{message}}",
+      "empty": "No activity yet."
+    }
+  },
+  "accounts": {
+    "title": "Accounts",
+    "description": "Everyone who can sign in to JEVA. There is no public sign-up: accounts are created here.",
+    "loadFailed": "Couldn’t load accounts: {{message}}",
+    "name": "Name",
+    "role": "Role",
+    "organization": "Organization",
+    "added": "Added",
+    "foundationStaff": "Foundation staff",
+    "add": "Add account",
+    "addDescription": "JEVA creates a temporary password for you to share.",
+    "fullName": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "chooseOrganization": "Choose a partner organization",
+    "roleOption": {
+      "partner": "Partner: submits reports for one organization",
+      "staff": "Staff: reviews every partner’s reports",
+      "admin": "Admin: staff, plus creates accounts"
+    },
+    "create": "Create account",
+    "createdToast": "Account created for {{email}}",
+    "createdTitle": "Account created",
+    "createdDescription": "Share these sign-in details privately. The password is shown only once.",
+    "copy": "Copy details",
+    "copied": "Copied",
+    "clipboard": "Email: {{email}}\nTemporary password: {{password}}",
+    "done": "Done"
+  },
+  "serverError": {
+    "notSignedIn": "You are not signed in.",
+    "noProfile": "This account has no JEVA profile.",
+    "reportNotFound": "Report not found.",
+    "notAllowed": "Your role does not allow this action.",
+    "wrongStatus": "The report’s status has changed, so this action is no longer available.",
+    "needsNarrative": "Attach a narrative before sending.",
+    "needsFinancial": "Attach a financial report before sending.",
+    "needsComment": "Add a comment explaining the decision.",
+    "invalidEmail": "Enter a valid email address.",
+    "needsName": "Enter a full name.",
+    "needsOrganization": "Partners must belong to an organization.",
+    "organizationNotFound": "Organization not found.",
+    "emailTaken": "An account with this email already exists.",
+    "passwordTooShort": "The password is too short.",
+    "samePassword": "The new password must be different from the old one.",
+    "rateLimited": "Too many attempts. Wait a moment and try again.",
+    "network": "Couldn’t reach the server. Check your connection and try again.",
+    "fileExists": "A file with this name is already attached."
+  }
+}
