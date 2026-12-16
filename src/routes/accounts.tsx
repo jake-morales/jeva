@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { Check, Copy, Loader2, UserPlus } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { supabase } from '@/lib/supabase/client'
+import { serverErrorMessage } from '@/lib/server-errors'
 import { useAccounts, useOrganizations } from '@/lib/queries'
-import { ROLE_LABEL, type AppRole } from '@/lib/status'
+import type { AppRole } from '@/lib/status'
 import { formatDate } from '@/lib/format'
 import { PageHeader } from '@/components/app-shell'
 import { Button } from '@/components/ui/button'
@@ -18,29 +20,30 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 export default function AccountsPage() {
+  const { t } = useTranslation()
   const { data: accounts, isLoading, error } = useAccounts()
 
   return (
     <>
       <PageHeader
-        title="Accounts"
-        description="Everyone who can sign in to JEVA. There is no public sign-up: accounts are created here."
+        title={t('accounts.title')}
+        description={t('accounts.description')}
         actions={<CreateAccountDialog />}
       />
       <div className="px-5 py-6 md:px-8">
         {error ? (
           <p className="text-sm text-destructive" role="alert">
-            Couldn’t load accounts: {error.message}
+            {t('accounts.loadFailed', { message: serverErrorMessage(error.message) })}
           </p>
         ) : (
           <div className="overflow-hidden rounded-lg border border-border">
             <Table>
               <TableHeader className="bg-muted/50">
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Organization</TableHead>
-                  <TableHead className="text-right">Added</TableHead>
+                  <TableHead>{t('accounts.name')}</TableHead>
+                  <TableHead>{t('accounts.role')}</TableHead>
+                  <TableHead>{t('accounts.organization')}</TableHead>
+                  <TableHead className="text-right">{t('accounts.added')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -59,9 +62,9 @@ export default function AccountsPage() {
                       <div className="text-xs text-muted-foreground">{a.email}</div>
                     </TableCell>
                     <TableCell>
-                      <span className={a.role === 'partner' ? '' : 'font-medium text-primary'}>{ROLE_LABEL[a.role]}</span>
+                      <span className={a.role === 'partner' ? '' : 'font-medium text-primary'}>{t(`role.${a.role}`)}</span>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{a.organization?.name ?? 'Foundation staff'}</TableCell>
+                    <TableCell className="text-muted-foreground">{a.organization?.name ?? t('accounts.foundationStaff')}</TableCell>
                     <TableCell className="text-right whitespace-nowrap text-muted-foreground">{formatDate(a.created_at)}</TableCell>
                   </TableRow>
                 ))}
@@ -81,6 +84,7 @@ function tempPassword() {
 }
 
 function CreateAccountDialog() {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -124,13 +128,13 @@ function CreateAccountDialog() {
       return
     }
     qc.invalidateQueries({ queryKey: ['accounts'] })
-    toast.success(`Account created for ${email}`)
+    toast.success(t('accounts.createdToast', { email }))
     setCreated({ email, password })
   }
 
   const copy = async () => {
     if (!created) return
-    await navigator.clipboard.writeText(`Email: ${created.email}\nTemporary password: ${created.password}`)
+    await navigator.clipboard.writeText(t('accounts.clipboard', created))
     setCopied(true)
   }
 
@@ -144,64 +148,64 @@ function CreateAccountDialog() {
     >
       <DialogTrigger asChild>
         <Button>
-          <UserPlus className="size-4" aria-hidden /> Add account
+          <UserPlus className="size-4" aria-hidden /> {t('accounts.add')}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         {created ? (
           <>
             <DialogHeader>
-              <DialogTitle>Account created</DialogTitle>
-              <DialogDescription>Share these sign-in details privately. The password is shown only once.</DialogDescription>
+              <DialogTitle>{t('accounts.createdTitle')}</DialogTitle>
+              <DialogDescription>{t('accounts.createdDescription')}</DialogDescription>
             </DialogHeader>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-md border border-border bg-muted/40 p-3 text-sm">
-              <dt className="text-muted-foreground">Email</dt>
+              <dt className="text-muted-foreground">{t('accounts.email')}</dt>
               <dd className="break-all">{created.email}</dd>
-              <dt className="text-muted-foreground">Password</dt>
+              <dt className="text-muted-foreground">{t('accounts.password')}</dt>
               <dd className="font-mono">{created.password}</dd>
             </dl>
             <DialogFooter>
               <Button variant="outline" onClick={copy}>
                 {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-                {copied ? 'Copied' : 'Copy details'}
+                {copied ? t('accounts.copied') : t('accounts.copy')}
               </Button>
-              <Button onClick={() => setOpen(false)}>Done</Button>
+              <Button onClick={() => setOpen(false)}>{t('accounts.done')}</Button>
             </DialogFooter>
           </>
         ) : (
           <form onSubmit={submit}>
             <DialogHeader>
-              <DialogTitle>Add account</DialogTitle>
-              <DialogDescription>JEVA creates a temporary password for you to share.</DialogDescription>
+              <DialogTitle>{t('accounts.add')}</DialogTitle>
+              <DialogDescription>{t('accounts.addDescription')}</DialogDescription>
             </DialogHeader>
             <div className="my-5 grid gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="acc-name">Full name</Label>
+                <Label htmlFor="acc-name">{t('accounts.fullName')}</Label>
                 <Input id="acc-name" required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="off" />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="acc-email">Email</Label>
+                <Label htmlFor="acc-email">{t('accounts.email')}</Label>
                 <Input id="acc-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="acc-role">Role</Label>
+                <Label htmlFor="acc-role">{t('accounts.role')}</Label>
                 <Select value={role} onValueChange={(v) => setRole(v as AppRole)}>
                   <SelectTrigger id="acc-role" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="partner">Partner: submits reports for one organization</SelectItem>
-                    <SelectItem value="staff">Staff: reviews every partner’s reports</SelectItem>
-                    <SelectItem value="admin">Admin: staff, plus creates accounts</SelectItem>
+                    <SelectItem value="partner">{t('accounts.roleOption.partner')}</SelectItem>
+                    <SelectItem value="staff">{t('accounts.roleOption.staff')}</SelectItem>
+                    <SelectItem value="admin">{t('accounts.roleOption.admin')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               {role === 'partner' && (
                 <div className="grid gap-2">
-                  <Label htmlFor="acc-org">Organization</Label>
+                  <Label htmlFor="acc-org">{t('accounts.organization')}</Label>
                   <Select value={orgId} onValueChange={setOrgId}>
                     <SelectTrigger id="acc-org" className="w-full">
-                      <SelectValue placeholder="Choose a partner organization" />
+                      <SelectValue placeholder={t('accounts.chooseOrganization')} />
                     </SelectTrigger>
                     <SelectContent>
                       {orgs?.map((o) => (
@@ -215,17 +219,17 @@ function CreateAccountDialog() {
               )}
               {formError && (
                 <p className="text-sm text-destructive" role="alert">
-                  {formError}
+                  {serverErrorMessage(formError)}
                 </p>
               )}
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" disabled={pending || (role === 'partner' && !orgId)}>
                 {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-                Create account
+                {t('accounts.create')}
               </Button>
             </DialogFooter>
           </form>

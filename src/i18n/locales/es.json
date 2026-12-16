@@ -1,0 +1,374 @@
+{
+  "app": {
+    "title": "JEVA · Informes de socios",
+    "tagline": "Informes de socios para programas de salud visual",
+    "disclaimer": "Una demostración independiente inspirada en el modelo de socios de SEVA Foundation. No es una herramienta oficial de SEVA."
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "common": {
+    "loading": "Cargando",
+    "signOut": "Cerrar sesión",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "someone": "Alguien",
+    "reviewer": "Revisor",
+    "yourOrganization": "su organización",
+    "programStaff": "Personal del programa",
+    "unknownError": "Algo salió mal"
+  },
+  "nav": {
+    "main": "Principal",
+    "dashboard": "Panel",
+    "reports": "Informes",
+    "accounts": "Cuentas"
+  },
+  "role": {
+    "partner": "Socio",
+    "staff": "Personal",
+    "admin": "Administrador"
+  },
+  "kind": {
+    "narrative": "Informe narrativo",
+    "financial": "Informe financiero"
+  },
+  "status": {
+    "submitting": {
+      "label": "En preparación",
+      "partnerNext": "Adjunte un informe narrativo y un informe financiero, y luego envíelo a revisión.",
+      "staffNext": "A la espera de que el socio lo envíe."
+    },
+    "submitted": {
+      "label": "Enviado",
+      "partnerNext": "No tiene nada que hacer. Un revisor lo tomará pronto.",
+      "staffNext": "Inicie la revisión para avisar al socio que se está leyendo."
+    },
+    "under_review": {
+      "label": "En revisión",
+      "partnerNext": "No tiene nada que hacer. Aquí verá la decisión.",
+      "staffNext": "Apruebe, rechace o solicite cambios con un comentario."
+    },
+    "changes_requested": {
+      "label": "Cambios solicitados",
+      "partnerNext": "Lea el comentario del revisor, reabra el informe, actualice los archivos y envíelo de nuevo.",
+      "staffNext": "A la espera de que el socio lo actualice y lo reenvíe."
+    },
+    "approved": {
+      "label": "Aprobado",
+      "partnerNext": "Listo. No se requiere ninguna otra acción.",
+      "staffNext": "Aprobado. El socio puede ver su decisión y su comentario."
+    },
+    "rejected": {
+      "label": "Rechazado",
+      "partnerNext": "Lea el comentario del revisor. Inicie un informe nuevo si se le pide.",
+      "staffNext": "Rechazado. El socio puede ver su comentario."
+    }
+  },
+  "event": {
+    "started": "<actor>{{name}}</actor> inició el informe",
+    "sent": "<actor>{{name}}</actor> lo envió a revisión",
+    "resubmitted": "<actor>{{name}}</actor> lo reenvió",
+    "reviewStarted": "<actor>{{name}}</actor> inició la revisión",
+    "approved": "<actor>{{name}}</actor> lo aprobó",
+    "rejected": "<actor>{{name}}</actor> lo rechazó",
+    "changesRequested": "<actor>{{name}}</actor> solicitó cambios",
+    "reopened": "<actor>{{name}}</actor> lo reabrió para hacer cambios"
+  },
+  "time": {
+    "justNow": "ahora mismo",
+    "minutesAgo_one": "hace {{count}} minuto",
+    "minutesAgo_other": "hace {{count}} minutos",
+    "hoursAgo_one": "hace {{count}} hora",
+    "hoursAgo_other": "hace {{count}} horas",
+    "yesterday": "ayer",
+    "daysAgo_one": "hace {{count}} día",
+    "daysAgo_other": "hace {{count}} días",
+    "underAnHour": "menos de una hora",
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días"
+  },
+  "login": {
+    "title": "Iniciar sesión",
+    "description": "Use el correo electrónico y la contraseña que le dio su administrador de JEVA.",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "name@organization.org",
+    "password": "Contraseña",
+    "forgot": "¿Olvidó su contraseña?",
+    "submit": "Iniciar sesión",
+    "submitting": "Iniciando sesión…",
+    "enterBoth": "Ingrese su correo electrónico y su contraseña.",
+    "enterEmail": "Ingrese su correo electrónico.",
+    "enterPassword": "Ingrese su contraseña.",
+    "badCredentials": "Ese correo electrónico y esa contraseña no corresponden a una cuenta. Revise ambos o restablezca su contraseña."
+  },
+  "demo": {
+    "heading": "O pruebe un rol de demostración",
+    "partnerWhere": "Himalaya Sight Collective, Nepal",
+    "partnerCan": "Crear informes, adjuntar archivos y enviarlos a revisión",
+    "staffCan": "Revisar informes y ver el panel en vivo",
+    "note": "Las cuentas de demostración comparten los mismos datos en vivo, así que los cambios que haga los verán los otros roles. El acceso de administrador, que puede crear cuentas, se comparte si lo solicita.",
+    "openFailed": "No se pudo abrir la cuenta de demostración: {{message}}"
+  },
+  "password": {
+    "resetTitle": "Restablezca su contraseña",
+    "resetDescription": "Escriba su correo electrónico y le enviaremos un enlace para restablecer su contraseña",
+    "sendReset": "Enviar correo de restablecimiento",
+    "sending": "Enviando…",
+    "haveAccount": "¿Ya tiene una cuenta?",
+    "sentTitle": "Revise su correo electrónico",
+    "sentDescription": "Se enviaron las instrucciones para restablecer la contraseña",
+    "sentBody": "Si se registró con su correo electrónico y contraseña, recibirá un correo para restablecer su contraseña.",
+    "newDescription": "Ingrese su nueva contraseña a continuación.",
+    "newPassword": "Nueva contraseña",
+    "save": "Guardar nueva contraseña",
+    "saving": "Guardando…"
+  },
+  "noAccess": {
+    "title": "Su cuenta aún no está configurada",
+    "body": "{{email}} inició sesión, pero no tiene un rol en JEVA. Pida a su administrador de JEVA que termine de configurar su cuenta."
+  },
+  "reports": {
+    "title": "Informes",
+    "staffDescription": "Todos los informes de los socios, con la actividad más reciente primero. Las actualizaciones llegan en vivo.",
+    "partnerDescription": "Informes de {{organization}}. Las actualizaciones llegan en vivo.",
+    "new": "Nuevo informe",
+    "filterByStatus": "Filtrar informes por estado",
+    "filterByPartner": "Filtrar por socio",
+    "allPartners": "Todos los socios",
+    "searchStaff": "Buscar por título, socio, período o código",
+    "searchPartner": "Buscar por título, período o código",
+    "searchLabel": "Buscar informes",
+    "loadFailed": "No se pudieron cargar los informes: {{message}}",
+    "filter": {
+      "all": "Todos",
+      "needsReview": "Por revisar",
+      "needsYou": "Requieren su acción",
+      "withFoundation": "En la fundación",
+      "drafts": "Borradores"
+    },
+    "column": {
+      "report": "Informe",
+      "partner": "Socio",
+      "period": "Período",
+      "status": "Estado",
+      "files": "Archivos",
+      "updated": "Actualizado"
+    },
+    "files": {
+      "both": "Ambos adjuntos",
+      "none": "Ninguno aún",
+      "narrativeMissing": "Falta el narrativo",
+      "financialMissing": "Falta el financiero"
+    },
+    "empty": {
+      "filtered": "Ningún informe coincide con este filtro.",
+      "staff": "Aún no hay informes de socios. Aparecerán aquí en cuanto un socio inicie uno.",
+      "partnerTitle": "Aún no hay informes",
+      "partnerBody": "Inicie su primer informe de este período. Después podrá adjuntar los archivos."
+    }
+  },
+  "newReport": {
+    "description": "Para {{organization}}. Adjuntará los archivos en la siguiente pantalla.",
+    "title": "Título del informe",
+    "titlePlaceholder": "p. ej., Campamento ocular móvil — Provincia del Lejano Oeste",
+    "titleHint": "Use el nombre del programa o de la subvención que conoce su contacto en la fundación.",
+    "period": "Período del informe",
+    "periodHint": "Por ejemplo, 2026 Q3, 2026 H1 o FY2026.",
+    "submit": "Crear y adjuntar archivos",
+    "submitting": "Creando…"
+  },
+  "report": {
+    "notFound": "No se encontró el informe",
+    "notFoundBody": "Es posible que se haya eliminado o que pertenezca a otra organización.",
+    "back": "Volver a los informes",
+    "all": "Todos los informes",
+    "alsoViewing": "También lo están viendo",
+    "inReviewSince": "En revisión desde el {{date}}",
+    "documents": "Documentos",
+    "documentsHint": {
+      "editable": "Adjunte al menos un informe narrativo y un informe financiero antes de enviarlo.",
+      "reopen": "Reabra el informe para reemplazar o agregar archivos.",
+      "staff": "Descargue los archivos para leerlos. Solo el socio puede cambiarlos, y únicamente mientras el informe es un borrador.",
+      "locked": "Los archivos están bloqueados mientras el informe está en la fundación."
+    },
+    "fileCount_one": "{{count}} archivo",
+    "fileCount_other": "{{count}} archivos",
+    "required": "Obligatorio",
+    "noFiles": "No hay archivos.",
+    "download": "Descargar {{file}}",
+    "remove": "Quitar {{file}}",
+    "downloadFailed": "No se pudo crear el enlace de descarga",
+    "send": {
+      "title": "Enviar a revisión",
+      "narrativeAttached": "Informe narrativo adjunto",
+      "financialAttached": "Informe financiero adjunto",
+      "done": "(listo)",
+      "missing": "(falta)",
+      "submit": "Enviar a revisión",
+      "hint": "Después de enviarlo, los archivos quedan bloqueados, salvo que el revisor solicite cambios."
+    },
+    "resend": {
+      "title": "Actualizar y reenviar",
+      "body": "Reabra el informe para reemplazar o agregar archivos y luego envíelo de nuevo.",
+      "submit": "Reabrir informe"
+    },
+    "review": {
+      "title": "Revisión",
+      "body": "Al iniciar la revisión, el socio sabrá que su informe se está leyendo.",
+      "submit": "Iniciar revisión"
+    },
+    "decision": {
+      "title": "Decisión",
+      "choose": "Elija una decisión",
+      "approved": {
+        "label": "Aprobar",
+        "hint": "Aceptar el informe tal como se envió.",
+        "submit": "Aprobar informe"
+      },
+      "changes_requested": {
+        "label": "Solicitar cambios",
+        "hint": "El socio actualiza los archivos y los reenvía.",
+        "submit": "Solicitar cambios"
+      },
+      "rejected": {
+        "label": "Rechazar",
+        "hint": "Cerrarlo. El socio inicia un informe nuevo si es necesario.",
+        "submit": "Rechazar informe"
+      },
+      "comment": "Comentario para el socio",
+      "required": "(obligatorio)",
+      "optional": "(opcional)",
+      "requiredPlaceholder": "Indique con exactitud qué debe cambiar.",
+      "optionalPlaceholder": "Cualquier cosa que el socio deba saber."
+    },
+    "facts": {
+      "partner": "Socio",
+      "createdBy": "Creado por",
+      "submitted": "Enviado",
+      "reviewer": "Revisor",
+      "decided": "Decidido"
+    },
+    "history": {
+      "title": "Historial",
+      "description": "Cada cambio de estado, quién lo hizo y cuánto tiempo permaneció el informe en ese estado.",
+      "soFar": "{{duration}} hasta ahora"
+    },
+    "toast": {
+      "submitted": "Informe enviado a revisión",
+      "reopened": "Informe reabierto. Ya puede actualizar los archivos.",
+      "reviewStarted": "Revisión iniciada. El socio puede ver que se está leyendo.",
+      "decided": "Decisión guardada y compartida con el socio"
+    }
+  },
+  "upload": {
+    "hint": {
+      "narrative": "Word (.docx, .doc) o PDF, hasta 20 MB",
+      "financial": "Excel (.xlsx, .xls), CSV o PDF, hasta 20 MB"
+    },
+    "drop": "Suelte los archivos aquí o <choose>elíjalos</choose>",
+    "upload": "Subir",
+    "uploading": "Subiendo…",
+    "uploadingFile": "Subiendo archivo…",
+    "uploadedFile": "Archivo subido",
+    "failed": "No se pudo subir: {{message}}",
+    "removeFile": "Quitar {{file}}",
+    "uploadedCount_one": "{{count}} archivo subido",
+    "uploadedCount_other": "{{count}} archivos subidos",
+    "tooLarge": "El archivo supera {{max}} (tamaño: {{size}})",
+    "wrongType": "No se acepta este tipo de archivo",
+    "tooManyFiles": "Demasiados archivos",
+    "removeExtra_one": "Puede subir hasta {{max}} archivos a la vez. Quite {{count}} archivo.",
+    "removeExtra_other": "Puede subir hasta {{max}} archivos a la vez. Quite {{count}} archivos.",
+    "attached": {
+      "narrative": "Informe narrativo adjunto",
+      "financial": "Informe financiero adjunto"
+    },
+    "attachFailed": "Se subió, pero no se pudo adjuntar al informe: {{message}}"
+  },
+  "dashboard": {
+    "title": "Panel",
+    "description": "En vivo. Los cambios de socios y revisores aparecen sin recargar.",
+    "loadFailed": "No se pudieron cargar los informes",
+    "tryAgain": "Intentar de nuevo",
+    "byStatus": "Informes por estado",
+    "waiting": "En espera de la fundación: <b>{{count}}</b>",
+    "total_one": "<b>{{count}}</b> informe en total",
+    "total_other": "<b>{{count}}</b> informes en total",
+    "median": "tiempo mediano de decisión: <b>{{duration}}</b>",
+    "noReports": "Aún no hay informes.",
+    "queue": {
+      "title": "Cola de revisión",
+      "description": "Informes enviados y en revisión, primero los que llevan más tiempo esperando.",
+      "empty": "Nada en espera. Todos los informes enviados tienen una decisión.",
+      "waiting": "{{duration}} en espera",
+      "justArrived": "recién llegado"
+    },
+    "partners": {
+      "title": "Por socio",
+      "description": "Las barras usan una misma escala, así que sus largos se comparan directamente.",
+      "partner": "Socio",
+      "reports": "Informes",
+      "waiting": "En espera",
+      "median": "Tiempo mediano",
+      "empty": "Aún no hay informes de socios."
+    },
+    "activity": {
+      "title": "Actividad reciente",
+      "description": "Cada cambio de estado entre los socios.",
+      "loadFailed": "No se pudo cargar la actividad: {{message}}",
+      "empty": "Aún no hay actividad."
+    }
+  },
+  "accounts": {
+    "title": "Cuentas",
+    "description": "Todas las personas que pueden iniciar sesión en JEVA. No hay registro público: las cuentas se crean aquí.",
+    "loadFailed": "No se pudieron cargar las cuentas: {{message}}",
+    "name": "Nombre",
+    "role": "Rol",
+    "organization": "Organización",
+    "added": "Agregada",
+    "foundationStaff": "Personal de la fundación",
+    "add": "Agregar cuenta",
+    "addDescription": "JEVA crea una contraseña temporal para que usted la comparta.",
+    "fullName": "Nombre completo",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "chooseOrganization": "Elija una organización socia",
+    "roleOption": {
+      "partner": "Socio: envía informes de una organización",
+      "staff": "Personal: revisa los informes de todos los socios",
+      "admin": "Administrador: personal, y además crea cuentas"
+    },
+    "create": "Crear cuenta",
+    "createdToast": "Cuenta creada para {{email}}",
+    "createdTitle": "Cuenta creada",
+    "createdDescription": "Comparta estos datos de acceso de forma privada. La contraseña se muestra solo una vez.",
+    "copy": "Copiar datos",
+    "copied": "Copiado",
+    "clipboard": "Correo electrónico: {{email}}\nContraseña temporal: {{password}}",
+    "done": "Listo"
+  },
+  "serverError": {
+    "notSignedIn": "No ha iniciado sesión.",
+    "noProfile": "Esta cuenta no tiene un perfil de JEVA.",
+    "reportNotFound": "No se encontró el informe.",
+    "notAllowed": "Su rol no permite esta acción.",
+    "wrongStatus": "El estado del informe cambió, por lo que esta acción ya no está disponible.",
+    "needsNarrative": "Adjunte un informe narrativo antes de enviarlo.",
+    "needsFinancial": "Adjunte un informe financiero antes de enviarlo.",
+    "needsComment": "Agregue un comentario que explique la decisión.",
+    "invalidEmail": "Ingrese una dirección de correo electrónico válida.",
+    "needsName": "Ingrese un nombre completo.",
+    "needsOrganization": "Los socios deben pertenecer a una organización.",
+    "organizationNotFound": "No se encontró la organización.",
+    "emailTaken": "Ya existe una cuenta con este correo electrónico.",
+    "passwordTooShort": "La contraseña es demasiado corta.",
+    "samePassword": "La nueva contraseña debe ser distinta de la anterior.",
+    "rateLimited": "Demasiados intentos. Espere un momento e intente de nuevo.",
+    "network": "No se pudo conectar con el servidor. Revise su conexión e intente de nuevo.",
+    "fileExists": "Ya hay un archivo adjunto con este nombre."
+  }
+}

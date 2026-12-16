@@ -1,8 +1,9 @@
 import { CircleCheck, CircleDashed, CircleX, Eye, MessageSquareWarning, Send } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
-import { STATUS_META, type ReportStatus } from '@/lib/status'
+import { STATUS_TOKEN, type ReportStatus } from '@/lib/status'
 
 const ICON: Record<ReportStatus, LucideIcon> = {
   submitting: CircleDashed,
@@ -15,9 +16,9 @@ const ICON: Record<ReportStatus, LucideIcon> = {
 
 /** Status pill: colour, icon and border form all differ, so it reads without colour too. */
 export function StatusBadge({ status, className }: { status: ReportStatus; className?: string }) {
-  const meta = STATUS_META[status]
+  const { t } = useTranslation()
   const Icon = ICON[status]
-  const t = meta.token
+  const token = STATUS_TOKEN[status]
   return (
     <span
       className={cn(
@@ -26,13 +27,13 @@ export function StatusBadge({ status, className }: { status: ReportStatus; class
         className,
       )}
       style={{
-        color: `var(--status-${t}-fg)`,
-        backgroundColor: `var(--status-${t}-bg)`,
-        borderColor: `color-mix(in oklab, var(--status-${t}-fg) 28%, transparent)`,
+        color: `var(--status-${token}-fg)`,
+        backgroundColor: `var(--status-${token}-bg)`,
+        borderColor: `color-mix(in oklab, var(--status-${token}-fg) 28%, transparent)`,
       }}
     >
       <Icon className="size-3.5 shrink-0" aria-hidden />
-      {meta.label}
+      {t(`status.${status}.label`)}
     </span>
   )
 }
@@ -42,7 +43,7 @@ export function StatusDot({ status, className }: { status: ReportStatus; classNa
     <span
       aria-hidden
       className={cn('inline-block size-2.5 shrink-0 rounded-full', className)}
-      style={{ backgroundColor: `var(--status-${STATUS_META[status].token}-fg)` }}
+      style={{ backgroundColor: `var(--status-${STATUS_TOKEN[status]}-fg)` }}
     />
   )
 }

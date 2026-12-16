@@ -149,7 +149,7 @@
   ],
   "narrative": {
     "northStar": "The Status Ledger",
-    "overview": "JEVA is a calm, data-honest admin tool in which a report's status is always the clearest thing on screen. It follows the category standard (the left-rail admin app) and holds it to the Stripe Dashboard bar: white ground, hairline borders, dense but readable tables, detail pages with a sticky side panel. The brand comes from the pinned SEVA palette alone. Plum carries identity and primary action, and every other hue in the system belongs to a report status. Neutrals are tinted very slightly toward plum, so the greys feel warm instead of the blue-grey of generic SaaS.\n\nThe system rejects decoration. There is no hero imagery, no gradients, no illustration and no logo. The wordmark is plain letterspaced type, so JEVA can never be mistaken for an official SEVA product (`src/components/jeva-mark.tsx`). Depth comes from 1px borders and pale tonal washes. The only drop shadows are on floating menus.\n\nStatus is encoded three ways everywhere: colour, a fixed Lucide icon and, for drafts, a dashed outline (`src/components/status-badge.tsx`). It always uses the same words, taken from `STATUS_META` and `statusVerb` in `src/lib/status.ts`.",
+    "overview": "JEVA is a calm, data-honest admin tool in which a report's status is always the clearest thing on screen. It follows the category standard (the left-rail admin app) and holds it to the Stripe Dashboard bar: white ground, hairline borders, dense but readable tables, detail pages with a sticky side panel. The brand comes from the pinned SEVA palette alone. Plum carries identity and primary action, and every other hue in the system belongs to a report status. Neutrals are tinted very slightly toward plum, so the greys feel warm instead of the blue-grey of generic SaaS.\n\nThe system rejects decoration. There is no hero imagery, no gradients, no illustration and no logo. The wordmark is plain letterspaced type, so JEVA can never be mistaken for an official SEVA product (`src/components/jeva-mark.tsx`). Depth comes from 1px borders and pale tonal washes. The only drop shadows are on floating menus.\n\nStatus is encoded three ways everywhere: colour, a fixed Lucide icon and, for drafts, a dashed outline (`src/components/status-badge.tsx`). It always uses the same words, taken from the `status` and `event` keys in `src/i18n/locales/`.",
     "keyCharacteristics": [
       "White ground with plum-tinted neutrals and 1px hairlines (#e7e1e4).",
       "Plum (#801a50) for the wordmark, primary buttons, focus rings, active tabs and links.",
@@ -168,7 +168,7 @@
       { "name": "The Dashed Means Draft Rule", "body": "A dashed outline only ever means \"not yet done\": the Submitting badge and unmet checklist items in the submit panel.", "section": "shapes" }
     ],
     "dos": [
-      "Do take status words from `STATUS_META`/`statusVerb` in `src/lib/status.ts`, the same everywhere.",
+      "Do take status words from the `status` and `event` keys in `src/i18n/locales/`, the same everywhere.",
       "Do pair every status colour with its icon, and pair drafts with a dashed border.",
       "Do use `--status-*-fg` for status text and icons, and `STATUS_FILL` (`--chart-*`) for bars and swatches.",
       "Do show counts next to every chart mark, and back every chart with a table or list.",

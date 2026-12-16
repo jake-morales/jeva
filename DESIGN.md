@@ -139,7 +139,7 @@ JEVA is a calm, data-honest admin tool in which a report's status is always the 
 
 The system rejects decoration. There is no hero imagery, no gradients, no illustration and no logo. The wordmark is plain letterspaced type, so JEVA can never be mistaken for an official SEVA product (`src/components/jeva-mark.tsx`). Depth comes from 1px borders and pale tonal washes. The only drop shadows are on floating menus.
 
-Status is encoded three ways everywhere: colour, a fixed Lucide icon and, for drafts, a dashed outline (`src/components/status-badge.tsx`). It always uses the same words, taken from `STATUS_META` and `statusVerb` in `src/lib/status.ts`.
+Status is encoded three ways everywhere: colour, a fixed Lucide icon and, for drafts, a dashed outline (`src/components/status-badge.tsx`). It always uses the same words, taken from the `status` and `event` keys in `src/i18n/locales/`.
 
 **Key Characteristics:**
 - White ground with plum-tinted neutrals and 1px hairlines (#e7e1e4).
@@ -168,7 +168,7 @@ A white, plum-warmed workspace in which colour is reserved for brand action and 
 - **Error** (#b42318): `--destructive`. Used for load-error panels (border at 30%, fill at 5%), the "(required)" marker and the delete-file hover state.
 
 ### Status (text and icons)
-Each status has a foreground of at least 4.5:1 on its own pale background. Badges, callouts and inline warnings read these tokens as `var(--status-${token}-fg|bg)` via `STATUS_META[status].token`.
+Each status has a foreground of at least 4.5:1 on its own pale background. Badges, callouts and inline warnings read these tokens as `var(--status-${token}-fg|bg)` via `STATUS_TOKEN[status]`.
 - **Submitting / Draft** (#5d5458 on #f4f1f3): grey with a dashed border.
 - **Submitted** (#801a50 on #f7e9f0): plum.
 - **Under review** (#9a4a00 on #fff2e0): deep amber.
@@ -257,7 +257,7 @@ A pill with 2px × 10px padding and 12px/500 text. It has a 14px Lucide icon (Ci
 These are bordered 8px containers with no shadow. Table headers sit on a 50% wash in muted 14px/500 text. Rows are divided by hairlines and hover to a 50% wash. A focused row link shows a 2px inset plum outline. Empty states are one centred muted sentence that says what happens next. Error states are an error-tinted panel with a bold "Couldn't load…" line, the message and an outline Retry button.
 
 ### Next-step callout
-This is a bordered 8px panel at the top of the detail side panel (`report-detail.tsx`). When the partner must act, or a decision comment exists, it takes the status bg with its border mixing the status fg at 25%. It states the next step from `STATUS_META.partnerNext`/`staffNext`, then quotes the reviewer's comment with attribution.
+This is a bordered 8px panel at the top of the detail side panel (`report-detail.tsx`). When the partner must act, or a decision comment exists, it takes the status bg with its border mixing the status fg at 25%. It states the next step from the `partnerNext`/`staffNext` strings for that status, then quotes the reviewer's comment with attribution.
 
 ### Decision panel
 This is a radio list of bordered 6.4px options with a label and a hint. The selected option gets a plum border and a plum-wash fill. Nothing is pre-selected. When the decision needs a comment the textarea is marked "(required)" in error red, and the submit button stays disabled until a decision is chosen and any required comment is entered.
@@ -270,7 +270,7 @@ This is a radio list of bordered 6.4px options with a label and a hint. The sele
 ## Do's and Don'ts
 
 ### Do:
-- **Do** take status words from `STATUS_META`/`statusVerb` in `src/lib/status.ts`, the same everywhere.
+- **Do** take status words from the `status` and `event` keys in `src/i18n/locales/`, the same everywhere.
 - **Do** pair every status colour with its icon, and pair drafts with a dashed border.
 - **Do** use `--status-*-fg` for status text and icons, and `STATUS_FILL` (`--chart-*`) for bars and swatches.
 - **Do** show counts next to every chart mark, and back every chart with a table or list.

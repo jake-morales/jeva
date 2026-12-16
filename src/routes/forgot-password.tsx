@@ -1,15 +1,10 @@
+import { AuthPage } from '@/components/auth-page'
 import { ForgotPasswordForm } from '@/components/forgot-password-form'
-import { JevaMark } from '@/components/jeva-mark'
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="flex min-h-svh flex-col items-center bg-background px-5 py-12 md:py-20">
-      <div className="w-full max-w-[420px]">
-        <div className="mb-8 text-center">
-          <JevaMark className="text-2xl" />
-        </div>
-        <ForgotPasswordForm />
-      </div>
-    </div>
+    <AuthPage>
+      <ForgotPasswordForm />
+    </AuthPage>
   )
 }

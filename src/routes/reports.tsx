@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Plus, Search } from 'lucide-react'
+import type { ParseKeys } from 'i18next'
+import { useTranslation } from 'react-i18next'
 
 import { useAuth, isStaffRole } from '@/lib/auth'
+import { serverErrorMessage } from '@/lib/server-errors'
 import { useOrganizations, useReports, type ReportListItem } from '@/lib/queries'
-import { reportCode, type ReportStatus } from "@/lib/status"
+import { reportCode, type ReportStatus } from '@/lib/status'
 import { timeAgo, formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/app-shell'
@@ -19,30 +22,31 @@ type FilterKey = 'needs_review' | 'needs_you' | 'all' | ReportStatus
 
 interface FilterDef {
   key: FilterKey
-  label: string
+  label: ParseKeys
   match: (s: ReportStatus) => boolean
 }
 
 const STAFF_FILTERS: FilterDef[] = [
-  { key: 'needs_review', label: 'Needs review', match: (s) => s === 'submitted' || s === 'under_review' },
-  { key: 'all', label: 'All', match: () => true },
-  { key: 'submitted', label: 'Submitted', match: (s) => s === 'submitted' },
-  { key: 'under_review', label: 'Under review', match: (s) => s === 'under_review' },
-  { key: 'changes_requested', label: 'Changes requested', match: (s) => s === 'changes_requested' },
-  { key: 'approved', label: 'Approved', match: (s) => s === 'approved' },
-  { key: 'rejected', label: 'Rejected', match: (s) => s === 'rejected' },
-  { key: 'submitting', label: 'Drafts', match: (s) => s === 'submitting' },
+  { key: 'needs_review', label: 'reports.filter.needsReview', match: (s) => s === 'submitted' || s === 'under_review' },
+  { key: 'all', label: 'reports.filter.all', match: () => true },
+  { key: 'submitted', label: 'status.submitted.label', match: (s) => s === 'submitted' },
+  { key: 'under_review', label: 'status.under_review.label', match: (s) => s === 'under_review' },
+  { key: 'changes_requested', label: 'status.changes_requested.label', match: (s) => s === 'changes_requested' },
+  { key: 'approved', label: 'status.approved.label', match: (s) => s === 'approved' },
+  { key: 'rejected', label: 'status.rejected.label', match: (s) => s === 'rejected' },
+  { key: 'submitting', label: 'reports.filter.drafts', match: (s) => s === 'submitting' },
 ]
 
 const PARTNER_FILTERS: FilterDef[] = [
-  { key: 'all', label: 'All', match: () => true },
-  { key: 'needs_you', label: 'Needs you', match: (s) => s === 'submitting' || s === 'changes_requested' },
-  { key: 'submitted', label: 'With the foundation', match: (s) => s === 'submitted' || s === 'under_review' },
-  { key: 'approved', label: 'Approved', match: (s) => s === 'approved' },
-  { key: 'rejected', label: 'Rejected', match: (s) => s === 'rejected' },
+  { key: 'all', label: 'reports.filter.all', match: () => true },
+  { key: 'needs_you', label: 'reports.filter.needsYou', match: (s) => s === 'submitting' || s === 'changes_requested' },
+  { key: 'submitted', label: 'reports.filter.withFoundation', match: (s) => s === 'submitted' || s === 'under_review' },
+  { key: 'approved', label: 'status.approved.label', match: (s) => s === 'approved' },
+  { key: 'rejected', label: 'status.rejected.label', match: (s) => s === 'rejected' },
 ]
 
 export default function ReportsPage() {
+  const { t } = useTranslation()
   const { profile } = useAuth()
   const staff = isStaffRole(profile?.role)
   const filters = staff ? STAFF_FILTERS : PARTNER_FILTERS
@@ -83,23 +87,23 @@ export default function ReportsPage() {
   return (
     <>
       <PageHeader
-        title="Reports"
+        title={t('reports.title')}
         description={
           staff
-            ? 'Every partner report, newest activity first. Updates arrive live.'
-            : `Reports from ${profile?.organization?.name ?? 'your organization'}. Updates arrive live.`
+            ? t('reports.staffDescription')
+            : t('reports.partnerDescription', { organization: profile?.organization?.name ?? t('common.yourOrganization') })
         }
         actions={
           !staff && (
             <Button asChild>
               <Link to="/reports/new">
-                <Plus className="size-4" aria-hidden /> New report
+                <Plus className="size-4" aria-hidden /> {t('reports.new')}
               </Link>
             </Button>
           )
         }
       >
-        <div className="-mb-5 mt-5 flex gap-5 overflow-x-auto" role="tablist" aria-label="Filter reports by status">
+        <div className="-mb-5 mt-5 flex gap-5 overflow-x-auto" role="tablist" aria-label={t('reports.filterByStatus')}>
           {filters.map((f) => {
             const count = scoped.filter((r) => f.match(r.status)).length
             const selected = f.key === active
@@ -114,7 +118,7 @@ export default function ReportsPage() {
                   selected && 'border-primary text-foreground',
                 )}
               >
-                {f.label}
+                {t(f.label)}
                 <span
                   className={cn(
                     'tabular rounded-full bg-muted px-1.5 text-xs text-muted-foreground',
@@ -136,18 +140,18 @@ export default function ReportsPage() {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={staff ? 'Search title, partner, period or code' : 'Search title, period or code'}
-              aria-label="Search reports"
+              placeholder={staff ? t('reports.searchStaff') : t('reports.searchPartner')}
+              aria-label={t('reports.searchLabel')}
               className="pl-8"
             />
           </div>
           {staff && (
             <Select value={orgFilter} onValueChange={(v) => setParam('org', v === 'all' ? null : v)}>
-              <SelectTrigger className="w-56" aria-label="Filter by partner">
-                <SelectValue placeholder="All partners" />
+              <SelectTrigger className="w-56" aria-label={t('reports.filterByPartner')}>
+                <SelectValue placeholder={t('reports.allPartners')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All partners</SelectItem>
+                <SelectItem value="all">{t('reports.allPartners')}</SelectItem>
                 {orgs?.map((o) => (
                   <SelectItem key={o.id} value={o.id}>
                     {o.name}
@@ -160,19 +164,19 @@ export default function ReportsPage() {
 
         {error ? (
           <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive" role="alert">
-            Couldn’t load reports: {error.message}
+            {t('reports.loadFailed', { message: serverErrorMessage(error.message) })}
           </p>
         ) : (
           <div className="overflow-hidden rounded-lg border border-border">
             <Table>
               <TableHeader className="bg-muted/50">
                 <TableRow>
-                  <TableHead className="min-w-64">Report</TableHead>
-                  {staff && <TableHead>Partner</TableHead>}
-                  <TableHead>Period</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Files</TableHead>
-                  <TableHead className="text-right">Updated</TableHead>
+                  <TableHead className="min-w-64">{t('reports.column.report')}</TableHead>
+                  {staff && <TableHead>{t('reports.column.partner')}</TableHead>}
+                  <TableHead>{t('reports.column.period')}</TableHead>
+                  <TableHead>{t('reports.column.status')}</TableHead>
+                  <TableHead>{t('reports.column.files')}</TableHead>
+                  <TableHead className="text-right">{t('reports.column.updated')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -205,6 +209,7 @@ export default function ReportsPage() {
 }
 
 function ReportRow({ report: r, staff, onOpen }: { report: ReportListItem; staff: boolean; onOpen: () => void }) {
+  const { t } = useTranslation()
   const hasNarrative = r.documents.some((d) => d.kind === 'narrative')
   const hasFinancial = r.documents.some((d) => d.kind === 'financial')
   const needsPartner = !staff && (r.status === 'submitting' || r.status === 'changes_requested')
@@ -222,7 +227,7 @@ function ReportRow({ report: r, staff, onOpen }: { report: ReportListItem; staff
           {reportCode(r.organization?.name, r.reporting_period, r.id)}
           {needsPartner && (
             <span className="ml-2 font-sans font-medium" style={{ color: 'var(--status-changes-fg)' }}>
-              · Needs you
+              · {t('reports.filter.needsYou')}
             </span>
           )}
         </div>
@@ -239,10 +244,10 @@ function ReportRow({ report: r, staff, onOpen }: { report: ReportListItem; staff
       </TableCell>
       <TableCell className="whitespace-nowrap text-sm">
         {hasNarrative && hasFinancial ? (
-          <span className="text-muted-foreground">Both attached</span>
+          <span className="text-muted-foreground">{t('reports.files.both')}</span>
         ) : (
           <span style={{ color: 'var(--status-changes-fg)' }} className="font-medium">
-            {!hasNarrative && !hasFinancial ? 'None yet' : !hasNarrative ? 'Narrative missing' : 'Financial missing'}
+            {t(!hasNarrative && !hasFinancial ? 'reports.files.none' : !hasNarrative ? 'reports.files.narrativeMissing' : 'reports.files.financialMissing')}
           </span>
         )}
       </TableCell>
@@ -254,16 +259,17 @@ function ReportRow({ report: r, staff, onOpen }: { report: ReportListItem; staff
 }
 
 function EmptyState({ staff, filtered }: { staff: boolean; filtered: boolean }) {
-  if (filtered) return <p className="text-sm text-muted-foreground">No reports match this filter.</p>
+  const { t } = useTranslation()
+  if (filtered) return <p className="text-sm text-muted-foreground">{t('reports.empty.filtered')}</p>
   return staff ? (
-    <p className="text-sm text-muted-foreground">No partner reports yet. They’ll appear here the moment a partner starts one.</p>
+    <p className="text-sm text-muted-foreground">{t('reports.empty.staff')}</p>
   ) : (
     <div>
-      <p className="text-sm font-medium">No reports yet</p>
-      <p className="mt-1 text-sm text-muted-foreground">Start your first report for this period. You can attach files next.</p>
+      <p className="text-sm font-medium">{t('reports.empty.partnerTitle')}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t('reports.empty.partnerBody')}</p>
       <Button asChild className="mt-4" size="sm">
         <Link to="/reports/new">
-          <Plus className="size-4" aria-hidden /> New report
+          <Plus className="size-4" aria-hidden /> {t('reports.new')}
         </Link>
       </Button>
     </div>

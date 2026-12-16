@@ -1,34 +1,50 @@
-const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
-const dateFmt = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' })
-const dateTimeFmt = new Intl.DateTimeFormat('en', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-})
+import i18n, { currentLanguage } from '@/i18n'
+
+// Chromium ships no Nepali date data (Intl silently answers in English), so Nepali dates are
+// assembled here and relative times come from the catalogs. Dates stay in the Gregorian calendar.
+const NE_MONTHS = ['जनवरी', 'फेब्रुअरी', 'मार्च', 'अप्रिल', 'मे', 'जुन', 'जुलाई', 'अगस्ट', 'सेप्टेम्बर', 'अक्टोबर', 'नोभेम्बर', 'डिसेम्बर']
+
+const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
+const DATE_TIME: Intl.DateTimeFormatOptions = { ...DATE, hour: 'numeric', minute: '2-digit' }
+
+const formatters = new Map<string, Intl.DateTimeFormat>()
+function intlFormat(language: string, withTime: boolean, date: Date) {
+  const key = `${language}:${withTime}`
+  let f = formatters.get(key)
+  if (!f) formatters.set(key, (f = new Intl.DateTimeFormat(language, withTime ? DATE_TIME : DATE)))
+  return f.format(date)
+}
+
+function format(iso: string | null | undefined, withTime: boolean) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  const language = currentLanguage()
+  if (language !== 'ne') return intlFormat(language, withTime, d)
+  const date = `${d.getFullYear()} ${NE_MONTHS[d.getMonth()]} ${d.getDate()}`
+  return withTime ? `${date}, ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` : date
+}
+
+export const formatDate = (iso: string | null | undefined) => format(iso, false)
+export const formatDateTime = (iso: string | null | undefined) => format(iso, true)
 
 export function timeAgo(iso: string | null | undefined, now = Date.now()) {
   if (!iso) return ''
-  const diff = (new Date(iso).getTime() - now) / 1000
-  const abs = Math.abs(diff)
-  if (abs < 60) return 'just now'
-  if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute')
-  if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour')
-  if (abs < 86400 * 30) return rtf.format(Math.round(diff / 86400), 'day')
-  return dateFmt.format(new Date(iso))
+  const seconds = (now - new Date(iso).getTime()) / 1000
+  if (seconds < 60) return i18n.t('time.justNow')
+  if (seconds < 3600) return i18n.t('time.minutesAgo', { count: Math.round(seconds / 60) })
+  if (seconds < 86400) return i18n.t('time.hoursAgo', { count: Math.round(seconds / 3600) })
+  const days = Math.round(seconds / 86400)
+  if (days === 1) return i18n.t('time.yesterday')
+  if (seconds < 86400 * 30) return i18n.t('time.daysAgo', { count: days })
+  return formatDate(iso)
 }
-
-export const formatDate = (iso: string | null | undefined) => (iso ? dateFmt.format(new Date(iso)) : '')
-export const formatDateTime = (iso: string | null | undefined) => (iso ? dateTimeFmt.format(new Date(iso)) : '')
 
 /** "3 days", "5 hours", "under an hour" */
 export function formatDuration(ms: number) {
   const h = ms / 3_600_000
-  if (h < 1) return 'under an hour'
-  if (h < 48) return `${Math.round(h)} ${Math.round(h) === 1 ? 'hour' : 'hours'}`
-  const d = Math.round(h / 24)
-  return `${d} days`
+  if (h < 1) return i18n.t('time.underAnHour')
+  if (h < 48) return i18n.t('time.hours', { count: Math.round(h) })
+  return i18n.t('time.days', { count: Math.round(h / 24) })
 }
 
 export function formatBytes(bytes: number | null | undefined) {
