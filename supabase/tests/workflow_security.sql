@@ -15,6 +15,7 @@ declare
   s_1 uuid := gen_random_uuid();
   r_a uuid;
   n int;
+  sec public.report_sections;
   results text[] := '{}';
 begin
   -- setup (as the migration owner)
@@ -40,6 +41,41 @@ begin
     results := array_append(results, 'partner direct UPDATE status: PASS (permission denied)');
   end;
 
+  -- report text
+  sec := public.save_report_section(r_a, 'summary', 'First', 0);
+  results := array_append(results, format('partner saves a section: %s', case when sec.version = 1 then 'PASS' else 'FAIL' end));
+  sec := public.save_report_section(r_a, 'summary', 'Second', 1);
+  results := array_append(results, format('partner updates a section: %s', case when sec.version = 2 then 'PASS' else 'FAIL' end));
+  sec := public.save_report_section(r_a, 'summary', 'Second', 1);
+  results := array_append(results, format('repeated save is harmless: %s', case when sec.version = 2 then 'PASS' else 'FAIL' end));
+  begin
+    perform public.save_report_section(r_a, 'summary', 'Stale', 1);
+    results := array_append(results, 'save based on old version: FAIL (allowed)');
+  exception when sqlstate 'PT409' then
+    results := array_append(results, format('save based on old version: PASS (%s)', sqlerrm));
+  end;
+  begin
+    perform public.save_report_section(r_a, 'results', 'No base', null);
+    results := array_append(results, 'save without a base version: FAIL (allowed)');
+  exception when sqlstate 'PT409' then
+    results := array_append(results, 'save without a base version: PASS');
+  end;
+  begin
+    update public.report_sections set body = 'x' where report_id = r_a;
+    results := array_append(results, 'partner direct UPDATE section: FAIL (allowed)');
+  exception when insufficient_privilege then
+    results := array_append(results, 'partner direct UPDATE section: PASS (permission denied)');
+  end;
+  perform public.save_report_section(r_a, 'results', E' \n ', 0);
+  perform public.save_report_section(r_a, 'next_steps', 'Next', 0);
+  begin
+    perform public.submit_report(r_a);
+    results := array_append(results, 'submit with a blank section: FAIL (allowed)');
+  exception when others then
+    results := array_append(results, format('submit with a blank section: %s (%s)', case when sqlerrm like 'Fill in%' then 'PASS' else 'FAIL' end, sqlerrm));
+  end;
+  perform public.save_report_section(r_a, 'results', 'Results', 1);
+
   begin
     insert into public.report_documents (report_id, kind, storage_path, file_name)
     values (r_a, 'narrative', org_a || '/' || r_a || '/narrative/n.docx', 'n.docx');
@@ -53,7 +89,14 @@ begin
     (r_a, 'financial', org_a || '/' || r_a || '/financial/f.xlsx', 'f.xlsx');
   results := array_append(results, 'partner add docs to draft (RLS insert): PASS');
   perform public.submit_report(r_a);
-  results := array_append(results, 'partner submit with both docs: PASS');
+  results := array_append(results, 'partner submit with text and both docs: PASS');
+
+  begin
+    perform public.save_report_section(r_a, 'summary', 'Late', 2);
+    results := array_append(results, 'partner save after submit: FAIL (allowed)');
+  exception when others then
+    results := array_append(results, format('partner save after submit: PASS (%s)', sqlerrm));
+  end;
 
   begin
     insert into public.report_documents (report_id, kind, storage_path, file_name)
@@ -78,6 +121,14 @@ begin
   results := array_append(results, format('other-org partner sees documents: %s', case when n = 0 then 'PASS (0 rows)' else 'FAIL' end));
   select count(*) into n from public.report_status_events where report_id = r_a;
   results := array_append(results, format('other-org partner sees history: %s', case when n = 0 then 'PASS (0 rows)' else 'FAIL' end));
+  select count(*) into n from public.report_sections where report_id = r_a;
+  results := array_append(results, format('other-org partner sees text: %s', case when n = 0 then 'PASS (0 rows)' else 'FAIL' end));
+  begin
+    perform public.save_report_section(r_a, 'summary', 'Intruder', 2);
+    results := array_append(results, 'other-org partner saves text: FAIL (allowed)');
+  exception when others then
+    results := array_append(results, format('other-org partner saves text: %s (%s)', case when sqlerrm = 'Report not found' then 'PASS' else 'FAIL' end, sqlerrm));
+  end;
   begin
     perform public.submit_report(r_a);
     results := array_append(results, 'other-org partner submit: FAIL (allowed)');
@@ -89,6 +140,14 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', s_1, 'role', 'authenticated')::text, true);
   select count(*) into n from public.reports where id = r_a;
   results := array_append(results, format('staff sees report: %s', case when n = 1 then 'PASS' else 'FAIL' end));
+  select count(*) into n from public.report_sections where report_id = r_a;
+  results := array_append(results, format('staff sees text: %s', case when n = 3 then 'PASS' else 'FAIL' end));
+  begin
+    perform public.save_report_section(r_a, 'summary', 'Staff edit', 2);
+    results := array_append(results, 'staff saves text: FAIL (allowed)');
+  exception when insufficient_privilege then
+    results := array_append(results, format('staff saves text: PASS (%s)', sqlerrm));
+  end;
 
   begin
     perform public.decide_report(r_a, 'approved', null);
@@ -147,6 +206,18 @@ begin
     results := array_append(results, 'anon create_report: FAIL (allowed)');
   exception when insufficient_privilege then
     results := array_append(results, 'anon create_report: PASS (permission denied)');
+  end;
+  begin
+    select count(*) into n from public.report_sections;
+    results := array_append(results, 'anon read text: FAIL (allowed)');
+  exception when insufficient_privilege then
+    results := array_append(results, 'anon read text: PASS (permission denied)');
+  end;
+  begin
+    perform public.save_report_section(r_a, 'summary', 'x', 2);
+    results := array_append(results, 'anon saves text: FAIL (allowed)');
+  exception when insufficient_privilege then
+    results := array_append(results, 'anon saves text: PASS (permission denied)');
   end;
   execute 'reset role';
 

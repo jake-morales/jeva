@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import i18n from '@/i18n'
 import { serverErrorMessage } from '@/lib/server-errors'
 import { supabase } from '@/lib/supabase/client'
+import type { SectionRow } from '@/lib/report-draft'
 import type { ReportStatus } from '@/lib/status'
 import type { Tables } from '@/types/database'
 
@@ -77,6 +78,21 @@ export function useReport(id: string | undefined) {
         .maybeSingle()
       if (error) throw error
       return data as unknown as ReportDetail | null
+    },
+  })
+}
+
+/** Under the report's own key, so whatever refreshes the report refreshes its text. */
+export const sectionsKey = (reportId: string) => ['report', reportId, 'sections']
+
+export function useReportSections(reportId: string) {
+  return useQuery({
+    queryKey: sectionsKey(reportId),
+    staleTime: 0, // the text may have been edited on another computer
+    queryFn: async (): Promise<SectionRow[]> => {
+      const { data, error } = await supabase.from('report_sections').select('section, body, version').eq('report_id', reportId)
+      if (error) throw error
+      return data
     },
   })
 }

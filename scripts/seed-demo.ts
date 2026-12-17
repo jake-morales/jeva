@@ -11,7 +11,7 @@
 //
 // Users are created through the Auth admin API (secret key). Reports are then
 // driven through the REAL workflow: each step signs in as the partner or staff
-// user and calls the same RPCs the app uses (create_report, submit_report,
+// user and calls the same RPCs the app uses (create_report, save_report_section, submit_report,
 // start_review, decide_report, reopen_report), so every report has a genuine
 // status history. Finally, timestamps are spread over recent months with the
 // secret key so the dashboard's turnaround numbers look realistic.
@@ -217,6 +217,29 @@ async function uploadDocs(partner: Client, r: DemoReport, reportId: string, orgI
   }
 }
 
+// The text partners type in the form. Figures are illustrative.
+function sectionText(r: DemoReport, orgName: string) {
+  return {
+    summary: `${r.title} continued through ${r.period}, led by ${orgName} with local health posts.\n\n`
+      + 'Screening camps ran in communities with no eye-care service of their own, and patients who needed surgery were referred to the base hospital.',
+    results: 'Teams screened people at every planned site, dispensed spectacles on the day where possible, and followed up with surgical patients by phone.\n\n'
+      + 'The attached narrative and financial report give the full figures by site.',
+    next_steps: 'We will train two more community health workers and pilot SMS reminders for follow-up visits.\n\n'
+      + 'Two camps delayed by road closures are already rescheduled.',
+  }
+}
+
+async function writeSections(partner: Client, r: DemoReport, reportId: string, orgName: string) {
+  const text = sectionText(r, orgName)
+  for (const section of ['summary', 'results', 'next_steps'] as const) {
+    // The draft is left part-finished, so the demo shows what a partner still has to do.
+    if (r.target === 'submitting' && section === 'next_steps') continue
+    must(await partner.rpc('save_report_section', {
+      p_report_id: reportId, p_section: section, p_body: text[section], p_base_version: 0,
+    }), `save ${section}`)
+  }
+}
+
 async function seedReport(r: DemoReport, ids: Map<string, string>, orgNames: Map<string, string>) {
   const partnerUser = USERS.find((u) => u.key === r.partner)!
   const partner = await as(r.partner)
@@ -225,6 +248,7 @@ async function seedReport(r: DemoReport, ids: Map<string, string>, orgNames: Map
   const orgName = orgNames.get(orgId)!
 
   const reportId = must(await partner.rpc('create_report', { p_title: r.title, p_reporting_period: r.period }), 'create_report')
+  await writeSections(partner, r, reportId, orgName)
   await uploadDocs(partner, r, reportId, orgId, orgName, ids.get(r.partner)!)
   if (r.target === 'submitting') return reportId
 

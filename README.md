@@ -2,7 +2,7 @@
 
 Jake's Seva: a partner-reporting workflow app built as a demo for a role at SEVA Foundation. JEVA is an independent project. It is not an official SEVA tool, and the partner organizations and reports in it are fictional.
 
-Partner eye-care programs send the foundation a **narrative** (Word) and a **financial report** (Excel) each period. Program staff review each report and approve it, reject it or ask for changes. Staff and admins watch the queue on a live dashboard.
+Partner eye-care programs fill in a short report form each period, and attach a **narrative** (Word) and a **financial report** (Excel). Program staff review each report and approve it, reject it or ask for changes. Staff and admins watch the queue on a live dashboard.
 
 **Stack:** React 19 + Vite + TypeScript, Tailwind v4 + shadcn/ui, [Supabase UI Library](https://supabase.com/ui) blocks, and Supabase (Auth, Postgres + RLS, Storage, Realtime, Edge Functions). Hosted on Vercel.
 
@@ -10,7 +10,7 @@ Partner eye-care programs send the foundation a **narrative** (Word) and a **fin
 
 | Role | Can |
 |---|---|
-| **Partner** | Create reports for their own organization, attach files while the report is a draft, send it for review, and reopen it when changes are requested |
+| **Partner** | Create reports for their own organization, write the report and attach files while it is a draft, send it for review, and reopen it when changes are requested |
 | **Staff** | See every partner's reports, start reviews, decide (a comment is required to reject or request changes), and watch the live dashboard |
 | **Admin** | Everything staff can do, plus create accounts. There is no public sign-up |
 
@@ -28,7 +28,7 @@ Every transition writes a row to `report_status_events`. The report page shows t
 |---|---|
 | **Auth** | Email and password sign-in using the UI Library `password-based-auth` block. Sign-up is disabled. Role and organization live in `app_metadata`, which users cannot edit, and a trigger syncs them into `profiles` |
 | **Postgres + RLS** | Reads are scoped by RLS: partners see only their organization, and staff see everything. Security-definer helpers live in a `private` schema |
-| **Workflow as RPCs** | `create_report`, `submit_report`, `reopen_report`, `start_review` and `decide_report` are Postgres functions. Clients have **no** INSERT or UPDATE grant on `reports`, so every status change goes through a function that checks the role, organization and current status in one place |
+| **Workflow as RPCs** | `create_report`, `save_report_section`, `submit_report`, `reopen_report`, `start_review` and `decide_report` are Postgres functions. Clients have **no** INSERT or UPDATE grant on `reports` or `report_sections`, so every status change goes through a function that checks the role, organization and current status in one place |
 | **Storage** | A private `report-files` bucket with paths `{org}/{report}/{kind}/{file}`. Storage policies reuse the same org check. Uploads go through the UI Library `dropzone` block, and downloads use 60-second signed URLs |
 | **Realtime** | `postgres_changes` on `reports` and `report_status_events` keeps the dashboard, lists and report pages current without a refresh. RLS applies, so partners only receive their own organization's rows. The `realtime-avatar-stack` block shows which staff are viewing a report |
 | **Edge Function** | `admin-create-user` checks that the caller is an admin, then creates the user with the secret key. That key never reaches the browser |
@@ -36,7 +36,21 @@ Every transition writes a row to `report_status_events`. The report page shows t
 
 ### The security model in one paragraph
 
-RLS decides what each user can *read*. A few explicit Postgres functions decide what each user can *do*: they are the only way to change a report's status, and direct writes are revoked. The one action that needs elevated privileges, creating a user, runs server-side in an Edge Function. Business rules therefore live in five small functions that are easy to read, and a client cannot get around them, whether it is the React app, curl or the browser console. `supabase/tests/workflow_security.sql` checks this with 23 assertions covering cross-organization reads, forbidden transitions, missing comments and anonymous access, then rolls everything back.
+RLS decides what each user can *read*. A few explicit Postgres functions decide what each user can *do*: they are the only way to change a report's status, and direct writes are revoked. The one action that needs elevated privileges, creating a user, runs server-side in an Edge Function. Business rules therefore live in six small functions that are easy to read, and a client cannot get around them, whether it is the React app, curl or the browser console. `supabase/tests/workflow_security.sql` checks this with assertions covering cross-organization access, forbidden transitions, outdated saves, missing comments and anonymous access, then rolls everything back.
+
+## Writing a report on a poor connection
+
+A report has three sections (Summary, Results, Next steps), and the form saves by itself:
+
+1. **On the device first.** Text goes to `localStorage` within half a second of typing, so a dropped connection, refresh or crash loses almost nothing. It is removed as soon as the server has it.
+2. **Then to Supabase**, every few seconds, when a field loses focus, and when the connection returns. Failed saves are retried, less often each time.
+3. **Versions prevent overwriting.** Each save names the version it was based on. If another computer saved newer text, the partner sees both and chooses. A save whose reply was lost is repeated exactly, which the database accepts, so it never looks like a conflict.
+4. **One tab edits at a time**, using Web Locks. Other tabs mirror the text and offer "Edit here".
+5. **Sending waits for the sync**, so reviewers always get the text that was on screen.
+
+Limits: opening or reloading JEVA still needs internet, and text waiting on a device syncs when that report is next opened there. Unsent text is readable by anyone with access to that browser profile, so signing out warns about it.
+
+The rules live in `src/lib/report-draft.ts`, which has no React or Supabase in it. `npm test` runs its tests.
 
 ## Run it locally
 
@@ -100,11 +114,12 @@ src/
   routes/          login, reports, report-new, report-detail, dashboard, accounts
   components/      app shell, status badge, document uploader, Supabase UI blocks, shadcn/ui
   i18n/            language setup and the en/es/ne catalogs
-  lib/             supabase client, auth context, queries + realtime, status keys, formatting
+  lib/             supabase client, auth context, queries + realtime, report auto-save, status keys, formatting
   types/database.ts  generated from the schema
 supabase/
   migrations/      schema, RLS, workflow RPCs, storage, realtime + dashboard views
   functions/admin-create-user/
   tests/workflow_security.sql
 scripts/seed-demo.ts
+tests/               auto-save tests (npm test)
 ```
