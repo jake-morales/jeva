@@ -134,6 +134,56 @@ export type Database = {
           },
         ]
       }
+      report_sections: {
+        Row: {
+          body: string
+          report_id: string
+          section: Database["public"]["Enums"]["report_section"]
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          report_id: string
+          section: Database["public"]["Enums"]["report_section"]
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          body?: string
+          report_id?: string
+          section?: Database["public"]["Enums"]["report_section"]
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_sections_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "report_turnaround"
+            referencedColumns: ["report_id"]
+          },
+          {
+            foreignKeyName: "report_sections_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_sections_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       report_status_events: {
         Row: {
           actor_id: string | null
@@ -338,6 +388,21 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      save_report_section: {
+        Args: {
+          p_base_version: number
+          p_body: string
+          p_report_id: string
+          p_section: Database["public"]["Enums"]["report_section"]
+        }
+        Returns: Database["public"]["Tables"]["report_sections"]["Row"]
+        SetofOptions: {
+          from: "*"
+          to: "report_sections"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       start_review: {
         Args: { p_report_id: string }
         Returns: Database["public"]["Tables"]["reports"]["Row"]
@@ -362,6 +427,7 @@ export type Database = {
     Enums: {
       app_role: "partner" | "staff" | "admin"
       document_kind: "narrative" | "financial"
+      report_section: "summary" | "results" | "next_steps"
       report_status:
         | "submitting"
         | "submitted"
@@ -498,6 +564,7 @@ export const Constants = {
     Enums: {
       app_role: ["partner", "staff", "admin"],
       document_kind: ["narrative", "financial"],
+      report_section: ["summary", "results", "next_steps"],
       report_status: [
         "submitting",
         "submitted",

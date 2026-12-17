@@ -18,6 +18,12 @@
     "programStaff": "Program staff",
     "unknownError": "Something went wrong"
   },
+  "signOutWarning": {
+    "title": "Some of your text isn’t saved online",
+    "body": "It’s only on this device. If you sign out now, it stays here and will be sent when you sign in on this device and open the report again. On a shared computer, other people may be able to find it.",
+    "stay": "Stay signed in",
+    "confirm": "Sign out anyway"
+  },
   "nav": {
     "main": "Main",
     "dashboard": "Dashboard",
@@ -36,7 +42,7 @@
   "status": {
     "submitting": {
       "label": "Submitting",
-      "partnerNext": "Attach a narrative and a financial report, then send it for review.",
+      "partnerNext": "Fill in the report, attach a narrative and a financial report, then send it for review.",
       "staffNext": "Waiting for the partner to send it."
     },
     "submitted": {
@@ -51,7 +57,7 @@
     },
     "changes_requested": {
       "label": "Changes requested",
-      "partnerNext": "Read the reviewer’s comment, reopen the report, update the files and send it again.",
+      "partnerNext": "Read the reviewer’s comment, reopen the report, update the text or files and send it again.",
       "staffNext": "Waiting for the partner to update and resend."
     },
     "approved": {
@@ -167,17 +173,17 @@
       "filtered": "No reports match this filter.",
       "staff": "No partner reports yet. They’ll appear here the moment a partner starts one.",
       "partnerTitle": "No reports yet",
-      "partnerBody": "Start your first report for this period. You can attach files next."
+      "partnerBody": "Start your first report for this period. You can write it and attach files next."
     }
   },
   "newReport": {
-    "description": "For {{organization}}. You’ll attach the files on the next screen.",
+    "description": "For {{organization}}. You’ll write the report and attach the files on the next screen.",
     "title": "Report title",
     "titlePlaceholder": "e.g. Mobile Eye Camp — Far West Province",
     "titleHint": "Use the program or grant name your foundation contact knows.",
     "period": "Reporting period",
     "periodHint": "For example 2026 Q3, 2026 H1 or FY2026.",
-    "submit": "Create and attach files",
+    "submit": "Create report",
     "submitting": "Creating…"
   },
   "report": {
@@ -203,16 +209,17 @@
     "downloadFailed": "Could not create a download link",
     "send": {
       "title": "Send for review",
+      "textFilled": "Report text filled in",
       "narrativeAttached": "Narrative attached",
       "financialAttached": "Financial report attached",
       "done": "(done)",
       "missing": "(missing)",
       "submit": "Send for review",
-      "hint": "After sending, files are locked unless the reviewer asks for changes."
+      "hint": "After sending, the text and files are locked unless the reviewer asks for changes."
     },
     "resend": {
       "title": "Update and resend",
-      "body": "Reopen the report to replace or add files, then send it again.",
+      "body": "Reopen the report to update the text or files, then send it again.",
       "submit": "Reopen report"
     },
     "review": {
@@ -230,7 +237,7 @@
       },
       "changes_requested": {
         "label": "Request changes",
-        "hint": "Partner updates the files and resends.",
+        "hint": "Partner updates the text or files and resends.",
         "submit": "Request changes"
       },
       "rejected": {
@@ -258,9 +265,56 @@
     },
     "toast": {
       "submitted": "Report sent for review",
-      "reopened": "Report reopened. You can update the files now.",
+      "reopened": "Report reopened. You can update the text and files now.",
       "reviewStarted": "Review started. The partner can see it is being read.",
       "decided": "Decision saved and shared with the partner"
+    }
+  },
+  "form": {
+    "title": "Report",
+    "hint": "Your text saves as you type. If the internet drops, keep writing: it stays on this device and syncs when you’re back online.",
+    "section": {
+      "summary": {
+        "label": "Summary",
+        "hint": "What the program set out to do this period, and what happened."
+      },
+      "results": {
+        "label": "Results",
+        "hint": "What you achieved. Include the main numbers, such as people screened or surgeries."
+      },
+      "next_steps": {
+        "label": "Next steps",
+        "hint": "What you plan for the next period, and anything you need from the foundation."
+      }
+    },
+    "status": {
+      "saved": "Saved",
+      "saving": "Saving…",
+      "device": "Saved on this device, waiting for internet",
+      "unsafe": "Not saved yet. Keep this page open",
+      "failed": "Couldn’t save",
+      "conflict": "Two versions"
+    },
+    "empty": "Nothing written yet.",
+    "tooLong": "This section is full ({{max}} characters).",
+    "loadFailed": "Couldn’t load the report text: {{message}}",
+    "notSynced": "Some of your text hasn’t been saved online yet, so the report wasn’t sent. Check your connection and the form, then try again.",
+    "otherTab": {
+      "body": "You’re editing this report in another tab. This one shows your text as you type there.",
+      "editHere": "Edit here",
+      "send": "You’re editing this report in another tab. Send it from there, or choose Edit here."
+    },
+    "conflict": {
+      "title": "This section was also changed on another device",
+      "body": "Your text is above. The other version is below. Choose which one to keep; the other will be lost.",
+      "keepMine": "Keep my text above",
+      "keepTheirs": "Use the version below"
+    },
+    "unsent": {
+      "title": "This device has text that was never sent",
+      "body": "It isn’t part of the report, which can’t be edited right now. Copy anything you need.",
+      "copy": "Copy",
+      "discard": "Delete from this device"
     }
   },
   "upload": {
@@ -357,6 +411,7 @@
     "reportNotFound": "Report not found.",
     "notAllowed": "Your role does not allow this action.",
     "wrongStatus": "The report’s status has changed, so this action is no longer available.",
+    "needsText": "Fill in every section before sending.",
     "needsNarrative": "Attach a narrative before sending.",
     "needsFinancial": "Attach a financial report before sending.",
     "needsComment": "Add a comment explaining the decision.",

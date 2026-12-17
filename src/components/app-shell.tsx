@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useAuth, isStaffRole } from '@/lib/auth'
 import { useRealtimeReports } from '@/lib/queries'
+import { useSignOut } from '@/hooks/use-sign-out'
 import { cn } from '@/lib/utils'
 import { JevaMark } from '@/components/jeva-mark'
 import { LanguageSwitcher } from '@/components/language-switcher'
@@ -20,7 +21,8 @@ interface NavItem {
 
 export function AppShell() {
   const { t } = useTranslation()
-  const { profile, signOut } = useAuth()
+  const { profile } = useAuth()
+  const { requestSignOut, signingOut, dialog } = useSignOut()
   const staff = isStaffRole(profile?.role)
   useRealtimeReports(!!profile)
 
@@ -75,7 +77,7 @@ export function AppShell() {
             </div>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-8 shrink-0" onClick={signOut} aria-label={t('common.signOut')}>
+                <Button variant="ghost" size="icon" className="size-8 shrink-0" disabled={signingOut} onClick={requestSignOut} aria-label={t('common.signOut')}>
                   <LogOut className="size-4" aria-hidden />
                 </Button>
               </TooltipTrigger>
@@ -88,11 +90,12 @@ export function AppShell() {
       <main className="min-w-0">
         <Outlet />
         <div className="flex justify-end px-5 pb-6 md:hidden">
-          <Button variant="ghost" size="sm" onClick={signOut}>
+          <Button variant="ghost" size="sm" disabled={signingOut} onClick={requestSignOut}>
             <LogOut className="size-4" aria-hidden /> {t('common.signOut')}
           </Button>
         </div>
       </main>
+      {dialog}
     </div>
   )
 }

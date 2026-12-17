@@ -16,7 +16,7 @@ Design for these people doing real work. JEVA is treated as the real product, no
 
 ## Product Purpose
 
-JEVA replaces emailed attachments and spreadsheets-of-spreadsheets for partner grant reporting. A partner creates a report for a period, attaches the narrative and financials, and submits it. Staff move it through `submitted → under review → approved | rejected | changes requested`. If changes are requested, the partner reopens the report, updates it and resubmits. Everyone sees the current status and the full history.
+JEVA replaces emailed attachments and spreadsheets-of-spreadsheets for partner grant reporting. A partner creates a report for a period, fills in the report form, attaches the narrative and financials, and submits it. Staff move it through `submitted → under review → approved | rejected | changes requested`. If changes are requested, the partner reopens the report, updates it and resubmits. Everyone sees the current status and the full history.
 
 Success means partners submit with no help, staff never have to ask "did you send it?", and anyone can tell in seconds how many reports are waiting, stuck or done.
 
@@ -36,7 +36,8 @@ The name is a play on SEVA Foundation's. The project was built by Jake Morales a
 
 - Roles: partner (scoped to their organization), staff (all organizations), admin (staff plus account creation).
 - Status vocabulary, used exactly: Submitting (draft), Submitted, Under review, Approved, Rejected, Changes requested.
-- A report needs at least one narrative and one financial document before it can be submitted. Files can only be added or removed while the report is Submitting.
+- A report has three written sections (Summary, Results, Next steps; plain text). All three, plus at least one narrative and one financial document, are needed before it can be submitted. Text and files can only change while the report is Submitting.
+- The form saves on the partner's device first, then online, so a dropped connection doesn't lose work. One tab edits a report at a time.
 - A comment is required to reject or request changes, and it is shown to the partner.
 - Every status change is recorded in the history (who, when, comment).
 - Stack: Vite + React + TypeScript, Tailwind v4, shadcn/ui and Supabase UI Library blocks, with Supabase for Auth, Postgres (RLS plus workflow RPCs), Storage, Realtime and Edge Functions. Deployed on Vercel.

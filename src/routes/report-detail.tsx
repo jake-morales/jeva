@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Check as CheckIcon, Download, FileSpreadsheet, FileText, Loader2, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +11,7 @@ import {
   useReopenReport,
   useRemoveDocument,
   useReport,
+  useReportSections,
   useStartReview,
   useSubmitReport,
   type ReportDetail,
@@ -17,10 +19,13 @@ import {
 import { STATUS_FILL, STATUS_TOKEN, reportCode, type DocumentKind, type ReportStatus } from '@/lib/status'
 import { formatBytes, formatDateTime, formatDuration, timeAgo } from '@/lib/format'
 import { serverErrorMessage } from '@/lib/server-errors'
+import type { ReportDraft } from '@/lib/report-draft'
+import { allSectionsFilled, useDraftState, useReportDraft } from '@/hooks/use-report-draft'
 import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/app-shell'
 import { StatusBadge } from '@/components/status-badge'
 import { StatusEventText } from '@/components/status-event-text'
+import { ReportForm, ReportText, UnsentText } from '@/components/report-form'
 import { DocumentUploader } from '@/components/document-uploader'
 import { RealtimeAvatarStack } from '@/components/realtime-avatar-stack'
 import { Button } from '@/components/ui/button'
@@ -58,8 +63,19 @@ export default function ReportDetailPage() {
     )
   }
 
+  return <ReportView key={report.id} report={report} staff={staff} />
+}
+
+function ReportView({ report, staff }: { report: ReportDetail; staff: boolean }) {
+  const { t } = useTranslation()
+  const { session } = useAuth()
+  const [sending, setSending] = useState(false)
+  const sections = useReportSections(report.id)
   const code = reportCode(report.organization?.name, report.reporting_period, report.id)
   const editable = !staff && report.status === 'submitting'
+  const draft = useReportDraft(report.id, session?.user.id, sections.data, editable)
+  // Reports sent before the form existed have files only.
+  const showText = editable || report.status === 'submitting' || !!sections.data?.length
 
   return (
     <>
@@ -92,6 +108,28 @@ export default function ReportDetailPage() {
         <div className="min-w-0 space-y-8">
           <NextStep report={report} staff={staff} />
 
+          {!staff && !editable && sections.data && <UnsentText reportId={report.id} rows={sections.data} />}
+
+          {showText && (
+            <section aria-labelledby="text-heading">
+              <h2 id="text-heading" className="text-base font-semibold">
+                {t('form.title')}
+              </h2>
+              {editable && <p className="mt-0.5 text-sm text-muted-foreground">{t('form.hint')}</p>}
+              <div className="mt-4">
+                {editable && draft ? (
+                  <ReportForm draft={draft} locked={sending} />
+                ) : sections.error && !sections.data ? (
+                  <p className="text-sm text-destructive">{t('form.loadFailed', { message: serverErrorMessage(sections.error.message) })}</p>
+                ) : !editable && sections.data ? (
+                  <ReportText rows={sections.data} />
+                ) : (
+                  <Skeleton className="h-48 w-full" />
+                )}
+              </div>
+            </section>
+          )}
+
           <section aria-labelledby="docs-heading">
             <h2 id="docs-heading" className="text-base font-semibold">
               {t('report.documents')}
@@ -116,7 +154,7 @@ export default function ReportDetailPage() {
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-          {staff ? <StaffActions report={report} /> : <PartnerActions report={report} />}
+          {staff ? <StaffActions report={report} /> : <PartnerActions report={report} draft={draft} sending={sending} onSending={setSending} />}
           <Facts report={report} />
         </aside>
       </div>
@@ -223,26 +261,54 @@ function DocumentGroup({ report, kind, editable }: { report: ReportDetail; kind:
 
 // ---------------------------------------------------------------------------
 
-function PartnerActions({ report }: { report: ReportDetail }) {
+function PartnerActions({
+  report,
+  draft,
+  sending,
+  onSending,
+}: {
+  report: ReportDetail
+  draft: ReportDraft | null
+  sending: boolean
+  onSending: (sending: boolean) => void
+}) {
   const { t } = useTranslation()
   const submit = useSubmitReport()
   const reopen = useReopenReport()
+  const text = useDraftState(draft)
+  const hasText = allSectionsFilled(text)
   const hasNarrative = report.documents.some((d) => d.kind === 'narrative')
   const hasFinancial = report.documents.some((d) => d.kind === 'financial')
 
   if (report.status === 'submitting') {
-    const ready = hasNarrative && hasFinancial
+    const otherTab = text?.role === 'viewer'
+    const ready = hasText && hasNarrative && hasFinancial && text?.role === 'editor'
+    const send = async () => {
+      onSending(true)
+      try {
+        // The reviewer must get the text that is on screen, so it all has to arrive first.
+        // Checked here too because a paused request would otherwise send itself later, unseen.
+        if (!(await draft?.flush()) || !navigator.onLine) {
+          toast.error(t('form.notSynced'))
+          return
+        }
+        await submit.mutateAsync(report.id).catch(() => {}) // the hook shows the error
+      } finally {
+        onSending(false)
+      }
+    }
     return (
       <Panel title={t('report.send.title')}>
         <ul className="space-y-1.5 text-sm">
+          <Check done={hasText}>{t('report.send.textFilled')}</Check>
           <Check done={hasNarrative}>{t('report.send.narrativeAttached')}</Check>
           <Check done={hasFinancial}>{t('report.send.financialAttached')}</Check>
         </ul>
-        <Button className="mt-4 w-full" disabled={!ready || submit.isPending} onClick={() => submit.mutate(report.id)}>
-          {submit.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
+        <Button className="mt-4 w-full" disabled={!ready || sending} onClick={() => void send()}>
+          {sending && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {t('report.send.submit')}
         </Button>
-        <p className="mt-2 text-xs text-muted-foreground">{t('report.send.hint')}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{t(otherTab ? 'form.otherTab.send' : 'report.send.hint')}</p>
       </Panel>
     )
   }

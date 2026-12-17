@@ -18,6 +18,12 @@
     "programStaff": "Personal del programa",
     "unknownError": "Algo salió mal"
   },
+  "signOutWarning": {
+    "title": "Parte de su texto no está guardado en línea",
+    "body": "Solo está en este dispositivo. Si cierra sesión ahora, quedará aquí y se enviará cuando inicie sesión en este dispositivo y abra el informe de nuevo. En una computadora compartida, es posible que otras personas lo encuentren.",
+    "stay": "Seguir con la sesión abierta",
+    "confirm": "Cerrar sesión de todos modos"
+  },
   "nav": {
     "main": "Principal",
     "dashboard": "Panel",
@@ -36,7 +42,7 @@
   "status": {
     "submitting": {
       "label": "En preparación",
-      "partnerNext": "Adjunte un informe narrativo y un informe financiero, y luego envíelo a revisión.",
+      "partnerNext": "Complete el informe, adjunte un informe narrativo y un informe financiero, y luego envíelo a revisión.",
       "staffNext": "A la espera de que el socio lo envíe."
     },
     "submitted": {
@@ -51,7 +57,7 @@
     },
     "changes_requested": {
       "label": "Cambios solicitados",
-      "partnerNext": "Lea el comentario del revisor, reabra el informe, actualice los archivos y envíelo de nuevo.",
+      "partnerNext": "Lea el comentario del revisor, reabra el informe, actualice el texto o los archivos y envíelo de nuevo.",
       "staffNext": "A la espera de que el socio lo actualice y lo reenvíe."
     },
     "approved": {
@@ -167,17 +173,17 @@
       "filtered": "Ningún informe coincide con este filtro.",
       "staff": "Aún no hay informes de socios. Aparecerán aquí en cuanto un socio inicie uno.",
       "partnerTitle": "Aún no hay informes",
-      "partnerBody": "Inicie su primer informe de este período. Después podrá adjuntar los archivos."
+      "partnerBody": "Inicie su primer informe de este período. Después podrá escribirlo y adjuntar archivos."
     }
   },
   "newReport": {
-    "description": "Para {{organization}}. Adjuntará los archivos en la siguiente pantalla.",
+    "description": "Para {{organization}}. Escribirá el informe y adjuntará los archivos en la siguiente pantalla.",
     "title": "Título del informe",
     "titlePlaceholder": "p. ej., Campamento ocular móvil — Provincia del Lejano Oeste",
     "titleHint": "Use el nombre del programa o de la subvención que conoce su contacto en la fundación.",
     "period": "Período del informe",
     "periodHint": "Por ejemplo, 2026 Q3, 2026 H1 o FY2026.",
-    "submit": "Crear y adjuntar archivos",
+    "submit": "Crear informe",
     "submitting": "Creando…"
   },
   "report": {
@@ -203,16 +209,17 @@
     "downloadFailed": "No se pudo crear el enlace de descarga",
     "send": {
       "title": "Enviar a revisión",
+      "textFilled": "Texto del informe completo",
       "narrativeAttached": "Informe narrativo adjunto",
       "financialAttached": "Informe financiero adjunto",
       "done": "(listo)",
       "missing": "(falta)",
       "submit": "Enviar a revisión",
-      "hint": "Después de enviarlo, los archivos quedan bloqueados, salvo que el revisor solicite cambios."
+      "hint": "Después de enviarlo, el texto y los archivos quedan bloqueados, salvo que el revisor solicite cambios."
     },
     "resend": {
       "title": "Actualizar y reenviar",
-      "body": "Reabra el informe para reemplazar o agregar archivos y luego envíelo de nuevo.",
+      "body": "Reabra el informe para actualizar el texto o los archivos y luego envíelo de nuevo.",
       "submit": "Reabrir informe"
     },
     "review": {
@@ -230,7 +237,7 @@
       },
       "changes_requested": {
         "label": "Solicitar cambios",
-        "hint": "El socio actualiza los archivos y los reenvía.",
+        "hint": "El socio actualiza el texto o los archivos y lo reenvía.",
         "submit": "Solicitar cambios"
       },
       "rejected": {
@@ -258,9 +265,56 @@
     },
     "toast": {
       "submitted": "Informe enviado a revisión",
-      "reopened": "Informe reabierto. Ya puede actualizar los archivos.",
+      "reopened": "Informe reabierto. Ya puede actualizar el texto y los archivos.",
       "reviewStarted": "Revisión iniciada. El socio puede ver que se está leyendo.",
       "decided": "Decisión guardada y compartida con el socio"
+    }
+  },
+  "form": {
+    "title": "Informe",
+    "hint": "Su texto se guarda mientras escribe. Si se corta internet, siga escribiendo: queda en este dispositivo y se sincroniza cuando vuelva la conexión.",
+    "section": {
+      "summary": {
+        "label": "Resumen",
+        "hint": "Qué se propuso el programa en este período y qué ocurrió."
+      },
+      "results": {
+        "label": "Resultados",
+        "hint": "Lo que lograron. Incluya las cifras principales, como personas examinadas o cirugías."
+      },
+      "next_steps": {
+        "label": "Próximos pasos",
+        "hint": "Qué planean para el próximo período y qué necesitan de la fundación."
+      }
+    },
+    "status": {
+      "saved": "Guardado",
+      "saving": "Guardando…",
+      "device": "Guardado en este dispositivo, a la espera de internet",
+      "unsafe": "Aún sin guardar. No cierre esta página",
+      "failed": "No se pudo guardar",
+      "conflict": "Dos versiones"
+    },
+    "empty": "Aún no hay texto.",
+    "tooLong": "Esta sección está llena ({{max}} caracteres).",
+    "loadFailed": "No se pudo cargar el texto del informe: {{message}}",
+    "notSynced": "Parte de su texto aún no se ha guardado en línea, así que el informe no se envió. Revise su conexión y el formulario, e intente de nuevo.",
+    "otherTab": {
+      "body": "Está editando este informe en otra pestaña. Esta muestra su texto a medida que escribe allí.",
+      "editHere": "Editar aquí",
+      "send": "Está editando este informe en otra pestaña. Envíelo desde allí o elija Editar aquí."
+    },
+    "conflict": {
+      "title": "Esta sección también se modificó en otro dispositivo",
+      "body": "Su texto está arriba. La otra versión está abajo. Elija cuál conservar; la otra se perderá.",
+      "keepMine": "Conservar mi texto de arriba",
+      "keepTheirs": "Usar la versión de abajo"
+    },
+    "unsent": {
+      "title": "Este dispositivo tiene texto que nunca se envió",
+      "body": "No forma parte del informe, que ahora no se puede editar. Copie lo que necesite.",
+      "copy": "Copiar",
+      "discard": "Eliminar de este dispositivo"
     }
   },
   "upload": {
@@ -357,6 +411,7 @@
     "reportNotFound": "No se encontró el informe.",
     "notAllowed": "Su rol no permite esta acción.",
     "wrongStatus": "El estado del informe cambió, por lo que esta acción ya no está disponible.",
+    "needsText": "Complete todas las secciones antes de enviarlo.",
     "needsNarrative": "Adjunte un informe narrativo antes de enviarlo.",
     "needsFinancial": "Adjunte un informe financiero antes de enviarlo.",
     "needsComment": "Agregue un comentario que explique la decisión.",
