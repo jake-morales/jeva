@@ -1,8 +1,9 @@
 import i18n, { currentLanguage } from '@/i18n'
 
-// Chromium ships no Nepali date data (Intl silently answers in English), so Nepali dates are
+// Chromium ships no Nepali or Khmer date data (Intl silently answers in English), so those dates are
 // assembled here and relative times come from the catalogs. Dates stay in the Gregorian calendar.
 const NE_MONTHS = ['जनवरी', 'फेब्रुअरी', 'मार्च', 'अप्रिल', 'मे', 'जुन', 'जुलाई', 'अगस्ट', 'सेप्टेम्बर', 'अक्टोबर', 'नोभेम्बर', 'डिसेम्बर']
+const KM_MONTHS = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ']
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
 const DATE_TIME: Intl.DateTimeFormatOptions = { ...DATE, hour: 'numeric', minute: '2-digit' }
@@ -19,8 +20,11 @@ function format(iso: string | null | undefined, withTime: boolean) {
   if (!iso) return ''
   const d = new Date(iso)
   const language = currentLanguage()
-  if (language !== 'ne') return intlFormat(language, withTime, d)
-  const date = `${d.getFullYear()} ${NE_MONTHS[d.getMonth()]} ${d.getDate()}`
+  if (language !== 'ne' && language !== 'km') return intlFormat(language, withTime, d)
+  const date =
+    language === 'ne'
+      ? `${d.getFullYear()} ${NE_MONTHS[d.getMonth()]} ${d.getDate()}`
+      : `${d.getDate()} ${KM_MONTHS[d.getMonth()]} ${d.getFullYear()}`
   return withTime ? `${date}, ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` : date
 }
 
