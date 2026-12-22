@@ -94,10 +94,10 @@ Partner and staff are open to anyone on purpose: visitors can create reports and
 
 ## Languages
 
-The interface is available in English, Spanish and Nepali, using [react-i18next](https://react.i18next.com). The switcher is at the top of the sign-in screens and in the sidebar (the header on phones). The choice is remembered per browser; the first visit follows the browser's language.
+The interface is available in English, Spanish, Nepali and Khmer, using [react-i18next](https://react.i18next.com). The switcher is at the top of the sign-in screens and in the sidebar (the header on phones). The choice is remembered per browser; the first visit follows the browser's language.
 
-- Strings live in `src/i18n/locales/{en,es,ne}.json`. English is the source: `t()` keys are typed from it, and `npm run build` fails if another catalog is missing a key.
-- To add a language, add its catalog and list it in `src/i18n/index.ts`.
+- Strings live in `src/i18n/locales/{en,es,ne,km}.json`. English is the source: `t()` keys are typed from it, and `npm run build` fails if another catalog is missing a key.
+- To add a language, add its catalog and list it in `src/i18n/index.ts`. If Geist lacks its script, add a font in `src/index.css`; if Chromium lacks its date data, add it to `MANUAL_DATES` in `src/lib/format.ts`.
 - Errors from Postgres, the Edge Function and Supabase Auth arrive in English. `src/lib/server-errors.ts` maps the known ones to translated messages, so update it when you change an error's wording.
 - What people type (report titles, comments, organization names) is shown as written. Password-reset emails use the Supabase email template.
 
@@ -113,7 +113,7 @@ The interface is available in English, Spanish and Nepali, using [react-i18next]
 src/
   routes/          login, reports, report-new, report-detail, dashboard, accounts
   components/      app shell, status badge, document uploader, Supabase UI blocks, shadcn/ui
-  i18n/            language setup and the en/es/ne catalogs
+  i18n/            language setup and the en/es/ne/km catalogs
   lib/             supabase client, auth context, queries + realtime, report auto-save, status keys, formatting
   types/database.ts  generated from the schema
 supabase/

@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next'
 
 import en from './locales/en.json'
 import es from './locales/es.json'
+import km from './locales/km.json'
 import ne from './locales/ne.json'
 
 /** Each language is listed under its own name, so people can find theirs whatever the app is showing. */
@@ -10,12 +11,13 @@ export const LANGUAGES = [
   { code: 'en', name: 'English' },
   { code: 'es', name: 'Español' },
   { code: 'ne', name: 'नेपाली' },
+  { code: 'km', name: 'ខ្មែរ' },
 ] as const
 
 export type Language = (typeof LANGUAGES)[number]['code']
 
 // English is the source of truth: a key missing from another catalog is a type error here.
-const catalogs: Record<Language, typeof en> = { en, es, ne }
+const catalogs: Record<Language, typeof en> = { en, es, ne, km }
 
 const STORAGE_KEY = 'jeva-language'
 
