@@ -149,3 +149,14 @@
 :lang(km) .tracking-tight {
   letter-spacing: normal;
 }
+
+/* Khmer stacks vowels below the line box, where one-line truncation would cut them off. The padding makes room
+   and the margin takes it back, so nothing moves. Not limited to :lang(km): names appear as typed in every language. */
+@utility truncate {
+  padding-bottom: 0.25em;
+  margin-bottom: -0.25em;
+}
+[data-slot='select-value'] {
+  padding-bottom: 0.25em;
+  margin-bottom: -0.25em;
+}
