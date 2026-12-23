@@ -1,18 +1,40 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Plus, Search } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown, Plus, Search, X } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { useAuth, isStaffRole } from '@/lib/auth'
 import { serverErrorMessage } from '@/lib/server-errors'
 import { useOrganizations, useReports, type ReportListItem } from '@/lib/queries'
+import {
+  FIRST_DIRECTION,
+  UPDATED_WITHIN,
+  compareText,
+  filterReports,
+  listView,
+  paginate,
+  periodOptions,
+  sortReports,
+  type ListView,
+  type Sort,
+  type SortKey,
+} from '@/lib/report-list'
 import { reportCode, type ReportStatus } from '@/lib/status'
 import { timeAgo, formatDate } from '@/lib/format'
+import { currentLanguage } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/app-shell'
 import { StatusBadge } from '@/components/status-badge'
+import { TablePagination } from '@/components/table-pagination'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -45,44 +67,70 @@ const PARTNER_FILTERS: FilterDef[] = [
   { key: 'rejected', label: 'status.rejected.label', match: (s) => s === 'rejected' },
 ]
 
+const codeOf = (r: ReportListItem) => reportCode(r.organization?.name, r.reporting_period, r.id)
+
 export default function ReportsPage() {
   const { t } = useTranslation()
   const { profile } = useAuth()
   const staff = isStaffRole(profile?.role)
-  const filters = staff ? STAFF_FILTERS : PARTNER_FILTERS
-  const [params, setParams] = useSearchParams()
-  const active = (params.get('filter') as FilterKey) ?? filters[0]!.key
-  const orgFilter = params.get('org') ?? 'all'
-  const [query, setQuery] = useState('')
+  const tabs = staff ? STAFF_FILTERS : PARTNER_FILTERS
   const { data: reports, isLoading, error } = useReports()
   const { data: orgs } = useOrganizations()
   const navigate = useNavigate()
+  const { state } = useLocation() as { state: { list?: ListView } | null }
+  const tableRef = useRef<HTMLDivElement>(null)
+  const language = currentLanguage()
 
-  const setParam = (key: string, value: string | null) => {
-    const next = new URLSearchParams(params)
-    if (value === null) next.delete(key)
-    else next.set(key, value)
-    setParams(next, { replace: true })
+  // The view is kept with this page's entry in the browser history: it survives a reload and coming back from a report, and the address stays short.
+  const view = useMemo(() => listView(state?.list, staff), [state, staff])
+  const { query, organizations, countries, periods, updatedWithin, sort } = view
+  const tab = tabs.find((f) => f.key === view.tab) ?? tabs[0]!
+  const narrowed = Boolean(query || organizations.length || countries.length || periods.length || updatedWithin)
+
+  /** Any change to what is listed goes back to page 1. */
+  const update = (changes: Partial<ListView>) => navigate('/reports', { replace: true, state: { list: { ...view, page: 1, ...changes } } })
+
+  const clearFilters = () => update({ query: '', organizations: [], countries: [], periods: [], updatedWithin: null })
+
+  const toggleSort = (key: SortKey) => {
+    const direction = sort.key !== key ? FIRST_DIRECTION[key] : sort.direction === 'asc' ? 'desc' : 'asc'
+    update({ sort: { key, direction } })
   }
 
-  const scoped = useMemo(
-    () => (reports ?? []).filter((r) => orgFilter === 'all' || r.organization_id === orgFilter),
-    [reports, orgFilter],
-  )
+  const goToPage = (page: number) => {
+    update({ page })
+    const table = tableRef.current
+    if (table && table.getBoundingClientRect().top < 0) table.scrollIntoView({ block: 'start' })
+  }
 
-  const visible = useMemo(() => {
-    const def = filters.find((f) => f.key === active) ?? filters[0]!
-    const q = query.trim().toLowerCase()
-    return scoped.filter(
-      (r) =>
-        def.match(r.status) &&
-        (!q ||
-          r.title.toLowerCase().includes(q) ||
-          r.reporting_period.toLowerCase().includes(q) ||
-          r.organization?.name.toLowerCase().includes(q) ||
-          reportCode(r.organization?.name, r.reporting_period, r.id).toLowerCase().includes(q)),
-    )
-  }, [scoped, filters, active, query])
+  // Everything but the tab, so each tab's count says what choosing it would show.
+  const scoped = useMemo(
+    () => filterReports(reports ?? [], { query, organizations, countries, periods, updatedWithin }, codeOf),
+    [reports, query, organizations, countries, periods, updatedWithin],
+  )
+  const sorted = useMemo(
+    () => sortReports(scoped.filter((r) => tab.match(r.status)), sort, language),
+    [scoped, tab, sort, language],
+  )
+  const page = paginate(sorted, view.page)
+
+  const countryOptions = useMemo(
+    () => [...new Set(orgs?.map((o) => o.country).filter((c) => c !== null))].sort(compareText(language)),
+    [orgs, language],
+  )
+  const inCountries = (chosen: string[]) => orgs?.filter((o) => !chosen.length || (o.country !== null && chosen.includes(o.country))) ?? []
+  const quarterOptions = useMemo(() => periodOptions(reports ?? []), [reports])
+
+  const chooseCountries = (chosen: string[]) => {
+    // Partners outside the chosen countries match nothing, and are no longer in the partner list to untick.
+    const partners = inCountries(chosen)
+    update({ countries: chosen, organizations: chosen.length ? organizations.filter((id) => partners.some((o) => o.id === id)) : organizations })
+  }
+
+  const columnCount = staff ? 6 : 4
+  const head = (key: SortKey, className?: string) => (
+    <SortableHead label={t(`reports.column.${key}`)} sort={sort} sortKey={key} onSort={toggleSort} className={className} />
+  )
 
   return (
     <>
@@ -90,7 +138,7 @@ export default function ReportsPage() {
         title={t('reports.title')}
         description={
           staff
-            ? t('reports.staffDescription')
+            ? undefined
             : t('reports.partnerDescription', { organization: profile?.organization?.name ?? t('common.yourOrganization') })
         }
         actions={
@@ -104,15 +152,15 @@ export default function ReportsPage() {
         }
       >
         <div className="-mb-5 mt-5 flex gap-5 overflow-x-auto" role="tablist" aria-label={t('reports.filterByStatus')}>
-          {filters.map((f) => {
+          {tabs.map((f) => {
             const count = scoped.filter((r) => f.match(r.status)).length
-            const selected = f.key === active
+            const selected = f.key === tab.key
             return (
               <button
                 key={f.key}
                 role="tab"
                 aria-selected={selected}
-                onClick={() => setParam('filter', f.key === filters[0]!.key ? null : f.key)}
+                onClick={() => update({ tab: f.key })}
                 className={cn(
                   'flex shrink-0 items-center gap-1.5 border-b-2 border-transparent pb-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
                   selected && 'border-primary text-foreground',
@@ -139,26 +187,51 @@ export default function ReportsPage() {
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => update({ query: e.target.value })}
               placeholder={staff ? t('reports.searchStaff') : t('reports.searchPartner')}
               aria-label={t('reports.searchLabel')}
               className="pl-8"
             />
           </div>
           {staff && (
-            <Select value={orgFilter} onValueChange={(v) => setParam('org', v === 'all' ? null : v)}>
-              <SelectTrigger className="w-56" aria-label={t('reports.filterByPartner')}>
-                <SelectValue placeholder={t('reports.allPartners')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t('reports.allPartners')}</SelectItem>
-                {orgs?.map((o) => (
-                  <SelectItem key={o.id} value={o.id}>
-                    {o.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <>
+              <FilterMultiSelect
+                label={t('reports.filterByPartner')}
+                anyLabel={t('reports.allPartners')}
+                countLabel={(count) => t('reports.partnerCount', { count })}
+                values={organizations}
+                options={inCountries(countries).map((o) => ({ value: o.id, label: o.name }))}
+                onChange={(v) => update({ organizations: v })}
+              />
+              <FilterMultiSelect
+                label={t('reports.filterByCountry')}
+                anyLabel={t('reports.allCountries')}
+                countLabel={(count) => t('reports.countryCount', { count })}
+                values={countries}
+                options={countryOptions.map((c) => ({ value: c, label: c }))}
+                onChange={chooseCountries}
+              />
+            </>
+          )}
+          <FilterMultiSelect
+            label={t('reports.filterByQuarter')}
+            anyLabel={t('reports.anyQuarter')}
+            countLabel={(count) => t('reports.quarterCount', { count })}
+            values={periods}
+            options={quarterOptions}
+            onChange={(v) => update({ periods: v })}
+          />
+          <FilterSelect
+            label={t('reports.filterByUpdated')}
+            anyLabel={t('reports.anyTime')}
+            value={updatedWithin}
+            options={UPDATED_WITHIN.map((days) => ({ value: days, label: t('reports.updatedWithin', { days }) }))}
+            onChange={(v) => update({ updatedWithin: v })}
+          />
+          {narrowed && (
+            <Button variant="ghost" className="text-muted-foreground" onClick={clearFilters}>
+              <X aria-hidden /> {t('reports.clearFilters')}
+            </Button>
           )}
         </div>
 
@@ -167,40 +240,41 @@ export default function ReportsPage() {
             {t('reports.loadFailed', { message: serverErrorMessage(error.message) })}
           </p>
         ) : (
-          <div className="overflow-hidden rounded-lg border border-border">
+          <div ref={tableRef} className="scroll-mt-4 overflow-hidden rounded-lg border border-border">
             <Table>
               <TableHeader className="bg-muted/50">
                 <TableRow>
-                  <TableHead className="min-w-64">{t('reports.column.report')}</TableHead>
-                  {staff && <TableHead>{t('reports.column.partner')}</TableHead>}
-                  <TableHead>{t('reports.column.period')}</TableHead>
-                  <TableHead>{t('reports.column.status')}</TableHead>
-                  <TableHead>{t('reports.column.files')}</TableHead>
-                  <TableHead className="text-right">{t('reports.column.updated')}</TableHead>
+                  <TableHead className="min-w-64 text-muted-foreground">{t('reports.column.report')}</TableHead>
+                  {staff && head('partner')}
+                  {staff && head('country')}
+                  {head('quarter')}
+                  {head('status')}
+                  {head('updated', 'text-right')}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {isLoading &&
                   Array.from({ length: 6 }).map((_, i) => (
                     <TableRow key={i}>
-                      <TableCell colSpan={staff ? 6 : 5}>
+                      <TableCell colSpan={columnCount}>
                         <Skeleton className="h-5 w-full" />
                       </TableCell>
                     </TableRow>
                   ))}
                 {!isLoading &&
-                  visible.map((r) => (
-                    <ReportRow key={r.id} report={r} staff={staff} onOpen={() => navigate(`/reports/${r.id}`)} />
+                  page.rows.map((r) => (
+                    <ReportRow key={r.id} report={r} staff={staff} list={view} onOpen={() => navigate(`/reports/${r.id}`, { state: { list: view } })} />
                   ))}
-                {!isLoading && visible.length === 0 && (
+                {!isLoading && page.total === 0 && (
                   <TableRow>
-                    <TableCell colSpan={staff ? 6 : 5} className="py-12 text-center">
-                      <EmptyState staff={staff} filtered={(reports?.length ?? 0) > 0} />
+                    <TableCell colSpan={columnCount} className="py-12 text-center">
+                      <EmptyState staff={staff} filtered={(reports?.length ?? 0) > 0} onClear={narrowed ? clearFilters : undefined} />
                     </TableCell>
                   </TableRow>
                 )}
               </TableBody>
             </Table>
+            {!isLoading && page.total > 0 && <TablePagination page={page} onPage={goToPage} />}
           </div>
         )}
       </div>
@@ -208,23 +282,156 @@ export default function ReportsPage() {
   )
 }
 
-function ReportRow({ report: r, staff, onOpen }: { report: ReportListItem; staff: boolean; onOpen: () => void }) {
+function SortableHead({
+  label,
+  sort,
+  sortKey,
+  onSort,
+  className,
+}: {
+  label: string
+  sort: Sort
+  sortKey: SortKey
+  onSort: (key: SortKey) => void
+  className?: string
+}) {
+  const active = sort.key === sortKey
+  const Icon = !active ? ChevronsUpDown : sort.direction === 'asc' ? ArrowUp : ArrowDown
+  return (
+    <TableHead className={className} aria-sort={!active ? undefined : sort.direction === 'asc' ? 'ascending' : 'descending'}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className={cn('-mx-1.5 px-1.5 text-sm hover:bg-muted', active ? 'text-foreground' : 'text-muted-foreground')}
+        onClick={() => onSort(sortKey)}
+      >
+        {label}
+        <Icon aria-hidden className={cn(active ? 'text-primary' : 'opacity-60')} />
+      </Button>
+    </TableHead>
+  )
+}
+
+// Radix Select has no empty value, so "any" stands in for it.
+const ANY = '__any'
+
+interface FilterOption {
+  value: string
+  label: string
+}
+
+const FILTER_IN_USE = 'border-primary/40 bg-accent text-accent-foreground'
+
+function FilterSelect<T extends string>({
+  label,
+  anyLabel,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  anyLabel: string
+  value: T | null
+  options: { value: T; label: string }[]
+  onChange: (value: T | null) => void
+}) {
+  return (
+    <Select value={value ?? ANY} onValueChange={(v) => onChange(v === ANY ? null : (v as T))}>
+      <SelectTrigger aria-label={label} className={cn('max-w-56', value && FILTER_IN_USE)}>
+        {/* The filter's name stands in while the options load, or if the one chosen is gone. */}
+        <SelectValue>{value === null ? anyLabel : (options.find((o) => o.value === value)?.label ?? label)}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ANY}>{anyLabel}</SelectItem>
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+interface MultiSelectProps {
+  anyLabel: string
+  /** The options ticked. None means any. */
+  values: string[]
+  options: FilterOption[]
+  onChange: (values: string[]) => void
+}
+
+/** A filter that takes several values. The menu stays open while they are ticked. */
+function FilterMultiSelect({ label, countLabel, ...menu }: MultiSelectProps & { label: string; countLabel: (count: number) => string }) {
+  const { anyLabel, values, options } = menu
+  // As in FilterSelect, the filter's name stands in for a value that isn't in the list.
+  const summary =
+    values.length === 0 ? anyLabel : values.length === 1 ? (options.find((o) => o.value === values[0])?.label ?? label) : countLabel(values.length)
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          aria-label={`${label}: ${summary}`}
+          className={cn('max-w-56 border-input bg-transparent pr-2 font-normal', values.length > 0 && FILTER_IN_USE)}
+        >
+          <span className="truncate">{summary}</span>
+          <ChevronDown aria-hidden className="text-muted-foreground" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-auto max-w-80 min-w-(--radix-dropdown-menu-trigger-width)">
+        <MultiSelectItems {...menu} />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/** Mounted each time the menu opens. */
+function MultiSelectItems({ anyLabel, values, options, onChange }: MultiSelectProps) {
+  // What was ticked on opening comes first, so it can be found in a long list. Fixed until the next opening, so rows don't move under the pointer.
+  const [first] = useState(values)
+  const top = options.filter((o) => first.includes(o.value))
+  const rest = options.filter((o) => !first.includes(o.value))
+  const keepOpen = (e: Event) => e.preventDefault()
+  const item = (o: FilterOption) => (
+    <DropdownMenuCheckboxItem
+      key={o.value}
+      checked={values.includes(o.value)}
+      onCheckedChange={(on) => onChange(on ? [...values, o.value] : values.filter((v) => v !== o.value))}
+      onSelect={keepOpen}
+    >
+      {o.label}
+    </DropdownMenuCheckboxItem>
+  )
+  return (
+    <>
+      <DropdownMenuCheckboxItem checked={values.length === 0} onCheckedChange={() => onChange([])} onSelect={keepOpen}>
+        {anyLabel}
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuSeparator />
+      {top.map(item)}
+      {top.length > 0 && rest.length > 0 && <DropdownMenuSeparator />}
+      {rest.map(item)}
+    </>
+  )
+}
+
+function ReportRow({ report: r, staff, list, onOpen }: { report: ReportListItem; staff: boolean; list: ListView; onOpen: () => void }) {
   const { t } = useTranslation()
-  const hasNarrative = r.documents.some((d) => d.kind === 'narrative')
-  const hasFinancial = r.documents.some((d) => d.kind === 'financial')
   const needsPartner = !staff && (r.status === 'submitting' || r.status === 'changes_requested')
   return (
     <TableRow className="cursor-pointer" onClick={onOpen}>
       <TableCell>
         <Link
           to={`/reports/${r.id}`}
+          state={{ list }}
           className="font-medium text-foreground hover:text-primary focus-visible:underline focus-visible:outline-none"
           onClick={(e) => e.stopPropagation()}
         >
           {r.title}
         </Link>
         <div className="tabular mt-0.5 font-mono text-xs text-muted-foreground">
-          {reportCode(r.organization?.name, r.reporting_period, r.id)}
+          {codeOf(r)}
           {needsPartner && (
             <span className="ml-2 font-sans font-medium" style={{ color: 'var(--status-changes-fg)' }}>
               · {t('reports.filter.needsYou')}
@@ -233,23 +440,14 @@ function ReportRow({ report: r, staff, onOpen }: { report: ReportListItem; staff
         </div>
       </TableCell>
       {staff && (
-        <TableCell>
-          <div className="text-sm">{r.organization?.name}</div>
-          <div className="text-xs text-muted-foreground">{r.organization?.country}</div>
-        </TableCell>
+        <>
+          <TableCell>{r.organization?.name}</TableCell>
+          <TableCell>{r.organization?.country}</TableCell>
+        </>
       )}
       <TableCell className="tabular whitespace-nowrap">{r.reporting_period}</TableCell>
       <TableCell>
         <StatusBadge status={r.status} />
-      </TableCell>
-      <TableCell className="whitespace-nowrap text-sm">
-        {hasNarrative && hasFinancial ? (
-          <span className="text-muted-foreground">{t('reports.files.both')}</span>
-        ) : (
-          <span style={{ color: 'var(--status-changes-fg)' }} className="font-medium">
-            {t(!hasNarrative && !hasFinancial ? 'reports.files.none' : !hasNarrative ? 'reports.files.narrativeMissing' : 'reports.files.financialMissing')}
-          </span>
-        )}
       </TableCell>
       <TableCell className="text-right whitespace-nowrap text-muted-foreground" title={formatDate(r.updated_at)}>
         {timeAgo(r.updated_at)}
@@ -258,9 +456,19 @@ function ReportRow({ report: r, staff, onOpen }: { report: ReportListItem; staff
   )
 }
 
-function EmptyState({ staff, filtered }: { staff: boolean; filtered: boolean }) {
+function EmptyState({ staff, filtered, onClear }: { staff: boolean; filtered: boolean; onClear?: () => void }) {
   const { t } = useTranslation()
-  if (filtered) return <p className="text-sm text-muted-foreground">{t('reports.empty.filtered')}</p>
+  if (filtered)
+    return (
+      <div>
+        <p className="text-sm text-muted-foreground">{t('reports.empty.filtered')}</p>
+        {onClear && (
+          <Button variant="outline" size="sm" className="mt-3" onClick={onClear}>
+            {t('reports.clearFilters')}
+          </Button>
+        )}
+      </div>
+    )
   return staff ? (
     <p className="text-sm text-muted-foreground">{t('reports.empty.staff')}</p>
   ) : (

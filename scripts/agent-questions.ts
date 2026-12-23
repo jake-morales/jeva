@@ -51,6 +51,8 @@ async function checks(): Promise<Check[]> {
   const [reviewer, reviewed] = await one('select p.full_name, count(*) from reports r join profiles p on p.id = r.reviewed_by where decided_at is not null group by 1 order by 2 desc limit 1')
   const [kaveri] = await one("select count(*) from reports r join organizations o on o.id = r.organization_id where o.name like 'Kaveri%'")
   const [lago] = await one("select count(*) from reports r join organizations o on o.id = r.organization_id where o.name like 'Lago%'")
+  const [reason] = await one("select r from report_status_events, unnest(follow_up_reasons) r group by 1 order by count(*) desc limit 1")
+  const reasonWords = { narrative_detail: /narrative/i, financial_totals: /total/i, results_numbers: /result/i, wrong_period: /period/i, next_steps_unclear: /next steps/i }[reason!]!
   const [admins] = await one("select count(*) from profiles where role = 'admin'")
 
   return [
@@ -60,11 +62,11 @@ async function checks(): Promise<Check[]> {
     { question: 'Which partner’s reports take longest to get a decision, on average?', expect: [slowest!] },
     { question: 'What is the average time from submission to decision?', expect: [[average!, String(Math.round(Number(average))), ...(average!.endsWith('.0') ? [average!.slice(0, -2)] : [])]] },
     { question: 'Why was the Community Health Worker Training report rejected?', expect: [/grant period|different.*period|period/i] },
-    { question: 'What changes have reviewers asked for on reports that still need changes?', expect: [/transport/i, /spectacle/i] },
+    { question: 'What is the most common reason reports are sent back for changes?', expect: [reasonWords] },
     { question: 'Who has reviewed the most reports?', expect: [reviewer!, count(reviewed)] },
     { question: 'How many files are attached to reports?', expect: [count(docs)] },
     { question: 'How many admins are there?', expect: [count(admins)] },
-    { question: '¿Cuántos informes tiene Kaveri Vision Trust?', expect: [new RegExp(`\\b(${kaveri}|cuatro|cinco)\\b`, 'i'), /informes/i] },
+    { question: '¿Cuántos informes tiene Kaveri Vision Trust?', expect: [[kaveri!, ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'][Number(kaveri)] ?? kaveri!], /informes?/i] },
     {
       question: 'And Lago Claro?',
       expect: [count(lago)],

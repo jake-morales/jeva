@@ -107,7 +107,7 @@ The assistant must also:
 - Under each answer, **Evidence** shows each query's purpose, SQL, result table and time run, with **Copy SQL** and **Run again**.
 - Copied SQL also works in the Supabase SQL editor. Results can differ later because the data is live.
 - Answers render as plain text, with no remote images or model-written links. This stops text hidden in a report from sending data elsewhere.
-- Interface text in English, Spanish and Nepali. The assistant answers in the language of the question.
+- Interface text in English, Spanish, Nepali and Khmer. The assistant answers in the language of the question.
 
 ## 6. Tests
 
@@ -142,7 +142,7 @@ Test against a local Supabase copy first, since the hosted database is the live 
 
 ## Known limits
 
-- **Little report text to analyze yet.** The live database has 14 reports but only one saved report section. The other reports' content is in their attachments, so the assistant can answer questions about status, timing, organizations and reviewers, but not outcomes such as surgeries performed. Adding section text to the demo data would fix this.
+- **Figures in attachments are out of reach.** The live database now has 506 reports with 1,483 text sections (23 December 2026), so the assistant can read what partners wrote. Anything that is only in the Word and Excel files, such as spending, it can't answer.
 - **Data goes to Anthropic.** This includes questions, query results and any report text they contain. Claude Opus 5.6 requires Anthropic to keep API data for 30 days, so it isn't available to organizations with zero data retention unless Anthropic authorizes it.
 - **Cost is an estimate.** A question using about 40,000 input and 3,000 output tokens costs about $0.22 with Opus or $0.11 with Sonnet. Measure this during testing.
 

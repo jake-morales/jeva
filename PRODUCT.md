@@ -29,7 +29,7 @@ The name is a play on SEVA Foundation's. The project was built by Jake Morales a
 ## Operating Context
 
 - Partners work from office desktops or laptops, sometimes on shared machines and slow connections. Files come from Word and Excel (.docx, .xlsx, also .csv, .xls, .doc and .pdf), up to 10 MB each.
-- Staff work through a review queue on a laptop, alongside the documents themselves. Dashboards update in real time as partners submit and colleagues decide.
+- Staff work through a review queue on a laptop, alongside the documents themselves. Report lists update in real time as partners submit and colleagues decide. The dashboard is a snapshot from when it was opened, for three questions: who hasn't submitted and why, whether reviews are quick, and whether submissions are good or need a follow-up.
 - Reports are identified by a title and a reporting period (for example "2026 Q3" or "FY2026") and belong to a partner organization.
 
 ## Capabilities and Constraints
@@ -52,7 +52,7 @@ The name is a play on SEVA Foundation's. The project was built by Jake Morales a
 
 ## Evidence on Hand
 
-- Seeded demo data (`scripts/seed-demo.ts`): three fictional partner organizations (Himalaya Sight Collective in Nepal, Kaveri Vision Trust in India, Lago Claro Eye Clinic in Guatemala), five demo accounts and 13 reports across every status, with generated .docx and .xlsx files.
+- Seeded demo data (`scripts/seed-demo.ts`): 150 fictional partner organizations in 20 countries (such as Himalaya Sight Collective in Nepal, Kaveri Vision Trust in India and Lago Claro Eye Clinic in Guatemala), an account for each, plus one staff and one admin, and about 500 reports across every status, with generated .docx and .xlsx files.
 - All figures in the demo documents are illustrative. Do not present them as real outcomes. There are no real testimonials, metrics or partner names.
 
 ## Product Principles

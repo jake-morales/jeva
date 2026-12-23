@@ -139,14 +139,27 @@
   },
   "reports": {
     "title": "Reports",
-    "staffDescription": "Every partner report, newest activity first. Updates arrive live.",
     "partnerDescription": "Reports from {{organization}}. Updates arrive live.",
     "new": "New report",
     "filterByStatus": "Filter reports by status",
     "filterByPartner": "Filter by partner",
     "allPartners": "All partners",
-    "searchStaff": "Search title, partner, period or code",
-    "searchPartner": "Search title, period or code",
+    "partnerCount_one": "{{count}} partner",
+    "partnerCount_other": "{{count}} partners",
+    "filterByCountry": "Filter by country",
+    "allCountries": "All countries",
+    "countryCount_one": "{{count}} country",
+    "countryCount_other": "{{count}} countries",
+    "filterByQuarter": "Filter by quarter",
+    "anyQuarter": "Any quarter",
+    "quarterCount_one": "{{count}} quarter",
+    "quarterCount_other": "{{count}} quarters",
+    "filterByUpdated": "Filter by last update",
+    "anyTime": "Updated any time",
+    "updatedWithin": "Updated in the last {{days}} days",
+    "clearFilters": "Clear filters",
+    "searchStaff": "Search title, partner, quarter or code",
+    "searchPartner": "Search title, quarter or code",
     "searchLabel": "Search reports",
     "loadFailed": "Couldn’t load reports: {{message}}",
     "filter": {
@@ -159,22 +172,24 @@
     "column": {
       "report": "Report",
       "partner": "Partner",
-      "period": "Period",
+      "country": "Country",
+      "quarter": "Quarter",
       "status": "Status",
-      "files": "Files",
       "updated": "Updated"
     },
-    "files": {
-      "both": "Both attached",
-      "none": "None yet",
-      "narrativeMissing": "Narrative missing",
-      "financialMissing": "Financial missing"
+    "pagination": {
+      "label": "Pages of reports",
+      "range": "Showing {{from}}–{{to}} of {{total}}",
+      "page": "Page {{page}}",
+      "pageOf": "Page {{page}} of {{total}}",
+      "previous": "Previous page",
+      "next": "Next page"
     },
     "empty": {
       "filtered": "No reports match this filter.",
       "staff": "No partner reports yet. They’ll appear here the moment a partner starts one.",
       "partnerTitle": "No reports yet",
-      "partnerBody": "Start your first report for this period. You can write it and attach files next."
+      "partnerBody": "Start your first report for this quarter. You can write it and attach files next."
     }
   },
   "newReport": {
@@ -345,36 +360,50 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "description": "Live. Changes from partners and reviewers appear without refreshing.",
-    "loadFailed": "Couldn’t load reports",
+    "asOf": "Data from {{time}}. Reload the page to update it.",
+    "loadFailed": "Couldn’t load the dashboard",
     "tryAgain": "Try again",
-    "byStatus": "Reports by status",
-    "waiting": "<b>{{count}}</b> waiting on the foundation",
-    "total_one": "<b>{{count}}</b> report in total",
-    "total_other": "<b>{{count}}</b> reports in total",
-    "median": "median decision in <b>{{duration}}</b>",
-    "noReports": "No reports yet.",
-    "queue": {
-      "title": "Review queue",
-      "description": "Submitted and in-review reports, longest waiting first.",
-      "empty": "Nothing waiting. Every submitted report has a decision.",
-      "waiting": "{{duration}} waiting",
-      "justArrived": "just arrived"
+    "compliance": {
+      "title": "Compliance",
+      "subtitle": "Which partners are not completing on time and why?",
+      "figure": "{{late}} <rest>of {{total}}</rest>",
+      "figureLabel": "partners have not submitted",
+      "chartTitle": "Missing report parts, by number of partners",
+      "part": {
+        "narrative": "Narrative (Word)",
+        "financial": "Financial report (Excel)"
+      },
+      "share": "{{count}} of {{total}} partners ({{share}})",
+      "empty": "Every partner has submitted."
     },
-    "partners": {
-      "title": "By partner",
-      "description": "Bars share one scale, so their lengths compare directly.",
-      "partner": "Partner",
-      "reports": "Reports",
-      "waiting": "Waiting",
-      "median": "Median decision",
-      "empty": "No partner reports yet."
+    "efficiency": {
+      "title": "Efficiency",
+      "subtitle": "Are the staff reviewing them efficiently?",
+      "figureLabel": "median wait from Submitted to Under review",
+      "chartTitle": "Days from Under review to decision, by number of reviews",
+      "axis": "Days in review",
+      "share": "{{count}} of {{total}} reviews took {{duration}}",
+      "median_one": "Median of {{count}} review: {{duration}} (highlighted).",
+      "median_other": "Median of {{count}} reviews: {{duration}} (highlighted).",
+      "empty": "No review has finished yet."
     },
-    "activity": {
-      "title": "Recent activity",
-      "description": "Every status change across partners.",
-      "loadFailed": "Couldn’t load activity: {{message}}",
-      "empty": "No activity yet."
+    "quality": {
+      "title": "Quality",
+      "subtitle": "Are the submissions good quality?",
+      "figureLabel": "of reviewed submissions needed a follow-up",
+      "detail": "{{followedUp}} of {{reviewed}} sent back for changes",
+      "chartTitle": "Top reasons for follow-up, by number of submissions",
+      "reason": {
+        "narrative_detail": "Word narrative needs more detail",
+        "financial_totals": "Excel totals don’t add up",
+        "results_numbers": "Results are missing numbers",
+        "wrong_period": "Files cover the wrong period",
+        "next_steps_unclear": "Next steps are unclear"
+      },
+      "share": "{{count}} of {{total}} follow-ups ({{share}})",
+      "withoutReason_one": "{{count}} more follow-up has no reason recorded.",
+      "withoutReason_other": "{{count}} more follow-ups have no reason recorded.",
+      "empty": "No submission has needed a follow-up."
     }
   },
   "accounts": {

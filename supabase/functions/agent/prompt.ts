@@ -20,14 +20,15 @@ reports: one row per report
 
 report_sections: the text a partner typed in JEVA
   report_id uuid, section ('summary' | 'results' | 'next_steps'), body text, version integer, updated_by uuid, updated_at timestamptz
-  Many reports have no rows here.
+  A report can have none, some or all of the three.
 
 report_documents: details of the attached Word and Excel files. You cannot open the files themselves.
   id uuid, report_id uuid, kind ('narrative' | 'financial'), file_name text, mime_type text, size_bytes bigint, uploaded_by uuid, created_at timestamptz
   Never use select * on this table: name the columns.
 
 report_status_events: every status change
-  id bigint, report_id uuid, from_status, to_status, comment text (the reviewer's reason), actor_id uuid (profiles), created_at timestamptz
+  id bigint, report_id uuid, from_status, to_status, comment text (the reviewer's reason), actor_id uuid (profiles), created_at timestamptz, follow_up_reasons follow_up_reason[]
+  follow_up_reasons is filled only on events with to_status 'changes_requested', and is '{}' when no reason was recorded. Values: 'narrative_detail' (the narrative needs more detail), 'financial_totals' (totals in the financial report don't match), 'results_numbers' (figures missing from the results), 'wrong_period' (covers the wrong period), 'next_steps_unclear'. Use unnest to count them.
 
 report_status_counts (view): organization_id uuid, organization_name text, status, report_count integer
 report_turnaround (view): one row per decided report: report_id uuid, organization_id uuid, status, submitted_at, decided_at, hours_to_decision numeric
