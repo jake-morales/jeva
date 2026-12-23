@@ -1,6 +1,6 @@
 # Agent: implementation plan
 
-Status: built and tested locally (23 December 2026). Not released: the hosted database, function and site are unchanged.
+Status: built (23 December 2026). The database changes, read-only login and `agent` function are on the hosted project. The site isn't released, and no question has been answered by real Claude yet.
 
 ## What we're building
 

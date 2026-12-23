@@ -67,6 +67,8 @@ begin
   results := array_append(results, format('ai_reader cannot make network calls: %s', case when n = 0 then 'PASS' else format('FAIL (%s functions)', n) end));
   select count(*) into n from pg_proc p join pg_namespace s on s.oid = p.pronamespace
    where s.nspname not in ('pg_catalog', 'information_schema') and p.prosecdef
+     -- Postgres refuses to run these from a query (Supabase adds one: rls_auto_enable)
+     and p.prorettype not in ('trigger'::regtype, 'event_trigger'::regtype)
      and has_schema_privilege('ai_reader', s.oid, 'usage')
      and has_function_privilege('ai_reader', p.oid, 'execute');
   results := array_append(results, format('ai_reader can run no security definer function: %s', case when n = 0 then 'PASS' else format('FAIL (%s functions)', n) end));
