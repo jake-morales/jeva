@@ -193,7 +193,7 @@ These are read only through `STATUS_FILL` in `src/lib/status.ts`. The history du
 ## Typography
 
 **UI Font:** Geist Variable (`@fontsource-variable/geist`) with a sans-serif fallback and the `cv11` and `ss01` features applied on `body`. It is a neutral, precise grotesk that keeps tables dense without feeling cramped.
-**Mono:** Geist Mono Variable (`@fontsource-variable/geist-mono`, mapped to `--font-mono`). It is used only for report codes such as HSC-26Q3 and for one-time passwords in the account-created dialog.
+**Mono:** Geist Mono Variable (`@fontsource-variable/geist-mono`, mapped to `--font-mono`). It is used only for report codes such as HSC-26Q3 for one-time passwords in the account-created dialog, and for the SQL shown as evidence in the Agent.
 
 ### Hierarchy
 - **Figure** (600, 36px, tracking −0.025em): the one headline number in each dashboard section.

@@ -25,6 +25,7 @@ const KNOWN = [
   [/new password should be different/i, 'samePassword'],
   [/rate limit|for security purposes/i, 'rateLimited'],
   [/failed to fetch|networkerror|load failed|failed to send a request/i, 'network'],
+  [/^the agent is not set up/i, 'agentNotSetUp'],
   [/resource already exists/i, 'fileExists'],
   [/exceeded the maximum allowed size|payload too large/i, 'fileTooLarge'],
 ] as const

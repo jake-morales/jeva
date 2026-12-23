@@ -13,6 +13,7 @@ import NewReportPage from '@/routes/report-new'
 import ReportDetailPage from '@/routes/report-detail'
 import DashboardPage from '@/routes/dashboard'
 import AccountsPage from '@/routes/accounts'
+import AgentPage from '@/routes/agent'
 import NoAccessPage from '@/routes/no-access'
 
 function RequireAuth({ children, roles }: { children: ReactNode; roles?: AppRole[] }) {
@@ -69,6 +70,14 @@ export default function App() {
           element={
             <RequireAuth roles={['admin']}>
               <AccountsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="agent/:conversationId?"
+          element={
+            <RequireAuth roles={['admin']}>
+              <AgentPage />
             </RequireAuth>
           }
         />

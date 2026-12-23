@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { FileText, LayoutDashboard, LogOut, Users } from 'lucide-react'
+import { FileText, LayoutDashboard, LogOut, Sparkles, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -30,7 +30,12 @@ export function AppShell() {
     ? [
         { to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
         { to: '/reports', label: t('nav.reports'), icon: FileText },
-        ...(profile?.role === 'admin' ? [{ to: '/accounts', label: t('nav.accounts'), icon: Users }] : []),
+        ...(profile?.role === 'admin'
+          ? [
+              { to: '/accounts', label: t('nav.accounts'), icon: Users },
+              { to: '/agent', label: t('nav.agent'), icon: Sparkles },
+            ]
+          : []),
       ]
     : [{ to: '/reports', label: t('nav.reports'), icon: FileText }]
 

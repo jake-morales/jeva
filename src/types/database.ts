@@ -17,6 +17,141 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_conversations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_queries: {
+        Row: {
+          columns: NonNullable<Json>
+          duration_ms: number
+          error: string | null
+          id: string
+          position: number
+          purpose: string
+          ran_at: string
+          rows: NonNullable<Json>
+          sql: string
+          truncated: boolean
+          turn_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          columns?: NonNullable<Json>
+          duration_ms: number
+          error?: string | null
+          id?: string
+          position: number
+          purpose: string
+          ran_at?: string
+          rows?: NonNullable<Json>
+          sql: string
+          truncated?: boolean
+          turn_id: string
+        }
+        Update: {
+          columns?: NonNullable<Json>
+          duration_ms?: number
+          error?: string | null
+          id?: string
+          position?: number
+          purpose?: string
+          ran_at?: string
+          rows?: NonNullable<Json>
+          sql?: string
+          truncated?: boolean
+          turn_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_queries_turn_id_fkey"
+            columns: ["turn_id"]
+            isOneToOne: false
+            referencedRelation: "ai_turns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_turns: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          error_code: string | null
+          finished_at: string | null
+          id: string
+          input_tokens: number
+          model: string
+          output_tokens: number
+          question: string
+          statements: NonNullable<Json>
+          status: Database["public"]["Enums"]["ai_turn_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          error_code?: string | null
+          finished_at?: string | null
+          id?: string
+          input_tokens?: number
+          model: string
+          output_tokens?: number
+          question: string
+          statements?: NonNullable<Json>
+          status?: Database["public"]["Enums"]["ai_turn_status"]
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          error_code?: string | null
+          finished_at?: string | null
+          id?: string
+          input_tokens?: number
+          model?: string
+          output_tokens?: number
+          question?: string
+          statements?: NonNullable<Json>
+          status?: Database["public"]["Enums"]["ai_turn_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_turns_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "ai_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           country: string | null
@@ -428,6 +563,7 @@ export type Database = {
       }
     }
     Enums: {
+      ai_turn_status: "running" | "answered" | "unsupported" | "failed"
       app_role: "partner" | "staff" | "admin"
       document_kind: "narrative" | "financial"
       follow_up_reason:
@@ -571,6 +707,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ai_turn_status: ["running", "answered", "unsupported", "failed"],
       app_role: ["partner", "staff", "admin"],
       document_kind: ["narrative", "financial"],
       follow_up_reason: [

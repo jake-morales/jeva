@@ -28,7 +28,8 @@
     "main": "Main",
     "dashboard": "Dashboard",
     "reports": "Reports",
-    "accounts": "Accounts"
+    "accounts": "Accounts",
+    "agent": "Agent"
   },
   "role": {
     "partner": "Partner",
@@ -434,6 +435,69 @@
     "clipboard": "Email: {{email}}\nTemporary password: {{password}}",
     "done": "Done"
   },
+  "agent": {
+    "title": "Agent",
+    "description": "Ask about reports, partners and reviews. Every answer shows the database queries behind it.",
+    "new": "New conversation",
+    "conversations": "Conversations",
+    "noConversations": "Your conversations will be listed here.",
+    "choose": "Choose a conversation",
+    "loadFailed": "Couldn’t load this conversation",
+    "listFailed": "Couldn’t load your conversations",
+    "retry": "Try again",
+    "notFound": "This conversation doesn’t exist, or it belongs to someone else.",
+    "emptyTitle": "What would you like to know?",
+    "emptyBody": "The Agent can read JEVA’s database but can’t change it, and it can’t open attached Word or Excel files.",
+    "examples": {
+      "waiting": "Which reports have been waiting longest for a decision?",
+      "turnaround": "How long do reviews take, by partner?",
+      "changes": "What changes have reviewers asked for?",
+      "overview": "How many reports has each partner sent this year?"
+    },
+    "question": "Question",
+    "placeholder": "Ask a question about your data",
+    "send": "Ask",
+    "model": "Model",
+    "modelHint": {
+      "opus": "Opus: most thorough",
+      "sonnet": "Sonnet: faster"
+    },
+    "modelName": {
+      "opus": "Opus",
+      "sonnet": "Sonnet"
+    },
+    "privacy": "Questions and the results of their queries are sent to Anthropic, which runs Claude.",
+    "thinking": "Working out what to look up",
+    "writing": "Writing the answer",
+    "queryFailed": "didn’t work",
+    "answeredBy": "Claude {{model}} · {{time}}",
+    "assumption": "Assumption",
+    "limitation": "Limitation",
+    "cite": "Show query {{number}}",
+    "evidence": "Evidence",
+    "evidenceTried": "Queries that were tried",
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows",
+    "rowsCut": "first {{count}} rows",
+    "rowsCutNote": "Only part of the result is shown. There is more in the database.",
+    "noRows": "The query found no rows.",
+    "failed": "Failed",
+    "ran": "Ran {{time}}",
+    "ranAgain": "Ran again {{time}}",
+    "same": "Same result as before",
+    "different": "The result has changed since the answer was written",
+    "copySql": "Copy SQL",
+    "copied": "Copied",
+    "runAgain": "Run again",
+    "unsupported": "I couldn’t support an answer with the data, so I’m not showing one. These are the queries I tried.",
+    "unsupportedNoQueries": "I couldn’t support an answer with the data, so I’m not showing one. Try asking in a different way.",
+    "error": {
+      "timeout": "This question took too long. Try asking something narrower.",
+      "declined": "Claude declined to answer this question. Try asking in a different way.",
+      "unavailable": "The Agent isn’t available right now. Try again in a few minutes.",
+      "bad_format": "The answer came back incomplete, so it isn’t shown. Try asking again."
+    }
+  },
   "serverError": {
     "notSignedIn": "You are not signed in.",
     "noProfile": "This account has no JEVA profile.",
@@ -454,6 +518,7 @@
     "rateLimited": "Too many attempts. Wait a moment and try again.",
     "network": "Couldn’t reach the server. Check your connection and try again.",
     "fileExists": "A file with this name is already attached.",
-    "fileTooLarge": "File is larger than the {{max}} limit."
+    "fileTooLarge": "File is larger than the {{max}} limit.",
+    "agentNotSetUp": "The Agent isn’t set up yet. Its keys are missing on the server."
   }
 }
