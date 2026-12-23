@@ -98,8 +98,8 @@ test('waits and review times cover every round', () => {
   assert.equal(efficiency.medianWait, 3 * DAY)
   assert.equal(efficiency.decided, 3)
   assert.equal(efficiency.medianDuration, 3.5 * DAY)
-  // 0.5, 3.5 and 40 days. 3.5 reads as "4 days" on the page, so it belongs in 4–5.
-  assert.deepEqual(efficiency.bins.map((b) => b.count), [1, 0, 1, 0, 0, 0, 1])
-  assert.equal(efficiency.bins.findIndex((b) => b.hasMedian), 2)
-  assert.deepEqual([efficiency.bins[1]!.from, efficiency.bins[1]!.to, efficiency.bins[6]!.to], [2, 3, null])
+  // 0.5, 3.5 and 40 days, one entry per day up to the longest. 3.5 reads as "4 days" on the page, so it counts as 4.
+  assert.equal(efficiency.byDay.length, 41)
+  assert.deepEqual(efficiency.byDay.filter((d) => d.count > 0).map((d) => [d.days, d.count]), [[1, 1], [4, 1], [40, 1]])
+  assert.deepEqual(efficiency.byDay.filter((d) => d.isMedian).map((d) => d.days), [4])
 })

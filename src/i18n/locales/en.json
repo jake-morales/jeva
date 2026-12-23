@@ -366,7 +366,7 @@
       "figureLabel": "median wait from Submitted to Under review",
       "chartTitle": "Days from Under review to decision, by number of reviews",
       "axis": "Days in review",
-      "share": "{{count}} of {{total}} reviews took {{days}} days",
+      "share": "{{count}} of {{total}} reviews took {{duration}}",
       "median_one": "Median of {{count}} review: {{duration}} (highlighted).",
       "median_other": "Median of {{count}} reviews: {{duration}} (highlighted).",
       "empty": "No review has finished yet."

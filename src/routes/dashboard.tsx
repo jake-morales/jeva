@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
-import type { DurationBin, FollowUpReason, Ranked, ReportPart } from '@/lib/dashboard'
+import type { DayCount, FollowUpReason, Ranked, ReportPart } from '@/lib/dashboard'
 import { formatDateTime, formatDuration } from '@/lib/format'
 import { useDashboard } from '@/lib/queries'
 import { serverErrorMessage } from '@/lib/server-errors'
@@ -98,7 +98,7 @@ function Efficiency({ data }: { data?: Summary['efficiency'] }) {
         <Empty>{t('dashboard.efficiency.empty')}</Empty>
       ) : (
         <>
-          <Histogram bins={data.bins} total={data.decided} />
+          <Histogram byDay={data.byDay} total={data.decided} />
           <p className="mt-4 text-sm text-muted-foreground">
             {t('dashboard.efficiency.median', { count: data.decided, duration: formatDuration(data.medianDuration) })}
           </p>
@@ -229,39 +229,37 @@ function RankedBars<K extends string>({
   )
 }
 
-/** How many reviews took how many days. The bin holding the median is picked out. */
-function Histogram({ bins, total }: { bins: DurationBin[]; total: number }) {
+/** How many reviews took how many days: one bar per day, up to the longest. The median day is picked out. */
+function Histogram({ byDay, total }: { byDay: DayCount[]; total: number }) {
   const { t } = useTranslation()
-  const max = Math.max(1, ...bins.map((b) => b.count))
+  const max = Math.max(1, ...byDay.map((d) => d.count))
   return (
-    <div className="max-w-2xl">
-      <ol className="flex gap-0.5">
-        {bins.map((bin) => {
-          const days = bin.to === null ? `${bin.from}+` : `${bin.from}–${bin.to}`
-          return (
-            <li key={bin.from} className="min-w-0 flex-1">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div
-                    tabIndex={0}
-                    className="group rounded-sm text-center text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <div className="flex h-40 flex-col justify-end border-b border-border">
-                      <span className={`tabular mb-1 ${bin.hasMedian ? 'font-semibold' : ''}`}>{bin.count}</span>
-                      <span
-                        aria-hidden
-                        className="w-full shrink-0 rounded-t-sm transition-opacity group-hover:opacity-85"
-                        style={{ height: `calc((100% - 1.75rem) * ${bin.count / max})`, backgroundColor: barColor(bin.hasMedian) }}
-                      />
-                    </div>
-                    <span className="tabular mt-1.5 block text-xs text-muted-foreground">{days}</span>
+    <div>
+      {/* Bars keep a readable width, so long tails and narrow screens scroll. The padding leaves room for focus outlines. */}
+      <ol className="-mx-1 flex gap-0.5 overflow-x-auto p-1">
+        {byDay.map(({ days, count, isMedian }) => (
+          <li key={days} className="min-w-6 flex-1">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div
+                  tabIndex={0}
+                  className="group rounded-sm text-center text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <div className="flex h-40 flex-col justify-end border-b border-border">
+                    <span className={`tabular mb-1 ${isMedian ? 'font-semibold' : ''}`}>{count}</span>
+                    <span
+                      aria-hidden
+                      className="w-full shrink-0 rounded-t-sm transition-opacity group-hover:opacity-85"
+                      style={{ height: `calc((100% - 1.75rem) * ${count / max})`, backgroundColor: barColor(isMedian) }}
+                    />
                   </div>
-                </TooltipTrigger>
-                <TooltipContent>{t('dashboard.efficiency.share', { count: bin.count, total, days })}</TooltipContent>
-              </Tooltip>
-            </li>
-          )
-        })}
+                  <span className="tabular mt-1.5 block text-muted-foreground">{days}</span>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>{t('dashboard.efficiency.share', { count, total, duration: t('time.days', { count: days }) })}</TooltipContent>
+            </Tooltip>
+          </li>
+        ))}
       </ol>
       <p className="mt-1 text-center text-xs text-muted-foreground">{t('dashboard.efficiency.axis')}</p>
     </div>

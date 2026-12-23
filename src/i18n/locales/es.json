@@ -366,7 +366,7 @@
       "figureLabel": "de espera mediana entre Enviado y En revisión",
       "chartTitle": "Días desde En revisión hasta la decisión, por número de revisiones",
       "axis": "Días en revisión",
-      "share": "{{count}} de {{total}} revisiones tomaron {{days}} días",
+      "share": "{{count}} de {{total}} revisiones tomaron {{duration}}",
       "median_one": "Mediana de {{count}} revisión: {{duration}} (resaltada).",
       "median_other": "Mediana de {{count}} revisiones: {{duration}} (resaltada).",
       "empty": "Aún no ha terminado ninguna revisión."

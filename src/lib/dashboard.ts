@@ -26,17 +26,14 @@ export interface Ranked<K extends string> {
   count: number
 }
 
-export interface DurationBin {
-  /** Days, rounded the way formatDuration rounds them, inclusive. The last bin has no upper end. */
-  from: number
-  to: number | null
+export interface DayCount {
+  /** Whole days, rounded the way formatDuration rounds them. */
+  days: number
   count: number
-  hasMedian: boolean
+  isMedian: boolean
 }
 
 const DAY = 86_400_000
-const BIN_DAYS = 2
-const BINS = 7
 
 export function median(xs: number[]) {
   if (xs.length === 0) return null
@@ -100,15 +97,15 @@ function efficiency(reports: DashboardReport[]) {
       if (previous.to_status === 'under_review' && isDecision(event.to_status)) durations.push(ms)
     })
   }
-  const binOf = (ms: number) => Math.min(BINS - 1, Math.floor(Math.round(ms / DAY) / BIN_DAYS))
   const medianDuration = median(durations)
-  const bins: DurationBin[] = Array.from({ length: BINS }, (_, i) => ({
-    from: i * BIN_DAYS,
-    to: i === BINS - 1 ? null : (i + 1) * BIN_DAYS - 1,
-    count: durations.filter((d) => binOf(d) === i).length,
-    hasMedian: medianDuration !== null && binOf(medianDuration) === i,
+  const inDays = durations.map((ms) => Math.round(ms / DAY))
+  const longest = inDays.reduce((a, b) => Math.max(a, b), 0)
+  const byDay: DayCount[] = Array.from({ length: longest + 1 }, (_, days) => ({
+    days,
+    count: inDays.filter((d) => d === days).length,
+    isMedian: medianDuration !== null && Math.round(medianDuration / DAY) === days,
   }))
-  return { started: waits.length, medianWait: median(waits), decided: durations.length, medianDuration, bins }
+  return { started: waits.length, medianWait: median(waits), decided: durations.length, medianDuration, byDay }
 }
 
 export function summarize(partners: { id: string }[], reports: DashboardReport[]) {

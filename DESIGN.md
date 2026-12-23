@@ -266,7 +266,7 @@ This is a radio list of bordered 6.4px options with a label and a hint. The sele
 
 ### Charts
 - **Ranked bars**: 20px bars on a shared scale, longest first, with the label on the left and the count at the tip. The top bar is plum with a bolder label; the rest are neutral `--chart-5`, because these bars are not statuses.
-- **Histogram**: adjacent columns with 2px gaps, the count above and the range below. The column holding the median is plum.
+- **Histogram**: one column per day with 2px gaps, the count above and the day below. Columns are at least 24px wide and scroll sideways when they don't fit. The median day is plum.
 - **History durations**: 6px pill bars on a wash track, with duration text beside them.
 
 ## Do's and Don'ts
