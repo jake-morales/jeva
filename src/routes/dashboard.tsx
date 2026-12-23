@@ -34,8 +34,8 @@ export default function DashboardPage() {
         ) : (
           <>
             <Compliance data={data?.compliance} />
-            <Quality data={data?.quality} />
             <Reviews data={data?.reviews} />
+            <FollowUps data={data?.followUps} />
           </>
         )}
       </div>
@@ -121,38 +121,6 @@ function PartnerList({ partners }: { partners: { id: string; name: string }[] })
   )
 }
 
-function Quality({ data }: { data?: Summary['quality'] }) {
-  const { t } = useTranslation()
-  const { reviewed = 0, followedUp = 0, withoutReason = 0 } = data ?? {}
-  return (
-    <Section
-      id="quality"
-      loading={!data}
-      figure={reviewed === 0 ? '—' : percent(followedUp, reviewed)}
-      aside={
-        reviewed > 0 && (
-          <p className="tabular mt-1 text-sm text-muted-foreground">{t('dashboard.quality.detail', { followedUp, reviewed })}</p>
-        )
-      }
-    >
-      {followedUp === 0 ? (
-        <Empty>{t('dashboard.quality.empty')}</Empty>
-      ) : (
-        <>
-          <RankedBars
-            items={data!.reasons}
-            label={(reason: FollowUpReason) => t(`dashboard.quality.reason.${reason}`)}
-            tooltip={(count) => t('dashboard.quality.share', { count, total: followedUp, share: percent(count, followedUp) })}
-          />
-          {withoutReason > 0 && (
-            <p className="mt-4 text-xs text-muted-foreground">{t('dashboard.quality.withoutReason', { count: withoutReason })}</p>
-          )}
-        </>
-      )}
-    </Section>
-  )
-}
-
 function Reviews({ data }: { data?: Summary['reviews'] }) {
   const { t } = useTranslation()
   return (
@@ -171,6 +139,38 @@ function Reviews({ data }: { data?: Summary['reviews'] }) {
   )
 }
 
+function FollowUps({ data }: { data?: Summary['followUps'] }) {
+  const { t } = useTranslation()
+  const { reviewed = 0, followedUp = 0, withoutReason = 0 } = data ?? {}
+  return (
+    <Section
+      id="followUps"
+      loading={!data}
+      figure={reviewed === 0 ? '—' : percent(followedUp, reviewed)}
+      aside={
+        reviewed > 0 && (
+          <p className="tabular mt-1 text-sm text-muted-foreground">{t('dashboard.followUps.detail', { followedUp, reviewed })}</p>
+        )
+      }
+    >
+      {followedUp === 0 ? (
+        <Empty>{t('dashboard.followUps.empty')}</Empty>
+      ) : (
+        <>
+          <RankedBars
+            items={data!.reasons}
+            label={(reason: FollowUpReason) => t(`dashboard.followUps.reason.${reason}`)}
+            tooltip={(count) => t('dashboard.followUps.share', { count, total: followedUp, share: percent(count, followedUp) })}
+          />
+          {withoutReason > 0 && (
+            <p className="mt-4 text-xs text-muted-foreground">{t('dashboard.followUps.withoutReason', { count: withoutReason })}</p>
+          )}
+        </>
+      )}
+    </Section>
+  )
+}
+
 // ---------------------------------------------------------------------------
 // Shared pieces
 // ---------------------------------------------------------------------------
@@ -183,7 +183,7 @@ function Section({
   aside,
   children,
 }: {
-  id: 'compliance' | 'quality' | 'reviews'
+  id: 'compliance' | 'reviews' | 'followUps'
   loading: boolean
   figure: ReactNode
   aside?: ReactNode

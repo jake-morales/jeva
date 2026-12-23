@@ -58,7 +58,7 @@ test('a report reopened for changes was still submitted', () => {
 })
 
 test('follow-ups count each report and reason once, out of decided reports only', () => {
-  const { quality } = summarize(
+  const { followUps } = summarize(
     [],
     [
       report('a', { report_status_events: [on(0, 'under_review'), on(1, 'approved')] }),
@@ -73,10 +73,10 @@ test('follow-ups count each report and reason once, out of decided reports only'
       report('a', { report_status_events: [on(0, 'changes_requested')] }),
     ],
   )
-  assert.equal(quality.reviewed, 3)
-  assert.equal(quality.followedUp, 2)
-  assert.equal(quality.withoutReason, 1)
-  assert.deepEqual(counts(quality.reasons).slice(0, 3), ['narrative_detail 1', 'wrong_period 1', 'financial_totals 0'])
+  assert.equal(followUps.reviewed, 3)
+  assert.equal(followUps.followedUp, 2)
+  assert.equal(followUps.withoutReason, 1)
+  assert.deepEqual(counts(followUps.reasons).slice(0, 3), ['narrative_detail 1', 'wrong_period 1', 'financial_totals 0'])
 })
 
 test('waits and review times cover every round', () => {

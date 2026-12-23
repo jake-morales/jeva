@@ -75,15 +75,15 @@ function compliance<Org extends { id: string }>(partners: Org[], reports: Dashbo
 const isDecision = (s: ReportStatus) => s === 'approved' || s === 'rejected' || s === 'changes_requested'
 
 /** Of the reports staff have decided on, how many were ever sent back, and why. */
-function quality(reports: DashboardReport[]) {
+function followUps(reports: DashboardReport[]) {
   const reviewed = reports.filter((r) => r.report_status_events.some((e) => isDecision(e.to_status)))
-  const followUps = reviewed
+  const sentBack = reviewed
     .map((r) => r.report_status_events.filter((e) => e.to_status === 'changes_requested'))
     .filter((events) => events.length > 0)
-  const reasons = followUps.map((events) => new Set(events.flatMap((e) => e.follow_up_reasons)))
+  const reasons = sentBack.map((events) => new Set(events.flatMap((e) => e.follow_up_reasons)))
   return {
     reviewed: reviewed.length,
-    followedUp: followUps.length,
+    followedUp: sentBack.length,
     reasons: rank(REASONS, reasons),
     withoutReason: reasons.filter((r) => r.size === 0).length,
   }
@@ -114,5 +114,5 @@ function reviews(reports: DashboardReport[]) {
 }
 
 export function summarize<Org extends { id: string }>(partners: Org[], reports: DashboardReport[]) {
-  return { compliance: compliance(partners, reports), quality: quality(reports), reviews: reviews(reports) }
+  return { compliance: compliance(partners, reports), reviews: reviews(reports), followUps: followUps(reports) }
 }

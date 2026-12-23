@@ -363,8 +363,20 @@
       "showAll": "Show all {{count}}",
       "showFewer": "Show fewer"
     },
-    "quality": {
-      "title": "Quality",
+    "reviews": {
+      "title": "Reviews",
+      "subtitle": "Are the staff reviewing them efficiently?",
+      "figureLabel": "median wait from Submitted to Under review",
+      "chartTitle": "Time to review",
+      "chartDescription": "From Under review to Approved, Rejected or Changes requested.",
+      "axis": "Days in review",
+      "share": "{{count}} of {{total}} reviews took {{days}} days",
+      "median_one": "Median of {{count}} review: {{duration}} (highlighted).",
+      "median_other": "Median of {{count}} reviews: {{duration}} (highlighted).",
+      "empty": "No review has finished yet."
+    },
+    "followUps": {
+      "title": "Follow-ups",
       "subtitle": "Are the submissions good quality?",
       "figureLabel": "of reviewed submissions needed a follow-up",
       "detail": "{{followedUp}} of {{reviewed}} sent back for changes",
@@ -381,18 +393,6 @@
       "withoutReason_one": "{{count}} more follow-up has no reason recorded.",
       "withoutReason_other": "{{count}} more follow-ups have no reason recorded.",
       "empty": "No submission has needed a follow-up."
-    },
-    "reviews": {
-      "title": "Reviews",
-      "subtitle": "Are the staff reviewing them efficiently?",
-      "figureLabel": "median wait from Submitted to Under review",
-      "chartTitle": "Time to review",
-      "chartDescription": "From Under review to Approved, Rejected or Changes requested.",
-      "axis": "Days in review",
-      "share": "{{count}} of {{total}} reviews took {{days}} days",
-      "median_one": "Median of {{count}} review: {{duration}} (highlighted).",
-      "median_other": "Median of {{count}} reviews: {{duration}} (highlighted).",
-      "empty": "No review has finished yet."
     }
   },
   "accounts": {

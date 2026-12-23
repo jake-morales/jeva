@@ -2,7 +2,7 @@
 
 Jake's Seva: a partner-reporting workflow app built as a demo for a role at SEVA Foundation. JEVA is an independent project. It is not an official SEVA tool, and the partner organizations and reports in it are fictional.
 
-Partner eye-care programs fill in a short report form each period, and attach a **narrative** (Word) and a **financial report** (Excel). Program staff review each report and approve it, reject it or ask for changes. Staff and admins get a dashboard on who hasn't submitted, how good submissions are and how quick reviews are.
+Partner eye-care programs fill in a short report form each period, and attach a **narrative** (Word) and a **financial report** (Excel). Program staff review each report and approve it, reject it or ask for changes. Staff and admins get a dashboard on who hasn't submitted, how quick reviews are and which submissions need a follow-up.
 
 **Stack:** React 19 + Vite + TypeScript, Tailwind v4 + shadcn/ui, [Supabase UI Library](https://supabase.com/ui) blocks, and Supabase (Auth, Postgres + RLS, Storage, Realtime, Edge Functions). Hosted on Vercel.
 

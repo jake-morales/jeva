@@ -363,8 +363,20 @@
       "showAll": "Mostrar los {{count}}",
       "showFewer": "Mostrar menos"
     },
-    "quality": {
-      "title": "Calidad",
+    "reviews": {
+      "title": "Revisiones",
+      "subtitle": "¿El personal los revisa con eficiencia?",
+      "figureLabel": "de espera mediana entre Enviado y En revisión",
+      "chartTitle": "Tiempo de revisión",
+      "chartDescription": "Desde En revisión hasta Aprobado, Rechazado o Cambios solicitados.",
+      "axis": "Días en revisión",
+      "share": "{{count}} de {{total}} revisiones tomaron {{days}} días",
+      "median_one": "Mediana de {{count}} revisión: {{duration}} (resaltada).",
+      "median_other": "Mediana de {{count}} revisiones: {{duration}} (resaltada).",
+      "empty": "Aún no ha terminado ninguna revisión."
+    },
+    "followUps": {
+      "title": "Seguimientos",
       "subtitle": "¿Los informes enviados son de buena calidad?",
       "figureLabel": "de los informes revisados necesitó seguimiento",
       "detail": "{{followedUp}} de {{reviewed}} devueltos para cambios",
@@ -381,18 +393,6 @@
       "withoutReason_one": "{{count}} seguimiento más no tiene motivo registrado.",
       "withoutReason_other": "{{count}} seguimientos más no tienen motivo registrado.",
       "empty": "Ningún informe ha necesitado seguimiento."
-    },
-    "reviews": {
-      "title": "Revisiones",
-      "subtitle": "¿El personal los revisa con eficiencia?",
-      "figureLabel": "de espera mediana entre Enviado y En revisión",
-      "chartTitle": "Tiempo de revisión",
-      "chartDescription": "Desde En revisión hasta Aprobado, Rechazado o Cambios solicitados.",
-      "axis": "Días en revisión",
-      "share": "{{count}} de {{total}} revisiones tomaron {{days}} días",
-      "median_one": "Mediana de {{count}} revisión: {{duration}} (resaltada).",
-      "median_other": "Mediana de {{count}} revisiones: {{duration}} (resaltada).",
-      "empty": "Aún no ha terminado ninguna revisión."
     }
   },
   "accounts": {
