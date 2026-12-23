@@ -352,8 +352,7 @@
       "subtitle": "Which partners are not completing on time and why?",
       "figure": "{{late}} <rest>of {{total}}</rest>",
       "figureLabel": "partners have not submitted",
-      "chartTitle": "What’s missing from their reports",
-      "chartDescription": "How many of these partners still have to add each part.",
+      "chartTitle": "Missing report parts, by number of partners",
       "part": {
         "narrative": "Narrative (Word)",
         "financial": "Financial report (Excel)"
@@ -365,8 +364,7 @@
       "title": "Reviews",
       "subtitle": "Are the staff reviewing them efficiently?",
       "figureLabel": "median wait from Submitted to Under review",
-      "chartTitle": "Time to review",
-      "chartDescription": "From Under review to Approved, Rejected or Changes requested.",
+      "chartTitle": "Days from Under review to decision, by number of reviews",
       "axis": "Days in review",
       "share": "{{count}} of {{total}} reviews took {{days}} days",
       "median_one": "Median of {{count}} review: {{duration}} (highlighted).",
@@ -378,8 +376,7 @@
       "subtitle": "Are the submissions good quality?",
       "figureLabel": "of reviewed submissions needed a follow-up",
       "detail": "{{followedUp}} of {{reviewed}} sent back for changes",
-      "chartTitle": "Top reasons for follow-up",
-      "chartDescription": "How many submissions were sent back for each reason. One can have several.",
+      "chartTitle": "Top reasons for follow-up, by number of submissions",
       "reason": {
         "narrative_detail": "Word narrative needs more detail",
         "financial_totals": "Excel totals don’t add up",

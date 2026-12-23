@@ -352,8 +352,7 @@
       "subtitle": "¿Qué socios no están completando a tiempo y por qué?",
       "figure": "{{late}} <rest>de {{total}}</rest>",
       "figureLabel": "socios no han enviado su informe",
-      "chartTitle": "Qué falta en sus informes",
-      "chartDescription": "Cuántos de estos socios aún deben agregar cada parte.",
+      "chartTitle": "Partes que faltan en los informes, por número de socios",
       "part": {
         "narrative": "Informe narrativo (Word)",
         "financial": "Informe financiero (Excel)"
@@ -365,8 +364,7 @@
       "title": "Revisiones",
       "subtitle": "¿El personal los revisa con eficiencia?",
       "figureLabel": "de espera mediana entre Enviado y En revisión",
-      "chartTitle": "Tiempo de revisión",
-      "chartDescription": "Desde En revisión hasta Aprobado, Rechazado o Cambios solicitados.",
+      "chartTitle": "Días desde En revisión hasta la decisión, por número de revisiones",
       "axis": "Días en revisión",
       "share": "{{count}} de {{total}} revisiones tomaron {{days}} días",
       "median_one": "Mediana de {{count}} revisión: {{duration}} (resaltada).",
@@ -378,8 +376,7 @@
       "subtitle": "¿Los informes enviados son de buena calidad?",
       "figureLabel": "de los informes revisados necesitó seguimiento",
       "detail": "{{followedUp}} de {{reviewed}} devueltos para cambios",
-      "chartTitle": "Principales motivos de seguimiento",
-      "chartDescription": "Cuántos informes se devolvieron por cada motivo. Uno puede tener varios.",
+      "chartTitle": "Principales motivos de seguimiento, por número de informes",
       "reason": {
         "narrative_detail": "El narrativo en Word necesita más detalle",
         "financial_totals": "Los totales del Excel no cuadran",

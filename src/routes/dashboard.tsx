@@ -177,7 +177,6 @@ function Section({
         </div>
         <div className="p-5">
           <h3 className="text-sm font-semibold">{t(`dashboard.${id}.chartTitle`)}</h3>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t(`dashboard.${id}.chartDescription`)}</p>
           <div className="mt-5">{loading ? <Skeleton className="h-40 w-full" /> : children}</div>
         </div>
       </div>
