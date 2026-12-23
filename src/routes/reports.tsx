@@ -142,9 +142,11 @@ export default function ReportsPage() {
       <PageHeader
         title={t('reports.title')}
         description={
-          staff
-            ? t('reports.staffDescription')
-            : t('reports.partnerDescription', { organization: profile?.organization?.name ?? t('common.yourOrganization') })
+          profile?.role === 'admin'
+            ? undefined
+            : staff
+              ? t('reports.staffDescription')
+              : t('reports.partnerDescription', { organization: profile?.organization?.name ?? t('common.yourOrganization') })
         }
         actions={
           !staff && (
