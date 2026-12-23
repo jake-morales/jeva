@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { filterReports, pageButtons, paginate, periodEnd, periodOptions, readListParams, sortReports } from '../src/lib/report-list.ts'
+import { filterReports, listView, pageButtons, paginate, periodEnd, periodOptions, sortReports } from '../src/lib/report-list.ts'
 import type { ListedReport, ReportFilters, Sort } from '../src/lib/report-list.ts'
 
 const NOW = Date.UTC(2026, 11, 23)
@@ -124,17 +124,13 @@ test('page buttons keep the ends and always fill seven places', () => {
   }
 })
 
-test('the address bar is read safely, and partners cannot use staff-only filters', () => {
-  const read = (q: string, staff = true) => readListParams(new URLSearchParams(q), staff)
-  assert.deepEqual(read('').sort, { key: 'updated', direction: 'desc' })
-  assert.deepEqual(read('sort=partner.desc').sort, { key: 'partner', direction: 'desc' })
-  assert.deepEqual(read('sort=country').sort, { key: 'country', direction: 'asc' })
-  for (const key of ['report', 'period', 'files']) assert.deepEqual(read(`sort=${key}.asc`).sort, { key: 'updated', direction: 'desc' }, key)
-  assert.deepEqual(read('sort=nonsense.asc').sort, { key: 'updated', direction: 'desc' })
-  assert.equal(read('updated=8').updatedWithin, null)
-  const partner = read('sort=partner.asc&org=x&country=Nepal&quarter=2026 Q3', false)
-  assert.equal(read('sort=country.asc', false).sort.key, 'updated')
-  assert.deepEqual([partner.sort.key, partner.organizations, partner.countries, partner.periods], ['updated', [], [], ['2026 Q3']])
-  assert.deepEqual(read('country=India&country=Nepal&country=India&country=').countries, ['India', 'Nepal'])
-  assert.deepEqual(read('').periods, [])
+test('a saved view is filled in, and partners never inherit staff-only filters', () => {
+  assert.deepEqual(listView(undefined, true).sort, { key: 'updated', direction: 'desc' })
+  assert.equal(listView({ query: 'camp' }, true).page, 1)
+  const saved = { organizations: ['x'], countries: ['Nepal'], periods: ['2026 Q3'], sort: { key: 'country', direction: 'asc' } as Sort }
+  const staff = listView(saved, true)
+  assert.deepEqual([staff.organizations, staff.countries, staff.periods, staff.sort], [['x'], ['Nepal'], ['2026 Q3'], saved.sort])
+  const partner = listView(saved, false)
+  assert.deepEqual([partner.organizations, partner.countries, partner.periods, partner.sort.key], [[], [], ['2026 Q3'], 'updated'])
+  assert.equal(listView({ sort: { key: 'status', direction: 'asc' } }, false).sort.key, 'status')
 })

@@ -4,15 +4,14 @@ import { STATUS_ORDER, type ReportStatus } from './status.ts'
 
 export const PAGE_SIZE = 15
 
-export const SORT_KEYS = ['partner', 'country', 'quarter', 'status', 'updated'] as const
-export type SortKey = (typeof SORT_KEYS)[number]
+export type SortKey = 'partner' | 'country' | 'quarter' | 'status' | 'updated'
 export type SortDirection = 'asc' | 'desc'
 export interface Sort {
   key: SortKey
   direction: SortDirection
 }
 
-export const DEFAULT_SORT: Sort = { key: 'updated', direction: 'desc' }
+const DEFAULT_SORT: Sort = { key: 'updated', direction: 'desc' }
 
 /** Where a column starts when first chosen: newest first for time, A to Z (or first step first) for the rest. */
 export const FIRST_DIRECTION: Record<SortKey, SortDirection> = {
@@ -156,23 +155,29 @@ export function pageButtons(page: number, pageCount: number): (number | 'gap')[]
   return [1, 'gap', page - 1, page, page + 1, 'gap', pageCount]
 }
 
-const oneOf = <T extends string>(options: readonly T[], value: string | null): T | null => options.find((o) => o === value) ?? null
+/** Everything about how the table is currently shown. */
+export interface ListView extends ReportFilters {
+  /** The status tab. Null is the first one. */
+  tab: string | null
+  sort: Sort
+  page: number
+}
 
-/** Reads the table's state from the address bar. A filter with several values repeats its name: country=India&country=Nepal. Anything unrecognised is ignored. */
-export function readListParams(params: URLSearchParams, staff: boolean) {
-  const [key, direction] = (params.get('sort') ?? '').split('.')
-  const sortKey = oneOf(SORT_KEYS, key ?? null)
-  const sort: Sort =
-    sortKey && (staff || (sortKey !== 'partner' && sortKey !== 'country'))
-      ? { key: sortKey, direction: oneOf(['asc', 'desc'], direction ?? null) ?? FIRST_DIRECTION[sortKey] }
-      : DEFAULT_SORT
-  const list = (name: string) => [...new Set(params.getAll(name).filter(Boolean))]
-  return {
-    sort,
-    page: Number(params.get('page') ?? 1),
-    organizations: staff ? list('org') : [],
-    countries: staff ? list('country') : [],
-    periods: list('quarter'),
-    updatedWithin: oneOf(UPDATED_WITHIN, params.get('updated')),
-  }
+const DEFAULT_VIEW: ListView = {
+  tab: null,
+  query: '',
+  organizations: [],
+  countries: [],
+  periods: [],
+  updatedWithin: null,
+  sort: DEFAULT_SORT,
+  page: 1,
+}
+
+/** Fills in a saved view. Partners have no partner or country controls, so what staff left there in the same browser tab is dropped. */
+export function listView(saved: Partial<ListView> | null | undefined, staff: boolean): ListView {
+  const view = { ...DEFAULT_VIEW, ...saved }
+  if (staff) return view
+  const staffSort = view.sort.key === 'partner' || view.sort.key === 'country'
+  return { ...view, organizations: [], countries: [], sort: staffSort ? DEFAULT_SORT : view.sort }
 }

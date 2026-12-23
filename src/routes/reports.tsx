@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown, Plus, Search, X } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
 import { useTranslation } from 'react-i18next'
@@ -8,15 +8,15 @@ import { useAuth, isStaffRole } from '@/lib/auth'
 import { serverErrorMessage } from '@/lib/server-errors'
 import { useOrganizations, useReports, type ReportListItem } from '@/lib/queries'
 import {
-  DEFAULT_SORT,
   FIRST_DIRECTION,
   UPDATED_WITHIN,
   compareText,
   filterReports,
+  listView,
   paginate,
   periodOptions,
-  readListParams,
   sortReports,
+  type ListView,
   type Sort,
   type SortKey,
 } from '@/lib/report-list'
@@ -77,40 +77,28 @@ export default function ReportsPage() {
   const { data: reports, isLoading, error } = useReports()
   const { data: orgs } = useOrganizations()
   const navigate = useNavigate()
-  const { search } = useLocation()
+  const { state } = useLocation() as { state: { list?: ListView } | null }
   const tableRef = useRef<HTMLDivElement>(null)
   const language = currentLanguage()
 
-  // The address bar holds the tab, search, filters, sort and page, so a view survives a reload and can be shared.
-  const [params, setParams] = useSearchParams()
-  const tab = tabs.find((f) => f.key === params.get('filter')) ?? tabs[0]!
-  const query = params.get('q') ?? ''
-  const { sort, page: requestedPage, organizations, countries, periods, updatedWithin } = useMemo(
-    () => readListParams(params, staff),
-    [params, staff],
-  )
+  // The view is kept with this page's entry in the browser history: it survives a reload and coming back from a report, and the address stays short.
+  const view = useMemo(() => listView(state?.list, staff), [state, staff])
+  const { query, organizations, countries, periods, updatedWithin, sort } = view
+  const tab = tabs.find((f) => f.key === view.tab) ?? tabs[0]!
   const narrowed = Boolean(query || organizations.length || countries.length || periods.length || updatedWithin)
 
-  /** Null or an empty list removes a parameter. Any change to what is listed goes back to page 1. */
-  const update = (changes: Record<string, string | string[] | null>) => {
-    const next = new URLSearchParams(params)
-    for (const [key, value] of Object.entries({ page: null, ...changes })) {
-      next.delete(key)
-      for (const v of [value ?? []].flat()) if (v) next.append(key, v)
-    }
-    setParams(next, { replace: true })
-  }
+  /** Any change to what is listed goes back to page 1. */
+  const update = (changes: Partial<ListView>) => navigate('/reports', { replace: true, state: { list: { ...view, page: 1, ...changes } } })
 
-  const clearFilters = () => update({ q: null, org: null, country: null, quarter: null, updated: null })
+  const clearFilters = () => update({ query: '', organizations: [], countries: [], periods: [], updatedWithin: null })
 
   const toggleSort = (key: SortKey) => {
     const direction = sort.key !== key ? FIRST_DIRECTION[key] : sort.direction === 'asc' ? 'desc' : 'asc'
-    const isDefault = key === DEFAULT_SORT.key && direction === DEFAULT_SORT.direction
-    update({ sort: isDefault ? null : `${key}.${direction}` })
+    update({ sort: { key, direction } })
   }
 
   const goToPage = (page: number) => {
-    update({ page: page === 1 ? null : String(page) })
+    update({ page })
     const table = tableRef.current
     if (table && table.getBoundingClientRect().top < 0) table.scrollIntoView({ block: 'start' })
   }
@@ -124,7 +112,7 @@ export default function ReportsPage() {
     () => sortReports(scoped.filter((r) => tab.match(r.status)), sort, language),
     [scoped, tab, sort, language],
   )
-  const page = paginate(sorted, requestedPage)
+  const page = paginate(sorted, view.page)
 
   const countryOptions = useMemo(
     () => [...new Set(orgs?.map((o) => o.country).filter((c) => c !== null))].sort(compareText(language)),
@@ -136,7 +124,7 @@ export default function ReportsPage() {
   const chooseCountries = (chosen: string[]) => {
     // Partners outside the chosen countries match nothing, and are no longer in the partner list to untick.
     const partners = inCountries(chosen)
-    update({ country: chosen, org: chosen.length ? organizations.filter((id) => partners.some((o) => o.id === id)) : organizations })
+    update({ countries: chosen, organizations: chosen.length ? organizations.filter((id) => partners.some((o) => o.id === id)) : organizations })
   }
 
   const columnCount = staff ? 6 : 4
@@ -172,7 +160,7 @@ export default function ReportsPage() {
                 key={f.key}
                 role="tab"
                 aria-selected={selected}
-                onClick={() => update({ filter: f.key === tabs[0]!.key ? null : f.key })}
+                onClick={() => update({ tab: f.key })}
                 className={cn(
                   'flex shrink-0 items-center gap-1.5 border-b-2 border-transparent pb-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
                   selected && 'border-primary text-foreground',
@@ -199,7 +187,7 @@ export default function ReportsPage() {
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               value={query}
-              onChange={(e) => update({ q: e.target.value })}
+              onChange={(e) => update({ query: e.target.value })}
               placeholder={staff ? t('reports.searchStaff') : t('reports.searchPartner')}
               aria-label={t('reports.searchLabel')}
               className="pl-8"
@@ -213,7 +201,7 @@ export default function ReportsPage() {
                 countLabel={(count) => t('reports.partnerCount', { count })}
                 values={organizations}
                 options={inCountries(countries).map((o) => ({ value: o.id, label: o.name }))}
-                onChange={(v) => update({ org: v })}
+                onChange={(v) => update({ organizations: v })}
               />
               <FilterMultiSelect
                 label={t('reports.filterByCountry')}
@@ -231,14 +219,14 @@ export default function ReportsPage() {
             countLabel={(count) => t('reports.quarterCount', { count })}
             values={periods}
             options={quarterOptions}
-            onChange={(v) => update({ quarter: v })}
+            onChange={(v) => update({ periods: v })}
           />
           <FilterSelect
             label={t('reports.filterByUpdated')}
             anyLabel={t('reports.anyTime')}
             value={updatedWithin}
             options={UPDATED_WITHIN.map((days) => ({ value: days, label: t('reports.updatedWithin', { days }) }))}
-            onChange={(v) => update({ updated: v })}
+            onChange={(v) => update({ updatedWithin: v })}
           />
           {narrowed && (
             <Button variant="ghost" className="text-muted-foreground" onClick={clearFilters}>
@@ -275,7 +263,7 @@ export default function ReportsPage() {
                   ))}
                 {!isLoading &&
                   page.rows.map((r) => (
-                    <ReportRow key={r.id} report={r} staff={staff} listSearch={search} onOpen={() => navigate(`/reports/${r.id}`, { state: { listSearch: search } })} />
+                    <ReportRow key={r.id} report={r} staff={staff} list={view} onOpen={() => navigate(`/reports/${r.id}`, { state: { list: view } })} />
                   ))}
                 {!isLoading && page.total === 0 && (
                   <TableRow>
@@ -334,7 +322,7 @@ interface FilterOption {
 
 const FILTER_IN_USE = 'border-primary/40 bg-accent text-accent-foreground'
 
-function FilterSelect({
+function FilterSelect<T extends string>({
   label,
   anyLabel,
   value,
@@ -343,14 +331,14 @@ function FilterSelect({
 }: {
   label: string
   anyLabel: string
-  value: string | null
-  options: FilterOption[]
-  onChange: (value: string | null) => void
+  value: T | null
+  options: { value: T; label: string }[]
+  onChange: (value: T | null) => void
 }) {
   return (
-    <Select value={value ?? ANY} onValueChange={(v) => onChange(v === ANY ? null : v)}>
+    <Select value={value ?? ANY} onValueChange={(v) => onChange(v === ANY ? null : (v as T))}>
       <SelectTrigger aria-label={label} className={cn('max-w-56', value && FILTER_IN_USE)}>
-        {/* The filter's name stands in while the options load, or if the address bar names one that's gone. */}
+        {/* The filter's name stands in while the options load, or if the one chosen is gone. */}
         <SelectValue>{value === null ? anyLabel : (options.find((o) => o.value === value)?.label ?? label)}</SelectValue>
       </SelectTrigger>
       <SelectContent>
@@ -428,7 +416,7 @@ function MultiSelectItems({ anyLabel, values, options, onChange }: MultiSelectPr
   )
 }
 
-function ReportRow({ report: r, staff, listSearch, onOpen }: { report: ReportListItem; staff: boolean; listSearch: string; onOpen: () => void }) {
+function ReportRow({ report: r, staff, list, onOpen }: { report: ReportListItem; staff: boolean; list: ListView; onOpen: () => void }) {
   const { t } = useTranslation()
   const needsPartner = !staff && (r.status === 'submitting' || r.status === 'changes_requested')
   return (
@@ -436,7 +424,7 @@ function ReportRow({ report: r, staff, listSearch, onOpen }: { report: ReportLis
       <TableCell>
         <Link
           to={`/reports/${r.id}`}
-          state={{ listSearch }}
+          state={{ list }}
           className="font-medium text-foreground hover:text-primary focus-visible:underline focus-visible:outline-none"
           onClick={(e) => e.stopPropagation()}
         >

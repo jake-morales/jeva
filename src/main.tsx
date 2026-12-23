@@ -17,7 +17,7 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      {/* Without transitions, so the reports search box can keep its text in the address bar and still type smoothly. */}
+      {/* Without transitions, so the reports search box can keep its text in the browser history and still type smoothly. */}
       <BrowserRouter useTransitions={false}>
         <AuthProvider>
           <TooltipProvider delayDuration={200}>
