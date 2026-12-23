@@ -437,7 +437,6 @@
   },
   "agent": {
     "title": "Agent",
-    "description": "Ask about reports, partners and reviews. Every answer shows the database queries behind it.",
     "new": "New conversation",
     "conversations": "Conversations",
     "noConversations": "Your conversations will be listed here.",
@@ -459,12 +458,8 @@
     "send": "Ask",
     "model": "Model",
     "modelHint": {
-      "opus": "Opus: most thorough",
-      "sonnet": "Sonnet: faster"
-    },
-    "modelName": {
-      "opus": "Opus",
-      "sonnet": "Sonnet"
+      "opus": "{{model}}: most thorough",
+      "sonnet": "{{model}}: faster"
     },
     "privacy": "Questions and the results of their queries are sent to Anthropic, which runs Claude.",
     "thinking": "Working out what to look up",

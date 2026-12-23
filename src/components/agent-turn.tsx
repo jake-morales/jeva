@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { Check, ChevronRight, Copy, Info, Loader2, RotateCw, TriangleAlert, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { isAbandoned, isAgentModel, useRerun, type AgentQuery, type AgentStatement, type AgentStep, type AgentTurn } from '@/lib/agent'
+import { isAbandoned, modelLabel, useRerun, type AgentQuery, type AgentStatement, type AgentStep, type AgentTurn } from '@/lib/agent'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -98,7 +98,7 @@ export function AgentTurnView({ turn }: { turn: AgentTurn }) {
       )}
       <p className="tabular mt-3 text-xs text-muted-foreground">
         {t('agent.answeredBy', {
-          model: isAgentModel(turn.model) ? t(`agent.modelName.${turn.model}`) : turn.model,
+          model: modelLabel(turn.model),
           time: formatDateTime(turn.finished_at ?? turn.created_at),
         })}
       </p>

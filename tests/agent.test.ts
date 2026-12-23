@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { answerQuestion, type Deps, type RecordedQuery } from '../supabase/functions/agent/answer.ts'
 import { evidenceProblem, parseAnswer, type Statement } from '../supabase/functions/agent/evidence.ts'
 import { LIMITS } from '../supabase/functions/agent/limits.ts'
-import { isModelKey } from '../supabase/functions/agent/models.ts'
+import { isModelKey, MODELS, modelName } from '../supabase/functions/agent/models.ts'
 import { userMessage } from '../supabase/functions/agent/prompt.ts'
 import { fit, QueryError, readerUrl } from '../supabase/functions/agent/query.ts'
 
@@ -162,6 +162,9 @@ test('the reader login replaces the function’s own, with or without the pooler
 
 test('only the two models are accepted', () => {
   assert.ok(isModelKey('opus') && isModelKey('sonnet'))
+  assert.deepEqual(Object.values(MODELS).map(modelName), ['Opus 5.6', 'Sonnet 5.6'])
+  assert.equal(modelName('claude-opus-6'), 'Opus 6')
+  assert.equal(modelName('something-else'), 'something-else')
   for (const bad of ['claude-opus-5-6', 'toString', '', null, 1]) assert.equal(isModelKey(bad), false)
 })
 

@@ -103,7 +103,7 @@ The assistant must also:
 - `/agent` route with `RequireAuth roles={['admin']}`, and a sidebar item for admins only.
 - The sidebar item is labelled **Agent**, with Lucide's `Sparkles` icon at the same size as the other sidebar icons.
 - Conversation list, message thread, question box and a few example questions.
-- Model picker with **Opus** and **Sonnet**. Each answer shows which model wrote it.
+- Model picker with **Opus 5.6** and **Sonnet 5.6**. Each answer saves and shows the exact version that wrote it.
 - Under each answer, **Evidence** shows each query's purpose, SQL, result table and time run, with **Copy SQL** and **Run again**.
 - Copied SQL also works in the Supabase SQL editor. Results can differ later because the data is live.
 - Answers render as plain text, with no remote images or model-written links. This stops text hidden in a report from sending data elsewhere.

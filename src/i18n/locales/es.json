@@ -437,7 +437,6 @@
   },
   "agent": {
     "title": "Agente",
-    "description": "Pregunte sobre informes, socios y revisiones. Cada respuesta muestra las consultas a la base de datos que la respaldan.",
     "new": "Nueva conversación",
     "conversations": "Conversaciones",
     "noConversations": "Sus conversaciones aparecerán aquí.",
@@ -459,12 +458,8 @@
     "send": "Preguntar",
     "model": "Modelo",
     "modelHint": {
-      "opus": "Opus: el más minucioso",
-      "sonnet": "Sonnet: más rápido"
-    },
-    "modelName": {
-      "opus": "Opus",
-      "sonnet": "Sonnet"
+      "opus": "{{model}}: el más minucioso",
+      "sonnet": "{{model}}: más rápido"
     },
     "privacy": "Las preguntas y los resultados de sus consultas se envían a Anthropic, que opera Claude.",
     "thinking": "Decidiendo qué buscar",

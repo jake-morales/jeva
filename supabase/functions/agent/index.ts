@@ -117,7 +117,7 @@ export default {
       conversationId = must(await ctx.supabaseAdmin.from('ai_conversations').insert({ user_id: callerId, title }).select('id').single()).id
     }
     const turnId: string = must(
-      await ctx.supabaseAdmin.from('ai_turns').insert({ conversation_id: conversationId, question, model: body.model }).select('id').single(),
+      await ctx.supabaseAdmin.from('ai_turns').insert({ conversation_id: conversationId, question, model }).select('id').single(),
     ).id
 
     // Progress goes out as it happens. If the admin leaves, the work carries on and the
