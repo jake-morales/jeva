@@ -121,7 +121,7 @@ export function useDashboard() {
     gcTime: 0,
     queryFn: async () => {
       const [partners, reports] = await Promise.all([
-        allRows((from, to) => supabase.from('organizations').select('id, name').order('name').range(from, to)),
+        allRows((from, to) => supabase.from('organizations').select('id').order('id').range(from, to)),
         allRows((from, to) => supabase
           .from('reports')
           .select(

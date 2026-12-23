@@ -1,5 +1,4 @@
-import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import type { DurationBin, FollowUpReason, Ranked, ReportPart } from '@/lib/dashboard'
@@ -62,7 +61,7 @@ function LoadError({ message, onRetry }: { message: string; onRetry: () => void 
 
 function Compliance({ data }: { data?: Summary['compliance'] }) {
   const { t } = useTranslation()
-  const late = data?.notSubmitted ?? []
+  const late = data?.notSubmitted ?? 0
   const partLabel = (part: ReportPart) =>
     part === 'narrative' || part === 'financial' ? t(`dashboard.compliance.part.${part}`) : t(`form.section.${part}.label`)
   return (
@@ -73,51 +72,21 @@ function Compliance({ data }: { data?: Summary['compliance'] }) {
         <Trans
           t={t}
           i18nKey="dashboard.compliance.figure"
-          values={{ late: late.length, total: data?.partners }}
+          values={{ late, total: data?.partners }}
           components={{ rest: <span className="text-muted-foreground" /> }}
         />
       }
-      aside={
-        late.length > 0 && (
-          <PartnerList partners={late} />
-        )
-      }
     >
-      {late.length === 0 ? (
+      {late === 0 ? (
         <Empty>{t('dashboard.compliance.empty')}</Empty>
       ) : (
         <RankedBars
           items={data!.missing}
           label={partLabel}
-          tooltip={(count) => t('dashboard.compliance.share', { count, total: late.length, share: percent(count, late.length) })}
+          tooltip={(count) => t('dashboard.compliance.share', { count, total: late, share: percent(count, late) })}
         />
       )}
     </Section>
-  )
-}
-
-const PARTNERS_SHOWN = 6
-
-function PartnerList({ partners }: { partners: { id: string; name: string }[] }) {
-  const { t } = useTranslation()
-  const [expanded, setExpanded] = useState(false)
-  return (
-    <>
-      <ul className="mt-4 space-y-1 text-sm">
-        {(expanded ? partners : partners.slice(0, PARTNERS_SHOWN)).map((partner) => (
-          <li key={partner.id}>
-            <Link to={`/reports?org=${partner.id}&filter=all`} className="text-primary hover:underline">
-              {partner.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {partners.length > PARTNERS_SHOWN && (
-        <Button variant="outline" size="sm" className="mt-3" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-          {expanded ? t('dashboard.compliance.showFewer') : t('dashboard.compliance.showAll', { count: partners.length })}
-        </Button>
-      )}
-    </>
   )
 }
 

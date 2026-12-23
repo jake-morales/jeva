@@ -51,14 +51,12 @@ function rank<K extends string>(keys: K[], sets: Set<K>[]): Ranked<K>[] {
 }
 
 /** Partners with a report they started but never sent, or with no report at all, and what those reports lack. */
-function compliance<Org extends { id: string }>(partners: Org[], reports: DashboardReport[]) {
-  const notSubmitted: Org[] = []
+function compliance(partners: { id: string }[], reports: DashboardReport[]) {
   const missing: Set<ReportPart>[] = []
   for (const partner of partners) {
     const own = reports.filter((r) => r.organization_id === partner.id)
     const unsent = own.filter((r) => r.submitted_at === null)
     if (own.length > 0 && unsent.length === 0) continue
-    notSubmitted.push(partner)
     missing.push(
       new Set(
         PARTS.filter(
@@ -69,7 +67,7 @@ function compliance<Org extends { id: string }>(partners: Org[], reports: Dashbo
       ),
     )
   }
-  return { partners: partners.length, notSubmitted, missing: rank(PARTS, missing) }
+  return { partners: partners.length, notSubmitted: missing.length, missing: rank(PARTS, missing) }
 }
 
 const isDecision = (s: ReportStatus) => s === 'approved' || s === 'rejected' || s === 'changes_requested'
@@ -113,6 +111,6 @@ function reviews(reports: DashboardReport[]) {
   return { started: waits.length, medianWait: median(waits), decided: durations.length, medianDuration, bins }
 }
 
-export function summarize<Org extends { id: string }>(partners: Org[], reports: DashboardReport[]) {
+export function summarize(partners: { id: string }[], reports: DashboardReport[]) {
   return { compliance: compliance(partners, reports), reviews: reviews(reports), followUps: followUps(reports) }
 }

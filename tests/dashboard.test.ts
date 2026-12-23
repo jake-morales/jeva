@@ -42,19 +42,19 @@ test('a partner is not submitted while any report is unsent, and missing parts a
     ],
   )
   assert.equal(compliance.partners, 3)
-  assert.deepEqual(compliance.notSubmitted.map((p) => p.id), ['draft', 'both'])
+  assert.equal(compliance.notSubmitted, 2)
   assert.deepEqual(counts(compliance.missing), ['financial 2', 'next_steps 1', 'summary 0', 'results 0', 'narrative 0'])
 })
 
 test('a partner with no reports is missing everything', () => {
   const { compliance } = summarize([{ id: 'new' }], [])
-  assert.equal(compliance.notSubmitted.length, 1)
+  assert.equal(compliance.notSubmitted, 1)
   assert.ok(compliance.missing.every((p) => p.count === 1))
 })
 
 test('a report reopened for changes was still submitted', () => {
   const { compliance } = summarize([{ id: 'a' }], [report('a', { report_documents: [], report_status_events: [on(0, 'submitting')] })])
-  assert.equal(compliance.notSubmitted.length, 0)
+  assert.equal(compliance.notSubmitted, 0)
 })
 
 test('follow-ups count each report and reason once, out of decided reports only', () => {

@@ -359,9 +359,7 @@
         "financial": "Informe financiero (Excel)"
       },
       "share": "{{count}} de {{total}} socios ({{share}})",
-      "empty": "Todos los socios han enviado su informe.",
-      "showAll": "Mostrar los {{count}}",
-      "showFewer": "Mostrar menos"
+      "empty": "Todos los socios han enviado su informe."
     },
     "reviews": {
       "title": "Revisiones",
