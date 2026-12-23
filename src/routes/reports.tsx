@@ -246,7 +246,7 @@ export default function ReportsPage() {
             <Table>
               <TableHeader className="bg-muted/50">
                 <TableRow>
-                  {head('report', 'min-w-64')}
+                  <TableHead className="min-w-64 text-muted-foreground">{t('reports.column.report')}</TableHead>
                   {staff && head('partner')}
                   {staff && head('country')}
                   <TableHead className="text-muted-foreground">{t('reports.column.quarter')}</TableHead>

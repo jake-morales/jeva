@@ -4,7 +4,7 @@ import type { ReportStatus } from '@/lib/status'
 
 export const PAGE_SIZE = 15
 
-export const SORT_KEYS = ['report', 'partner', 'country', 'updated'] as const
+export const SORT_KEYS = ['partner', 'country', 'updated'] as const
 export type SortKey = (typeof SORT_KEYS)[number]
 export type SortDirection = 'asc' | 'desc'
 export interface Sort {
@@ -16,7 +16,6 @@ export const DEFAULT_SORT: Sort = { key: 'updated', direction: 'desc' }
 
 /** Where a column starts when first chosen: newest first for time, A to Z for the rest. */
 export const FIRST_DIRECTION: Record<SortKey, SortDirection> = {
-  report: 'asc',
   partner: 'asc',
   country: 'asc',
   updated: 'desc',
@@ -112,7 +111,6 @@ export function sortReports<T extends ListedReport>(reports: T[], sort: Sort, la
   const updated: Compare<T> = (a, b) => new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime()
 
   const by: Record<SortKey, Compare<T>> = {
-    report: (a, b) => sign * text(a.title, b.title),
     partner: (a, b) => nullsLast(a.organization?.name ?? null, b.organization?.name ?? null, (x, y) => sign * text(x, y)),
     country: (a, b) => nullsLast(a.organization?.country ?? null, b.organization?.country ?? null, (x, y) => sign * text(x, y)),
     updated: (a, b) => sign * updated(a, b),

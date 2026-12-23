@@ -46,17 +46,15 @@ test('search looks at title, partner, country, period and code, ignoring case an
   assert.equal(filter(rs, { query: 'fy2026' }), 'b')
 })
 
-test('sorts by title, partner, country and last update, both ways', () => {
+test('sorts by partner, country and last update, both ways', () => {
   const org = (name: string, country: string | null) => ({ organization: { name, country } })
   const rs = [
-    report('a', 3, { title: 'banana', ...org('Mekong', 'nepal') }),
-    report('b', 1, { title: 'Apple', ...org('Zambezi', 'Zambia') }),
-    report('c', 2, { title: 'cherry', ...org('altiplano', 'Bolivia') }),
+    report('a', 3, org('Mekong', 'nepal')),
+    report('b', 1, org('Zambezi', 'Zambia')),
+    report('c', 2, org('altiplano', 'Bolivia')),
   ]
   assert.equal(sort(rs, 'updated', 'desc'), 'b c a')
   assert.equal(sort(rs, 'updated', 'asc'), 'a c b')
-  assert.equal(sort(rs, 'report', 'asc'), 'b a c')
-  assert.equal(sort(rs, 'report', 'desc'), 'c a b')
   assert.equal(sort(rs, 'partner', 'asc'), 'c a b')
   assert.equal(sort(rs, 'country', 'asc'), 'c a b')
   assert.equal(sort(rs, 'country', 'desc'), 'b a c')
@@ -113,7 +111,7 @@ test('the address bar is read safely, and partners cannot use staff-only filters
   assert.deepEqual(read('').sort, { key: 'updated', direction: 'desc' })
   assert.deepEqual(read('sort=partner.desc').sort, { key: 'partner', direction: 'desc' })
   assert.deepEqual(read('sort=country').sort, { key: 'country', direction: 'asc' })
-  for (const key of ['status', 'period', 'quarter', 'files']) assert.deepEqual(read(`sort=${key}.asc`).sort, { key: 'updated', direction: 'desc' }, key)
+  for (const key of ['report', 'status', 'period', 'quarter', 'files']) assert.deepEqual(read(`sort=${key}.asc`).sort, { key: 'updated', direction: 'desc' }, key)
   assert.deepEqual(read('sort=nonsense.asc').sort, { key: 'updated', direction: 'desc' })
   assert.equal(read('updated=8').updatedWithin, null)
   const partner = read('sort=partner.asc&org=x&country=Nepal&quarter=2026 Q3', false)
