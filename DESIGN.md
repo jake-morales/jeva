@@ -193,7 +193,7 @@ These are read only through `STATUS_FILL` in `src/lib/status.ts`. The pipeline b
 ## Typography
 
 **UI Font:** Geist Variable (`@fontsource-variable/geist`) with a sans-serif fallback and the `cv11` and `ss01` features applied on `body`. It is a neutral, precise grotesk that keeps tables dense without feeling cramped.
-**Mono:** Geist Mono Variable (`@fontsource-variable/geist-mono`, mapped to `--font-mono`). It is used only for report codes such as HSC-26Q3 and for one-time passwords in the account-created dialog.
+**Mono:** Geist Mono Variable (`@fontsource-variable/geist-mono`, mapped to `--font-mono`). It is used only for report codes such as HSC-26Q3 for one-time passwords in the account-created dialog, and for the SQL shown as evidence in the Agent.
 
 ### Hierarchy
 - **Wordmark** (600, 24px on login and 18px in the rail, 0.18em tracking, plum): "JEVA" in plain letters. It is the only tracked-out text in the system.

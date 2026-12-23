@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "@anthropic-ai/sdk": "npm:@anthropic-ai/sdk@1.25.0",
+    "@supabase/server": "npm:@supabase/server@1",
+    "postgres": "npm:postgres@4.3.0"
+  }
+}

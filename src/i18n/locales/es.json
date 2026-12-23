@@ -28,7 +28,8 @@
     "main": "Principal",
     "dashboard": "Panel",
     "reports": "Informes",
-    "accounts": "Cuentas"
+    "accounts": "Cuentas",
+    "agent": "Agente"
   },
   "role": {
     "partner": "Socio",
@@ -405,6 +406,69 @@
     "clipboard": "Correo electrónico: {{email}}\nContraseña temporal: {{password}}",
     "done": "Listo"
   },
+  "agent": {
+    "title": "Agente",
+    "description": "Pregunte sobre informes, socios y revisiones. Cada respuesta muestra las consultas a la base de datos que la respaldan.",
+    "new": "Nueva conversación",
+    "conversations": "Conversaciones",
+    "noConversations": "Sus conversaciones aparecerán aquí.",
+    "choose": "Elija una conversación",
+    "loadFailed": "No se pudo cargar esta conversación",
+    "listFailed": "No se pudieron cargar sus conversaciones",
+    "retry": "Intentar de nuevo",
+    "notFound": "Esta conversación no existe o pertenece a otra persona.",
+    "emptyTitle": "¿Qué le gustaría saber?",
+    "emptyBody": "El Agente puede leer la base de datos de JEVA, pero no puede modificarla ni abrir los archivos de Word o Excel adjuntos.",
+    "examples": {
+      "waiting": "¿Qué informes llevan más tiempo esperando una decisión?",
+      "turnaround": "¿Cuánto tardan las revisiones, por socio?",
+      "changes": "¿Qué cambios han pedido los revisores?",
+      "overview": "¿Cuántos informes ha enviado cada socio este año?"
+    },
+    "question": "Pregunta",
+    "placeholder": "Haga una pregunta sobre sus datos",
+    "send": "Preguntar",
+    "model": "Modelo",
+    "modelHint": {
+      "opus": "Opus: el más minucioso",
+      "sonnet": "Sonnet: más rápido"
+    },
+    "modelName": {
+      "opus": "Opus",
+      "sonnet": "Sonnet"
+    },
+    "privacy": "Las preguntas y los resultados de sus consultas se envían a Anthropic, que opera Claude.",
+    "thinking": "Decidiendo qué buscar",
+    "writing": "Escribiendo la respuesta",
+    "queryFailed": "no funcionó",
+    "answeredBy": "Claude {{model}} · {{time}}",
+    "assumption": "Supuesto",
+    "limitation": "Limitación",
+    "cite": "Mostrar la consulta {{number}}",
+    "evidence": "Evidencia",
+    "evidenceTried": "Consultas que se intentaron",
+    "rows_one": "{{count}} fila",
+    "rows_other": "{{count}} filas",
+    "rowsCut": "primeras {{count}} filas",
+    "rowsCutNote": "Solo se muestra una parte del resultado. Hay más en la base de datos.",
+    "noRows": "La consulta no encontró filas.",
+    "failed": "Falló",
+    "ran": "Ejecutada: {{time}}",
+    "ranAgain": "Ejecutada de nuevo: {{time}}",
+    "same": "El mismo resultado que antes",
+    "different": "El resultado ha cambiado desde que se escribió la respuesta",
+    "copySql": "Copiar SQL",
+    "copied": "Copiado",
+    "runAgain": "Ejecutar de nuevo",
+    "unsupported": "No pude respaldar una respuesta con los datos, así que no la muestro. Estas son las consultas que intenté.",
+    "unsupportedNoQueries": "No pude respaldar una respuesta con los datos, así que no la muestro. Intente preguntar de otra manera.",
+    "error": {
+      "timeout": "Esta pregunta tardó demasiado. Intente preguntar algo más concreto.",
+      "declined": "Claude no quiso responder a esta pregunta. Intente preguntar de otra manera.",
+      "unavailable": "El Agente no está disponible en este momento. Inténtelo de nuevo en unos minutos.",
+      "bad_format": "La respuesta llegó incompleta, así que no se muestra. Intente preguntar de nuevo."
+    }
+  },
   "serverError": {
     "notSignedIn": "No ha iniciado sesión.",
     "noProfile": "Esta cuenta no tiene un perfil de JEVA.",
@@ -425,6 +489,7 @@
     "rateLimited": "Demasiados intentos. Espere un momento e intente de nuevo.",
     "network": "No se pudo conectar con el servidor. Revise su conexión e intente de nuevo.",
     "fileExists": "Ya hay un archivo adjunto con este nombre.",
-    "fileTooLarge": "El archivo supera el límite de {{max}}."
+    "fileTooLarge": "El archivo supera el límite de {{max}}.",
+    "agentNotSetUp": "El Agente aún no está configurado. Faltan sus claves en el servidor."
   }
 }
