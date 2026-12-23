@@ -249,8 +249,8 @@ export default function ReportsPage() {
                   <TableHead className="min-w-64 text-muted-foreground">{t('reports.column.report')}</TableHead>
                   {staff && head('partner')}
                   {staff && head('country')}
-                  <TableHead className="text-muted-foreground">{t('reports.column.quarter')}</TableHead>
-                  <TableHead className="text-muted-foreground">{t('reports.column.status')}</TableHead>
+                  {head('quarter')}
+                  {head('status')}
                   {head('updated', 'text-right')}
                 </TableRow>
               </TableHeader>

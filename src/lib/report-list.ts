@@ -1,10 +1,10 @@
 // How the reports table is filtered, sorted and split into pages.
 // No React or Supabase in here, so `npm test` can run it.
-import type { ReportStatus } from '@/lib/status'
+import { STATUS_ORDER, type ReportStatus } from './status.ts'
 
 export const PAGE_SIZE = 15
 
-export const SORT_KEYS = ['partner', 'country', 'updated'] as const
+export const SORT_KEYS = ['partner', 'country', 'quarter', 'status', 'updated'] as const
 export type SortKey = (typeof SORT_KEYS)[number]
 export type SortDirection = 'asc' | 'desc'
 export interface Sort {
@@ -14,10 +14,12 @@ export interface Sort {
 
 export const DEFAULT_SORT: Sort = { key: 'updated', direction: 'desc' }
 
-/** Where a column starts when first chosen: newest first for time, A to Z for the rest. */
+/** Where a column starts when first chosen: newest first for time, A to Z (or first step first) for the rest. */
 export const FIRST_DIRECTION: Record<SortKey, SortDirection> = {
   partner: 'asc',
   country: 'asc',
+  quarter: 'desc',
+  status: 'asc',
   updated: 'desc',
 }
 
@@ -113,6 +115,10 @@ export function sortReports<T extends ListedReport>(reports: T[], sort: Sort, la
   const by: Record<SortKey, Compare<T>> = {
     partner: (a, b) => nullsLast(a.organization?.name ?? null, b.organization?.name ?? null, (x, y) => sign * text(x, y)),
     country: (a, b) => nullsLast(a.organization?.country ?? null, b.organization?.country ?? null, (x, y) => sign * text(x, y)),
+    quarter: (a, b) =>
+      nullsLast(periodEnd(a.reporting_period), periodEnd(b.reporting_period), (x, y) => sign * (x - y)) ||
+      sign * text(periodKey(a.reporting_period), periodKey(b.reporting_period)),
+    status: (a, b) => sign * (STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)),
     updated: (a, b) => sign * updated(a, b),
   }
   return [...reports].sort((a, b) => by[sort.key](a, b) || updated(b, a) || (a.id < b.id ? -1 : 1))

@@ -63,6 +63,12 @@ test('sorts by partner, country and last update, both ways', () => {
   assert.equal(sort([unknown, ...rs], 'country', 'desc'), 'b a c x')
 })
 
+test('status sorts in workflow order', () => {
+  const rs = [report('a', 1, { status: 'rejected' }), report('b', 2, { status: 'submitting' }), report('c', 3, { status: 'under_review' })]
+  assert.equal(sort(rs, 'status', 'asc'), 'b c a')
+  assert.equal(sort(rs, 'status', 'desc'), 'a c b')
+})
+
 test('ties stay newest first in both directions, and the input is not reordered', () => {
   const rs = [report('old', 9), report('new', 1), report('mid', 5)]
   assert.equal(sort(rs, 'country', 'asc'), 'new mid old')
@@ -70,12 +76,14 @@ test('ties stay newest first in both directions, and the input is not reordered'
   assert.equal(ids(rs), 'old new mid')
 })
 
-test('quarter options run newest first by when they end, with ones that have no year last', () => {
+test('quarters sort by when they end, and ones without a year go last both ways', () => {
   assert.equal(periodEnd('2026 Q2'), periodEnd('2026 H1'))
   assert.equal(periodEnd('FY2026'), periodEnd('Q4 2026'))
   assert.equal(periodEnd('spring'), null)
   const p = (id: string, reporting_period: string) => report(id, 1, { reporting_period })
   const rs = [p('x', 'spring'), p('q3', '2026 Q3'), p('q1', '2026 Q1'), p('last', '2025 Q4'), p('h1', '2026 H1')]
+  assert.equal(sort(rs, 'quarter', 'asc'), 'last q1 h1 q3 x')
+  assert.equal(sort(rs, 'quarter', 'desc'), 'q3 h1 q1 last x')
   assert.deepEqual(periodOptions([...rs, p('dup', '2026  q3 ')]).map((o) => o.label), ['2026 Q3', '2026 H1', '2026 Q1', '2025 Q4', 'spring'])
 })
 
@@ -111,7 +119,7 @@ test('the address bar is read safely, and partners cannot use staff-only filters
   assert.deepEqual(read('').sort, { key: 'updated', direction: 'desc' })
   assert.deepEqual(read('sort=partner.desc').sort, { key: 'partner', direction: 'desc' })
   assert.deepEqual(read('sort=country').sort, { key: 'country', direction: 'asc' })
-  for (const key of ['report', 'status', 'period', 'quarter', 'files']) assert.deepEqual(read(`sort=${key}.asc`).sort, { key: 'updated', direction: 'desc' }, key)
+  for (const key of ['report', 'period', 'files']) assert.deepEqual(read(`sort=${key}.asc`).sort, { key: 'updated', direction: 'desc' }, key)
   assert.deepEqual(read('sort=nonsense.asc').sort, { key: 'updated', direction: 'desc' })
   assert.equal(read('updated=8').updatedWithin, null)
   const partner = read('sort=partner.asc&org=x&country=Nepal&quarter=2026 Q3', false)
