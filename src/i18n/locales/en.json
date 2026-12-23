@@ -360,8 +360,8 @@
       "share": "{{count}} of {{total}} partners ({{share}})",
       "empty": "Every partner has submitted."
     },
-    "reviews": {
-      "title": "Reviews",
+    "efficiency": {
+      "title": "Efficiency",
       "subtitle": "Are the staff reviewing them efficiently?",
       "figureLabel": "median wait from Submitted to Under review",
       "chartTitle": "Days from Under review to decision, by number of reviews",
@@ -371,8 +371,8 @@
       "median_other": "Median of {{count}} reviews: {{duration}} (highlighted).",
       "empty": "No review has finished yet."
     },
-    "followUps": {
-      "title": "Follow-ups",
+    "quality": {
+      "title": "Quality",
       "subtitle": "Are the submissions good quality?",
       "figureLabel": "of reviewed submissions needed a follow-up",
       "detail": "{{followedUp}} of {{reviewed}} sent back for changes",

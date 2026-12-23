@@ -360,8 +360,8 @@
       "share": "{{count}} de {{total}} socios ({{share}})",
       "empty": "Todos los socios han enviado su informe."
     },
-    "reviews": {
-      "title": "Revisiones",
+    "efficiency": {
+      "title": "Eficiencia",
       "subtitle": "¿El personal los revisa con eficiencia?",
       "figureLabel": "de espera mediana entre Enviado y En revisión",
       "chartTitle": "Días desde En revisión hasta la decisión, por número de revisiones",
@@ -371,8 +371,8 @@
       "median_other": "Mediana de {{count}} revisiones: {{duration}} (resaltada).",
       "empty": "Aún no ha terminado ninguna revisión."
     },
-    "followUps": {
-      "title": "Seguimientos",
+    "quality": {
+      "title": "Calidad",
       "subtitle": "¿Los informes enviados son de buena calidad?",
       "figureLabel": "de los informes revisados necesitó seguimiento",
       "detail": "{{followedUp}} de {{reviewed}} devueltos para cambios",

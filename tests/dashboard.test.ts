@@ -58,7 +58,7 @@ test('a report reopened for changes was still submitted', () => {
 })
 
 test('follow-ups count each report and reason once, out of decided reports only', () => {
-  const { followUps } = summarize(
+  const { quality } = summarize(
     [],
     [
       report('a', { report_status_events: [on(0, 'under_review'), on(1, 'approved')] }),
@@ -73,14 +73,14 @@ test('follow-ups count each report and reason once, out of decided reports only'
       report('a', { report_status_events: [on(0, 'changes_requested')] }),
     ],
   )
-  assert.equal(followUps.reviewed, 3)
-  assert.equal(followUps.followedUp, 2)
-  assert.equal(followUps.withoutReason, 1)
-  assert.deepEqual(counts(followUps.reasons).slice(0, 3), ['narrative_detail 1', 'wrong_period 1', 'financial_totals 0'])
+  assert.equal(quality.reviewed, 3)
+  assert.equal(quality.followedUp, 2)
+  assert.equal(quality.withoutReason, 1)
+  assert.deepEqual(counts(quality.reasons).slice(0, 3), ['narrative_detail 1', 'wrong_period 1', 'financial_totals 0'])
 })
 
 test('waits and review times cover every round', () => {
-  const { reviews } = summarize(
+  const { efficiency } = summarize(
     [],
     [
       report('a', {
@@ -94,12 +94,12 @@ test('waits and review times cover every round', () => {
     ],
   )
   const DAY = 86_400_000
-  assert.equal(reviews.started, 3)
-  assert.equal(reviews.medianWait, 3 * DAY)
-  assert.equal(reviews.decided, 3)
-  assert.equal(reviews.medianDuration, 3.5 * DAY)
+  assert.equal(efficiency.started, 3)
+  assert.equal(efficiency.medianWait, 3 * DAY)
+  assert.equal(efficiency.decided, 3)
+  assert.equal(efficiency.medianDuration, 3.5 * DAY)
   // 0.5, 3.5 and 40 days. 3.5 reads as "4 days" on the page, so it belongs in 4–5.
-  assert.deepEqual(reviews.bins.map((b) => b.count), [1, 0, 1, 0, 0, 0, 1])
-  assert.equal(reviews.bins.findIndex((b) => b.hasMedian), 2)
-  assert.deepEqual([reviews.bins[1]!.from, reviews.bins[1]!.to, reviews.bins[6]!.to], [2, 3, null])
+  assert.deepEqual(efficiency.bins.map((b) => b.count), [1, 0, 1, 0, 0, 0, 1])
+  assert.equal(efficiency.bins.findIndex((b) => b.hasMedian), 2)
+  assert.deepEqual([efficiency.bins[1]!.from, efficiency.bins[1]!.to, efficiency.bins[6]!.to], [2, 3, null])
 })

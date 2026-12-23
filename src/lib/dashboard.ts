@@ -73,7 +73,7 @@ function compliance(partners: { id: string }[], reports: DashboardReport[]) {
 const isDecision = (s: ReportStatus) => s === 'approved' || s === 'rejected' || s === 'changes_requested'
 
 /** Of the reports staff have decided on, how many were ever sent back, and why. */
-function followUps(reports: DashboardReport[]) {
+function quality(reports: DashboardReport[]) {
   const reviewed = reports.filter((r) => r.report_status_events.some((e) => isDecision(e.to_status)))
   const sentBack = reviewed
     .map((r) => r.report_status_events.filter((e) => e.to_status === 'changes_requested'))
@@ -88,7 +88,7 @@ function followUps(reports: DashboardReport[]) {
 }
 
 /** Every round of review counts, so a report that was sent back and resent adds two. */
-function reviews(reports: DashboardReport[]) {
+function efficiency(reports: DashboardReport[]) {
   const waits: number[] = []
   const durations: number[] = []
   for (const { report_status_events: events } of reports) {
@@ -112,5 +112,5 @@ function reviews(reports: DashboardReport[]) {
 }
 
 export function summarize(partners: { id: string }[], reports: DashboardReport[]) {
-  return { compliance: compliance(partners, reports), reviews: reviews(reports), followUps: followUps(reports) }
+  return { compliance: compliance(partners, reports), efficiency: efficiency(reports), quality: quality(reports) }
 }

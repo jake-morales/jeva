@@ -33,8 +33,8 @@ export default function DashboardPage() {
         ) : (
           <>
             <Compliance data={data?.compliance} />
-            <Reviews data={data?.reviews} />
-            <FollowUps data={data?.followUps} />
+            <Efficiency data={data?.efficiency} />
+            <Quality data={data?.quality} />
           </>
         )}
       </div>
@@ -90,17 +90,17 @@ function Compliance({ data }: { data?: Summary['compliance'] }) {
   )
 }
 
-function Reviews({ data }: { data?: Summary['reviews'] }) {
+function Efficiency({ data }: { data?: Summary['efficiency'] }) {
   const { t } = useTranslation()
   return (
-    <Section id="reviews" loading={!data} figure={data?.medianWait == null ? '—' : formatDuration(data.medianWait)}>
+    <Section id="efficiency" loading={!data} figure={data?.medianWait == null ? '—' : formatDuration(data.medianWait)}>
       {data?.medianDuration == null ? (
-        <Empty>{t('dashboard.reviews.empty')}</Empty>
+        <Empty>{t('dashboard.efficiency.empty')}</Empty>
       ) : (
         <>
           <Histogram bins={data.bins} total={data.decided} />
           <p className="mt-4 text-sm text-muted-foreground">
-            {t('dashboard.reviews.median', { count: data.decided, duration: formatDuration(data.medianDuration) })}
+            {t('dashboard.efficiency.median', { count: data.decided, duration: formatDuration(data.medianDuration) })}
           </p>
         </>
       )}
@@ -108,31 +108,31 @@ function Reviews({ data }: { data?: Summary['reviews'] }) {
   )
 }
 
-function FollowUps({ data }: { data?: Summary['followUps'] }) {
+function Quality({ data }: { data?: Summary['quality'] }) {
   const { t } = useTranslation()
   const { reviewed = 0, followedUp = 0, withoutReason = 0 } = data ?? {}
   return (
     <Section
-      id="followUps"
+      id="quality"
       loading={!data}
       figure={reviewed === 0 ? '—' : percent(followedUp, reviewed)}
       aside={
         reviewed > 0 && (
-          <p className="tabular mt-1 text-sm text-muted-foreground">{t('dashboard.followUps.detail', { followedUp, reviewed })}</p>
+          <p className="tabular mt-1 text-sm text-muted-foreground">{t('dashboard.quality.detail', { followedUp, reviewed })}</p>
         )
       }
     >
       {followedUp === 0 ? (
-        <Empty>{t('dashboard.followUps.empty')}</Empty>
+        <Empty>{t('dashboard.quality.empty')}</Empty>
       ) : (
         <>
           <RankedBars
             items={data!.reasons}
-            label={(reason: FollowUpReason) => t(`dashboard.followUps.reason.${reason}`)}
-            tooltip={(count) => t('dashboard.followUps.share', { count, total: followedUp, share: percent(count, followedUp) })}
+            label={(reason: FollowUpReason) => t(`dashboard.quality.reason.${reason}`)}
+            tooltip={(count) => t('dashboard.quality.share', { count, total: followedUp, share: percent(count, followedUp) })}
           />
           {withoutReason > 0 && (
-            <p className="mt-4 text-xs text-muted-foreground">{t('dashboard.followUps.withoutReason', { count: withoutReason })}</p>
+            <p className="mt-4 text-xs text-muted-foreground">{t('dashboard.quality.withoutReason', { count: withoutReason })}</p>
           )}
         </>
       )}
@@ -152,7 +152,7 @@ function Section({
   aside,
   children,
 }: {
-  id: 'compliance' | 'reviews' | 'followUps'
+  id: 'compliance' | 'efficiency' | 'quality'
   loading: boolean
   figure: ReactNode
   aside?: ReactNode
@@ -257,13 +257,13 @@ function Histogram({ bins, total }: { bins: DurationBin[]; total: number }) {
                     <span className="tabular mt-1.5 block text-xs text-muted-foreground">{days}</span>
                   </div>
                 </TooltipTrigger>
-                <TooltipContent>{t('dashboard.reviews.share', { count: bin.count, total, days })}</TooltipContent>
+                <TooltipContent>{t('dashboard.efficiency.share', { count: bin.count, total, days })}</TooltipContent>
               </Tooltip>
             </li>
           )
         })}
       </ol>
-      <p className="mt-1 text-center text-xs text-muted-foreground">{t('dashboard.reviews.axis')}</p>
+      <p className="mt-1 text-center text-xs text-muted-foreground">{t('dashboard.efficiency.axis')}</p>
     </div>
   )
 }
