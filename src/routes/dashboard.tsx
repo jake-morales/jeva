@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -79,15 +79,7 @@ function Compliance({ data }: { data?: Summary['compliance'] }) {
       }
       aside={
         late.length > 0 && (
-          <ul className="mt-4 space-y-1 text-sm">
-            {late.map((partner) => (
-              <li key={partner.id}>
-                <Link to={`/reports?org=${partner.id}&filter=all`} className="text-primary hover:underline">
-                  {partner.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <PartnerList partners={late} />
         )
       }
     >
@@ -101,6 +93,31 @@ function Compliance({ data }: { data?: Summary['compliance'] }) {
         />
       )}
     </Section>
+  )
+}
+
+const PARTNERS_SHOWN = 6
+
+function PartnerList({ partners }: { partners: { id: string; name: string }[] }) {
+  const { t } = useTranslation()
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <>
+      <ul className="mt-4 space-y-1 text-sm">
+        {(expanded ? partners : partners.slice(0, PARTNERS_SHOWN)).map((partner) => (
+          <li key={partner.id}>
+            <Link to={`/reports?org=${partner.id}&filter=all`} className="text-primary hover:underline">
+              {partner.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {partners.length > PARTNERS_SHOWN && (
+        <Button variant="outline" size="sm" className="mt-3" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {expanded ? t('dashboard.compliance.showFewer') : t('dashboard.compliance.showAll', { count: partners.length })}
+        </Button>
+      )}
+    </>
   )
 }
 
@@ -230,7 +247,7 @@ function RankedBars<K extends string>({
                   <span
                     aria-hidden
                     className="h-5 rounded-r-sm transition-opacity group-hover:opacity-85"
-                    style={{ width: `calc((100% - 2rem) * ${count / max})`, backgroundColor: barColor(top) }}
+                    style={{ width: `calc((100% - 2.75rem) * ${count / max})`, backgroundColor: barColor(top) }}
                   />
                   <span className={`tabular ${top ? 'font-semibold' : ''}`}>{count}</span>
                 </div>

@@ -98,6 +98,18 @@ export function useReportSections(reportId: string) {
   })
 }
 
+/** Supabase returns at most 1,000 rows at a time, which would quietly make totals wrong. */
+async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: T[]; error: null } | { data: null; error: Error }>) {
+  const PAGE = 1000
+  const rows: T[] = []
+  for (;;) {
+    const { data, error } = await page(rows.length, rows.length + PAGE - 1)
+    if (error) throw error
+    rows.push(...data)
+    if (data.length < PAGE) return rows
+  }
+}
+
 /**
  * Everything on the dashboard, read once when the page opens. It stays as it was until the
  * page is opened again: no realtime, no refetch on focus, and nothing kept between visits.
@@ -109,8 +121,8 @@ export function useDashboard() {
     gcTime: 0,
     queryFn: async () => {
       const [partners, reports] = await Promise.all([
-        supabase.from('organizations').select('id, name').order('name'),
-        supabase
+        allRows((from, to) => supabase.from('organizations').select('id, name').order('name').range(from, to)),
+        allRows((from, to) => supabase
           .from('reports')
           .select(
             `organization_id, submitted_at,
@@ -118,11 +130,11 @@ export function useDashboard() {
              report_status_events(to_status, created_at, follow_up_reasons)`,
           )
           .filter('report_sections.body', 'match', '\\S') // same test submit_report uses for "filled in"
-          .order('id', { referencedTable: 'report_status_events', ascending: true }),
+          .order('id', { referencedTable: 'report_status_events', ascending: true })
+          .order('id')
+          .range(from, to)),
       ])
-      if (partners.error) throw partners.error
-      if (reports.error) throw reports.error
-      return summarize(partners.data, reports.data)
+      return summarize(partners, reports)
     },
   })
 }

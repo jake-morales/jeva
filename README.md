@@ -74,11 +74,11 @@ npm run dev
 The migrations are in `supabase/migrations/`. Apply them with the Supabase CLI (`npx supabase db push`) or the Supabase MCP server. Then seed the demo:
 
 ```bash
-npm run seed            # 16 demo users, 14 partner orgs, 37 reports with real .docx/.xlsx files
+npm run seed            # 150 partners in 20 countries, about 500 reports with real .docx/.xlsx files
 npm run seed -- --reset # wipe reports and files, then seed again
 ```
 
-The seed signs in as each demo user and creates the reports through the same RPCs the app uses. It then backdates timestamps and records follow-up reasons, so the dashboard has a believable history: the Excel file is what most often holds partners up, and the Word narrative is what most often needs a follow-up. Reviewers can't record follow-up reasons in the app yet, so only seeded reports have them.
+For 14 partners, the seed signs in as each demo user and creates the reports through the same RPCs the app uses. The other 136 (`scripts/demo-partners.ts`) are inserted directly with the secret key, because Supabase limits how fast accounts can sign in; their passwords are random, so nobody can sign in as them. It then backdates timestamps and records follow-up reasons, so the dashboard has a believable history: the Excel file is what most often holds partners up, and the Word narrative is what most often needs a follow-up. Reviewers can't record follow-up reasons in the app yet, so only seeded reports have them.
 
 Demo accounts:
 
@@ -121,6 +121,6 @@ supabase/
   migrations/      schema, RLS, workflow RPCs, storage, realtime + dashboard views
   functions/admin-create-user/
   tests/workflow_security.sql
-scripts/seed-demo.ts
+scripts/seed-demo.ts, demo-partners.ts
 tests/               auto-save and dashboard tests (npm test, needs Node 24.5+)
 ```

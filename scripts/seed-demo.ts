@@ -16,14 +16,21 @@
 // status history. Finally, the secret key spreads timestamps over recent months and records
 // why reports were sent back, which the app has no form for yet.
 //
+// That covers the 14 partners written out below. Another 136 come from demo-partners.ts and are
+// inserted directly with the secret key, because Supabase limits how fast accounts can sign in.
+// Nobody needs to sign in as those, so their passwords are random.
+//
 // The data is shaped to tell a story on the dashboard: the Excel financial report is what
 // most often stops partners from submitting, and the Word narrative is what most often
 // needs a follow-up.
+
+import { randomBytes, randomUUID } from 'node:crypto'
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { Document, HeadingLevel, Packer, Paragraph, TextRun } from 'docx'
 import ExcelJS from 'exceljs'
 import type { Database } from '../src/types/database.ts'
+import { bulkPartners, type BulkPartner, type BulkReport } from './demo-partners.ts'
 
 type Status = Database['public']['Enums']['report_status']
 type Section = Database['public']['Enums']['report_section']
@@ -50,7 +57,7 @@ const passwordFor = (u: { role: string }) => (u.role === 'admin' ? adminPassword
 
 const admin = createClient<Database>(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
 
-// All fictional. The first three are also in supabase/seed.sql.
+// All fictional. The first three are also in supabase/seed.sql. demo-partners.ts has the rest.
 const ORG = {
   himalaya: { id: '0b5a6d1e-1111-4c2a-9a01-000000000001', name: 'Himalaya Sight Collective', country: 'Nepal' },
   kaveri: { id: '0b5a6d1e-2222-4c2a-9a01-000000000002', name: 'Kaveri Vision Trust', country: 'India' },
@@ -113,6 +120,8 @@ interface DemoReport {
   followUp?: { reasons: Reason[]; comment: string }
 }
 
+type ReportName = Pick<DemoReport, 'title' | 'period'>
+
 const REPORTS: DemoReport[] = [
   // Not submitted: eight partners, seven of them without the Excel file.
   { partner: 'partner', title: 'Vision Centre Operations', period: '2026 Q4', target: 'submitting', daysAgo: 6, missing: ['financial', 'next_steps'] },
@@ -173,8 +182,9 @@ const REPORTS: DemoReport[] = [
 
 // ---------------------------------------------------------------------------
 
-async function ensureOrganizations() {
-  must(await admin.from('organizations').upsert(Object.values(ORG)), 'upsert organizations')
+async function ensureOrganizations(bulk: BulkPartner[]) {
+  const orgs = [...Object.values(ORG), ...bulk.map(({ id, name, country }) => ({ id, name, country }))]
+  must(await admin.from('organizations').upsert(orgs), 'upsert organizations')
 }
 
 async function ensureUsers(): Promise<Map<string, string>> {
@@ -225,7 +235,7 @@ function must<T>(res: { data: T; error: { message: string } | null }, what: stri
   return res.data
 }
 
-async function narrativeDocx(r: DemoReport, orgName: string): Promise<Buffer> {
+async function narrativeDocx(r: ReportName, orgName: string): Promise<Buffer> {
   const doc = new Document({
     sections: [{
       children: [
@@ -248,7 +258,7 @@ async function narrativeDocx(r: DemoReport, orgName: string): Promise<Buffer> {
   return Packer.toBuffer(doc)
 }
 
-async function financialXlsx(r: DemoReport, orgName: string): Promise<Buffer> {
+async function financialXlsx(r: ReportName, orgName: string): Promise<Buffer> {
   const wb = new ExcelJS.Workbook()
   const ws = wb.addWorksheet('Budget vs Actual')
   ws.columns = [
@@ -278,13 +288,17 @@ function slug(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 }
 
-async function uploadDocs(partner: Client, r: DemoReport, reportId: string, orgId: string, orgName: string, uploaderId: string) {
+/** The files a report comes with, leaving out the ones a draft still lacks. */
+async function reportFiles(r: ReportName & { missing?: string[] }, orgName: string) {
   const all = [
     { kind: 'narrative' as const, name: `${slug(r.title)}-narrative.docx`, mime: DOCX_MIME, body: await narrativeDocx(r, orgName) },
     { kind: 'financial' as const, name: `${slug(r.title)}-financials.xlsx`, mime: XLSX_MIME, body: await financialXlsx(r, orgName) },
   ]
-  const files = all.filter((f) => !r.missing?.includes(f.kind))
-  for (const f of files) {
+  return all.filter((f) => !r.missing?.includes(f.kind))
+}
+
+async function uploadDocs(partner: Client, r: DemoReport, reportId: string, orgId: string, orgName: string, uploaderId: string) {
+  for (const f of await reportFiles(r, orgName)) {
     const path = `${orgId}/${reportId}/${f.kind}/${f.name}`
     const up = await partner.storage.from('report-files').upload(path, f.body, { contentType: f.mime, upsert: false })
     if (up.error) throw new Error(`upload ${path}: ${up.error.message}`)
@@ -296,7 +310,7 @@ async function uploadDocs(partner: Client, r: DemoReport, reportId: string, orgI
 }
 
 // The text partners type in the form. Figures are illustrative.
-function sectionText(r: DemoReport, orgName: string) {
+function sectionText(r: ReportName, orgName: string) {
   return {
     summary: `${r.title} continued through ${r.period}, led by ${orgName} with local health posts.\n\n`
       + 'Screening camps ran in communities with no eye-care service of their own, and patients who needed surgery were referred to the base hospital.',
@@ -382,12 +396,80 @@ async function backdate(reportId: string, r: DemoReport) {
   must(await admin.from('reports').update({ updated_at: clamp(at) }).eq('id', reportId), 'backdate updated_at')
 }
 
+// ---------------------------------------------------------------------------
+// The other 136 partners, inserted directly (see the top of this file)
+// ---------------------------------------------------------------------------
+
+/** Runs `work` over every item, a few at a time. */
+async function inParallel<T>(items: T[], work: (item: T) => Promise<void>, workers = 8) {
+  const queue = [...items]
+  await Promise.all(Array.from({ length: workers }, async () => {
+    for (let item = queue.shift(); item !== undefined; item = queue.shift()) await work(item)
+  }))
+}
+
+async function ensureBulkUsers(partners: BulkPartner[]): Promise<Map<string, string>> {
+  const { data: list, error } = await admin.auth.admin.listUsers({ perPage: 1000 })
+  if (error) throw error
+  const ids = new Map(list.users.map((u) => [u.email!, u.id]))
+  await inParallel(partners.filter((p) => !ids.has(p.email)), async (p) => {
+    const { data, error: createErr } = await admin.auth.admin.createUser({
+      email: p.email, password: randomBytes(24).toString('base64url'), email_confirm: true,
+      app_metadata: { role: 'partner', organization_id: p.id, full_name: p.contact }, user_metadata: { full_name: p.contact },
+    })
+    if (createErr || !data.user) throw createErr ?? new Error(`could not create ${p.email}`)
+    ids.set(p.email, data.user.id)
+  })
+  return ids
+}
+
+async function seedBulkReport(p: BulkPartner, r: BulkReport, partnerId: string, staffId: string) {
+  const iso = (ms: number) => new Date(ms).toISOString()
+  const reportId = randomUUID()
+  const last = r.events.at(-1)!
+  const lastAt = (...to: Status[]) => { const e = r.events.findLast((x) => to.includes(x.to)); return e ? iso(e.at) : null }
+  const started = r.events[0]!.at
+  const written = iso(Math.min(started + 0.8 * 86_400_000, Date.now() - 60_000))
+
+  must(await admin.from('reports').insert({
+    id: reportId, organization_id: p.id, title: r.title, reporting_period: r.period, status: last.to, created_by: partnerId,
+    submitted_at: lastAt('submitted'),
+    reviewed_by: r.events.some((e) => e.to === 'under_review') ? staffId : null,
+    decided_at: last.to === 'submitting' ? null : lastAt('approved', 'rejected', 'changes_requested'), // reopening clears it
+    created_at: iso(started), updated_at: iso(last.at),
+  }), 'insert report')
+
+  const text = sectionText(r, p.name)
+  must(await admin.from('report_sections').insert((['summary', 'results', 'next_steps'] as const).filter((s) => !r.missing.includes(s))
+    .map((section) => ({ report_id: reportId, section, body: text[section], updated_by: partnerId, updated_at: written }))), 'insert sections')
+
+  for (const f of await reportFiles(r, p.name)) {
+    const path = `${p.id}/${reportId}/${f.kind}/${f.name}`
+    const up = await admin.storage.from('report-files').upload(path, f.body, { contentType: f.mime })
+    if (up.error) throw new Error(`upload ${path}: ${up.error.message}`)
+    must(await admin.from('report_documents').insert({
+      report_id: reportId, kind: f.kind, storage_path: path, file_name: f.name, mime_type: f.mime,
+      size_bytes: f.body.byteLength, uploaded_by: partnerId, created_at: written,
+    }), `record ${f.name}`)
+  }
+
+  must(await admin.from('report_status_events').insert(r.events.map((e) => ({
+    report_id: reportId, from_status: e.from, to_status: e.to, actor_id: e.by === 'staff' ? staffId : partnerId,
+    comment: e.comment ?? null, follow_up_reasons: e.reasons ?? [], created_at: iso(e.at),
+  }))), 'insert history')
+}
+
 async function reset() {
   console.log('Resetting reports and files…')
-  const { data: objects } = await admin.from('report_documents').select('storage_path')
-  const paths = (objects ?? []).map((o) => o.storage_path)
+  const paths: string[] = []
+  for (;;) { // Supabase returns at most 1,000 rows at a time
+    const page = must(await admin.from('report_documents').select('storage_path').order('id').range(paths.length, paths.length + 999), 'list files') ?? []
+    if (page.length === 0) break
+    paths.push(...page.map((o) => o.storage_path))
+  }
   for (let i = 0; i < paths.length; i += 100) {
-    await admin.storage.from('report-files').remove(paths.slice(i, i + 100))
+    const { error } = await admin.storage.from('report-files').remove(paths.slice(i, i + 100))
+    if (error) throw new Error(`remove files: ${error.message}`)
   }
   must(await admin.from('reports').delete().neq('id', '00000000-0000-0000-0000-000000000000'), 'delete reports')
 }
@@ -395,9 +477,12 @@ async function reset() {
 async function main() {
   if (process.argv.includes('--reset')) await reset()
 
-  await ensureOrganizations()
+  const bulk = bulkPartners()
+  await ensureOrganizations(bulk)
   console.log('Users:')
   const ids = await ensureUsers()
+  const bulkIds = await ensureBulkUsers(bulk)
+  console.log(`  and ${bulk.length} more partners`)
 
   const { count } = await admin.from('reports').select('id', { count: 'exact', head: true })
   if ((count ?? 0) > 0) {
@@ -414,6 +499,9 @@ async function main() {
     await backdate(id, r)
     console.log(`  ${r.target.padEnd(18)} ${r.title}`)
   }
+  const bulkReports = bulk.flatMap((p) => p.reports.map((r) => ({ p, r })))
+  console.log(`  and ${bulkReports.length} more…`)
+  await inParallel(bulkReports, ({ p, r }) => seedBulkReport(p, r, bulkIds.get(p.email)!, ids.get('staff')!))
   console.log('\nDone.')
 }
 

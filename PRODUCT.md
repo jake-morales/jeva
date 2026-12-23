@@ -52,7 +52,7 @@ The name is a play on SEVA Foundation's. The project was built by Jake Morales a
 
 ## Evidence on Hand
 
-- Seeded demo data (`scripts/seed-demo.ts`): 14 fictional partner organizations (such as Himalaya Sight Collective in Nepal, Kaveri Vision Trust in India and Lago Claro Eye Clinic in Guatemala), 16 demo accounts and 37 reports across every status, with generated .docx and .xlsx files.
+- Seeded demo data (`scripts/seed-demo.ts`): 150 fictional partner organizations in 20 countries (such as Himalaya Sight Collective in Nepal, Kaveri Vision Trust in India and Lago Claro Eye Clinic in Guatemala), an account for each, plus one staff and one admin, and about 500 reports across every status, with generated .docx and .xlsx files.
 - All figures in the demo documents are illustrative. Do not present them as real outcomes. There are no real testimonials, metrics or partner names.
 
 ## Product Principles

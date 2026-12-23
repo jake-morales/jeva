@@ -359,7 +359,9 @@
         "financial": "Financial report (Excel)"
       },
       "share": "{{count}} of {{total}} partners ({{share}})",
-      "empty": "Every partner has submitted."
+      "empty": "Every partner has submitted.",
+      "showAll": "Show all {{count}}",
+      "showFewer": "Show fewer"
     },
     "quality": {
       "title": "Quality",
