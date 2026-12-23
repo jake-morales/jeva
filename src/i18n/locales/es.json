@@ -138,7 +138,6 @@
   },
   "reports": {
     "title": "Informes",
-    "staffDescription": "Todos los informes de los socios. Las actualizaciones llegan en vivo.",
     "partnerDescription": "Informes de {{organization}}. Las actualizaciones llegan en vivo.",
     "new": "Nuevo informe",
     "filterByStatus": "Filtrar informes por estado",

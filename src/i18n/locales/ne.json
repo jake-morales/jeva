@@ -138,7 +138,6 @@
   },
   "reports": {
     "title": "रिपोर्टहरू",
-    "staffDescription": "सबै साझेदार रिपोर्ट। अपडेट लाइभ आउँछन्।",
     "partnerDescription": "{{organization}} का रिपोर्टहरू। अपडेट लाइभ आउँछन्।",
     "new": "नयाँ रिपोर्ट",
     "filterByStatus": "स्थितिअनुसार रिपोर्ट छान्नुहोस्",

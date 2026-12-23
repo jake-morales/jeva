@@ -138,7 +138,6 @@
   },
   "reports": {
     "title": "Reports",
-    "staffDescription": "Every partner report. Updates arrive live.",
     "partnerDescription": "Reports from {{organization}}. Updates arrive live.",
     "new": "New report",
     "filterByStatus": "Filter reports by status",
