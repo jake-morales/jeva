@@ -20,6 +20,7 @@ import { STATUS_FILL, STATUS_TOKEN, reportCode, type DocumentKind, type ReportSt
 import { formatBytes, formatDateTime, formatDuration, timeAgo } from '@/lib/format'
 import { serverErrorMessage } from '@/lib/server-errors'
 import type { ReportDraft } from '@/lib/report-draft'
+import type { ListView } from '@/lib/report-list'
 import { allSectionsFilled, useDraftState, useReportDraft } from '@/hooks/use-report-draft'
 import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/app-shell'
@@ -39,7 +40,7 @@ export default function ReportDetailPage() {
   const { profile } = useAuth()
   const { data: report, isLoading, error } = useReport(id)
   const staff = isStaffRole(profile?.role)
-  const listSearch = useListSearch()
+  const listState = useListState()
 
   if (isLoading) {
     return (
@@ -58,7 +59,7 @@ export default function ReportDetailPage() {
           {error ? serverErrorMessage(error.message) : t('report.notFoundBody')}
         </p>
         <Button variant="outline" className="mt-4" asChild>
-          <Link to={`/reports${listSearch}`}>{t('report.back')}</Link>
+          <Link to="/reports" state={listState}>{t('report.back')}</Link>
         </Button>
       </div>
     )
@@ -68,15 +69,15 @@ export default function ReportDetailPage() {
 }
 
 /** The filters, sort and page the reports list had, so going back returns to the same place. */
-function useListSearch() {
-  const state = useLocation().state as { listSearch?: string } | null
-  return state?.listSearch ?? ''
+function useListState() {
+  const state = useLocation().state as { list?: ListView } | null
+  return { list: state?.list }
 }
 
 function ReportView({ report, staff }: { report: ReportDetail; staff: boolean }) {
   const { t } = useTranslation()
   const { session } = useAuth()
-  const listSearch = useListSearch()
+  const listState = useListState()
   const [sending, setSending] = useState(false)
   const sections = useReportSections(report.id)
   const code = reportCode(report.organization?.name, report.reporting_period, report.id)
@@ -106,7 +107,7 @@ function ReportView({ report, staff }: { report: ReportDetail; staff: boolean })
         }
       >
         <Button variant="link" asChild className="mt-2 -ml-3 h-auto px-3 text-muted-foreground">
-          <Link to={`/reports${listSearch}`}>
+          <Link to="/reports" state={listState}>
             <ArrowLeft className="size-3.5" aria-hidden /> {t('report.all')}
           </Link>
         </Button>

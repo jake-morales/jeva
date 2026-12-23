@@ -4,15 +4,14 @@ import { STATUS_ORDER, type ReportStatus } from './status.ts'
 
 export const PAGE_SIZE = 15
 
-export const SORT_KEYS = ['partner', 'country', 'quarter', 'status', 'updated'] as const
-export type SortKey = (typeof SORT_KEYS)[number]
+export type SortKey = 'partner' | 'country' | 'quarter' | 'status' | 'updated'
 export type SortDirection = 'asc' | 'desc'
 export interface Sort {
   key: SortKey
   direction: SortDirection
 }
 
-export const DEFAULT_SORT: Sort = { key: 'updated', direction: 'desc' }
+const DEFAULT_SORT: Sort = { key: 'updated', direction: 'desc' }
 
 /** Where a column starts when first chosen: newest first for time, A to Z (or first step first) for the rest. */
 export const FIRST_DIRECTION: Record<SortKey, SortDirection> = {
@@ -37,12 +36,12 @@ export interface ListedReport {
   organization: { name: string; country: string | null } | null
 }
 
-/** Everything that narrows the table except the status tabs. Null means "any". */
+/** Everything that narrows the table except the status tabs. An empty list or null means "any". */
 export interface ReportFilters {
   query: string
-  organization: string | null
-  country: string | null
-  period: string | null
+  organizations: string[]
+  countries: string[]
+  periods: string[]
   updatedWithin: UpdatedWithin | null
 }
 
@@ -91,13 +90,17 @@ export function periodOptions(reports: ListedReport[]) {
     .sort((a, b) => nullsLast(periodEnd(a.value), periodEnd(b.value), (x, y) => y - x) || text(a.value, b.value))
 }
 
+/** Whether a value is one of those chosen in a filter. Choosing none lets everything through. */
+const chosen = (values: string[], value: string | null | undefined) => !values.length || (value != null && values.includes(value))
+
+/** A report has to pass every filter, and passes one by matching any of the values chosen in it. */
 export function filterReports<T extends ListedReport>(reports: T[], f: ReportFilters, codeOf: (r: T) => string, now = Date.now()) {
   const q = f.query.trim().toLowerCase()
   const since = f.updatedWithin === null ? null : now - Number(f.updatedWithin) * 86_400_000
   return reports.filter((r) => {
-    if (f.organization !== null && r.organization_id !== f.organization) return false
-    if (f.country !== null && r.organization?.country !== f.country) return false
-    if (f.period !== null && periodKey(r.reporting_period) !== f.period) return false
+    if (!chosen(f.organizations, r.organization_id)) return false
+    if (!chosen(f.countries, r.organization?.country)) return false
+    if (!chosen(f.periods, periodKey(r.reporting_period))) return false
     if (since !== null && new Date(r.updated_at).getTime() < since) return false
     return (
       !q ||
@@ -152,22 +155,29 @@ export function pageButtons(page: number, pageCount: number): (number | 'gap')[]
   return [1, 'gap', page - 1, page, page + 1, 'gap', pageCount]
 }
 
-const oneOf = <T extends string>(options: readonly T[], value: string | null): T | null => options.find((o) => o === value) ?? null
+/** Everything about how the table is currently shown. */
+export interface ListView extends ReportFilters {
+  /** The status tab. Null is the first one. */
+  tab: string | null
+  sort: Sort
+  page: number
+}
 
-/** Reads the table's state from the address bar. Anything unrecognised is ignored. */
-export function readListParams(params: URLSearchParams, staff: boolean) {
-  const [key, direction] = (params.get('sort') ?? '').split('.')
-  const sortKey = oneOf(SORT_KEYS, key ?? null)
-  const sort: Sort =
-    sortKey && (staff || (sortKey !== 'partner' && sortKey !== 'country'))
-      ? { key: sortKey, direction: oneOf(['asc', 'desc'], direction ?? null) ?? FIRST_DIRECTION[sortKey] }
-      : DEFAULT_SORT
-  return {
-    sort,
-    page: Number(params.get('page') ?? 1),
-    organization: staff ? params.get('org') : null,
-    country: staff ? params.get('country') : null,
-    period: params.get('quarter'),
-    updatedWithin: oneOf(UPDATED_WITHIN, params.get('updated')),
-  }
+const DEFAULT_VIEW: ListView = {
+  tab: null,
+  query: '',
+  organizations: [],
+  countries: [],
+  periods: [],
+  updatedWithin: null,
+  sort: DEFAULT_SORT,
+  page: 1,
+}
+
+/** Fills in a saved view. Partners have no partner or country controls, so what staff left there in the same browser tab is dropped. */
+export function listView(saved: Partial<ListView> | null | undefined, staff: boolean): ListView {
+  const view = { ...DEFAULT_VIEW, ...saved }
+  if (staff) return view
+  const staffSort = view.sort.key === 'partner' || view.sort.key === 'country'
+  return { ...view, organizations: [], countries: [], sort: staffSort ? DEFAULT_SORT : view.sort }
 }
