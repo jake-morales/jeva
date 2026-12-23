@@ -13,8 +13,12 @@
 // driven through the REAL workflow: each step signs in as the partner or staff
 // user and calls the same RPCs the app uses (create_report, save_report_section, submit_report,
 // start_review, decide_report, reopen_report), so every report has a genuine
-// status history. Finally, timestamps are spread over recent months with the
-// secret key so the dashboard's turnaround numbers look realistic.
+// status history. Finally, the secret key spreads timestamps over recent months and records
+// why reports were sent back, which the app has no form for yet.
+//
+// The data is shaped to tell a story on the dashboard: the Excel financial report is what
+// most often stops partners from submitting, and the Word narrative is what most often
+// needs a follow-up.
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { Document, HeadingLevel, Packer, Paragraph, TextRun } from 'docx'
@@ -22,6 +26,9 @@ import ExcelJS from 'exceljs'
 import type { Database } from '../src/types/database.ts'
 
 type Status = Database['public']['Enums']['report_status']
+type Section = Database['public']['Enums']['report_section']
+type Kind = Database['public']['Enums']['document_kind']
+type Reason = Database['public']['Enums']['follow_up_reason']
 type Client = SupabaseClient<Database>
 
 const url = process.env.VITE_SUPABASE_URL
@@ -43,10 +50,22 @@ const passwordFor = (u: { role: string }) => (u.role === 'admin' ? adminPassword
 
 const admin = createClient<Database>(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
 
+// All fictional. The first three are also in supabase/seed.sql.
 const ORG = {
-  himalaya: '0b5a6d1e-1111-4c2a-9a01-000000000001',
-  kaveri: '0b5a6d1e-2222-4c2a-9a01-000000000002',
-  lagoClaro: '0b5a6d1e-3333-4c2a-9a01-000000000003',
+  himalaya: { id: '0b5a6d1e-1111-4c2a-9a01-000000000001', name: 'Himalaya Sight Collective', country: 'Nepal' },
+  kaveri: { id: '0b5a6d1e-2222-4c2a-9a01-000000000002', name: 'Kaveri Vision Trust', country: 'India' },
+  lagoClaro: { id: '0b5a6d1e-3333-4c2a-9a01-000000000003', name: 'Lago Claro Eye Clinic', country: 'Guatemala' },
+  tonleSap: { id: '0b5a6d1e-4444-4c2a-9a01-000000000004', name: 'Tonle Sap Eye Care', country: 'Cambodia' },
+  rapti: { id: '0b5a6d1e-5555-4c2a-9a01-000000000005', name: 'Rapti Valley Eye Centre', country: 'Nepal' },
+  sundarban: { id: '0b5a6d1e-6666-4c2a-9a01-000000000006', name: 'Sundarban Sight Mission', country: 'Bangladesh' },
+  altiplano: { id: '0b5a6d1e-7777-4c2a-9a01-000000000007', name: 'Altiplano Vision Project', country: 'Peru' },
+  rukwa: { id: '0b5a6d1e-8888-4c2a-9a01-000000000008', name: 'Rukwa Community Eye Program', country: 'Tanzania' },
+  mekong: { id: '0b5a6d1e-9999-4c2a-9a01-000000000009', name: 'Mekong Lens Initiative', country: 'Cambodia' },
+  deccan: { id: '0b5a6d1e-1010-4c2a-9a01-000000000010', name: 'Deccan Rural Eye Network', country: 'India' },
+  karnali: { id: '0b5a6d1e-1111-4c2a-9a01-000000000011', name: 'Karnali Outreach Eye Unit', country: 'Nepal' },
+  sierraNorte: { id: '0b5a6d1e-1212-4c2a-9a01-000000000012', name: 'Sierra Norte Eye Brigade', country: 'Mexico' },
+  zambezi: { id: '0b5a6d1e-1313-4c2a-9a01-000000000013', name: 'Zambezi Sight Partners', country: 'Zambia' },
+  coralCoast: { id: '0b5a6d1e-1414-4c2a-9a01-000000000014', name: 'Coral Coast Eye Clinic', country: 'Fiji' },
 } as const
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -61,9 +80,20 @@ interface DemoUser {
 }
 
 const USERS: DemoUser[] = [
-  { key: 'partner', email: 'partner@jeva.demo', full_name: 'Maya Gurung', role: 'partner', organization_id: ORG.himalaya },
-  { key: 'partnerKaveri', email: 'partner.kaveri@jeva.demo', full_name: 'Arjun Raman', role: 'partner', organization_id: ORG.kaveri },
-  { key: 'partnerLago', email: 'partner.lagoclaro@jeva.demo', full_name: 'Lucía Méndez', role: 'partner', organization_id: ORG.lagoClaro },
+  { key: 'partner', email: 'partner@jeva.demo', full_name: 'Maya Gurung', role: 'partner', organization_id: ORG.himalaya.id },
+  { key: 'partnerKaveri', email: 'partner.kaveri@jeva.demo', full_name: 'Arjun Raman', role: 'partner', organization_id: ORG.kaveri.id },
+  { key: 'partnerLago', email: 'partner.lagoclaro@jeva.demo', full_name: 'Lucía Méndez', role: 'partner', organization_id: ORG.lagoClaro.id },
+  { key: 'partnerTonleSap', email: 'partner.tonlesap@jeva.demo', full_name: 'Sokha Chann', role: 'partner', organization_id: ORG.tonleSap.id },
+  { key: 'partnerRapti', email: 'partner.rapti@jeva.demo', full_name: 'Bikash Tharu', role: 'partner', organization_id: ORG.rapti.id },
+  { key: 'partnerSundarban', email: 'partner.sundarban@jeva.demo', full_name: 'Nusrat Karim', role: 'partner', organization_id: ORG.sundarban.id },
+  { key: 'partnerAltiplano', email: 'partner.altiplano@jeva.demo', full_name: 'Diego Quispe', role: 'partner', organization_id: ORG.altiplano.id },
+  { key: 'partnerRukwa', email: 'partner.rukwa@jeva.demo', full_name: 'Neema Mollel', role: 'partner', organization_id: ORG.rukwa.id },
+  { key: 'partnerMekong', email: 'partner.mekong@jeva.demo', full_name: 'Dara Pich', role: 'partner', organization_id: ORG.mekong.id },
+  { key: 'partnerDeccan', email: 'partner.deccan@jeva.demo', full_name: 'Kavya Reddy', role: 'partner', organization_id: ORG.deccan.id },
+  { key: 'partnerKarnali', email: 'partner.karnali@jeva.demo', full_name: 'Sunita Rokaya', role: 'partner', organization_id: ORG.karnali.id },
+  { key: 'partnerSierraNorte', email: 'partner.sierranorte@jeva.demo', full_name: 'Tomás Aquino', role: 'partner', organization_id: ORG.sierraNorte.id },
+  { key: 'partnerZambezi', email: 'partner.zambezi@jeva.demo', full_name: 'Mutale Banda', role: 'partner', organization_id: ORG.zambezi.id },
+  { key: 'partnerCoralCoast', email: 'partner.coralcoast@jeva.demo', full_name: 'Litia Vakacegu', role: 'partner', organization_id: ORG.coralCoast.id },
   { key: 'staff', email: 'staff@jeva.demo', full_name: 'Dana Whitfield', role: 'staff', organization_id: null },
   { key: 'admin', email: 'admin@jeva.demo', full_name: 'Sam Ortega', role: 'admin', organization_id: null },
 ]
@@ -75,30 +105,77 @@ interface DemoReport {
   period: string
   target: Status
   comment?: string
-  monthsAgo: number // when it was created
-  reviewDays?: number // submitted -> decided
+  daysAgo: number // when it was created
+  missing?: (Section | Kind)[] // for drafts: what the partner hasn't added yet
+  waitDays?: number // submitted -> under review
+  reviewDays?: number // under review -> decided
+  /** Sent back for changes first. An approved report with this was fixed, resent and then approved. */
+  followUp?: { reasons: Reason[]; comment: string }
 }
 
 const REPORTS: DemoReport[] = [
-  { partner: 'partner', title: 'Cataract Surgery Outreach — Annual Report', period: 'FY2026', target: 'approved', monthsAgo: 5, reviewDays: 6 },
-  { partner: 'partner', title: 'Pediatric Screening Camps', period: '2026 Q2', target: 'approved', monthsAgo: 4, reviewDays: 9 },
-  { partner: 'partner', title: 'Mobile Eye Camp — Far West Province', period: '2026 Q3', target: 'changes_requested', monthsAgo: 2, reviewDays: 4,
-    comment: 'Please break out the transport costs by camp and add the follow-up visit numbers to the narrative.' },
-  { partner: 'partner', title: 'Vision Centre Operations', period: '2026 Q4', target: 'submitting', monthsAgo: 0 },
-  { partner: 'partnerKaveri', title: 'Diabetic Retinopathy Screening Program', period: '2026 H1', target: 'approved', monthsAgo: 6, reviewDays: 12 },
-  { partner: 'partnerKaveri', title: 'Community Health Worker Training', period: '2026 Q2', target: 'rejected', monthsAgo: 4, reviewDays: 7,
+  // Not submitted: eight partners, seven of them without the Excel file.
+  { partner: 'partner', title: 'Vision Centre Operations', period: '2026 Q4', target: 'submitting', daysAgo: 6, missing: ['financial', 'next_steps'] },
+  { partner: 'partnerRapti', title: 'School Eye Health Program', period: '2026 Q4', target: 'submitting', daysAgo: 9, missing: ['financial'] },
+  { partner: 'partnerSundarban', title: 'River Boat Eye Clinics', period: '2026 Q4', target: 'submitting', daysAgo: 12, missing: ['financial', 'narrative'] },
+  { partner: 'partnerRukwa', title: 'Trachoma Prevention', period: '2026 Q4', target: 'submitting', daysAgo: 8, missing: ['financial', 'narrative', 'next_steps'] },
+  { partner: 'partnerMekong', title: 'Provincial Refraction Services', period: '2026 Q4', target: 'submitting', daysAgo: 14, missing: ['financial'] },
+  { partner: 'partnerKarnali', title: 'Mountain District Surgical Camps', period: '2026 Q4', target: 'submitting', daysAgo: 4, missing: ['financial', 'narrative', 'results', 'next_steps'] },
+  { partner: 'partnerSierraNorte', title: 'Village Vision Volunteers', period: '2026 Q4', target: 'submitting', daysAgo: 5, missing: ['financial', 'summary', 'results'] },
+  { partner: 'partnerZambezi', title: 'District Hospital Eye Units', period: '2026 Q4', target: 'submitting', daysAgo: 11, missing: ['narrative'] },
+
+  // Waiting on staff.
+  { partner: 'partnerKaveri', title: 'Surgical Training Fellowship', period: '2026 Q4', target: 'submitted', daysAgo: 4 },
+  { partner: 'partnerLago', title: 'Highland Outreach Expansion', period: '2026 Q4', target: 'submitted', daysAgo: 5 },
+  { partner: 'partnerCoralCoast', title: 'Outer Islands Eye Visits', period: '2026 Q4', target: 'submitted', daysAgo: 3 },
+  { partner: 'partnerKaveri', title: 'Low-Cost Spectacles Distribution', period: '2026 Q3', target: 'under_review', daysAgo: 12, waitDays: 4 },
+  { partner: 'partnerLago', title: 'Women & Girls Vision Access', period: '2026 Q3', target: 'under_review', daysAgo: 10, waitDays: 3 },
+
+  // Sent back for changes: ten, seven of them for a thin Word narrative.
+  { partner: 'partner', title: 'Mobile Eye Camp — Far West Province', period: '2026 Q3', target: 'changes_requested', daysAgo: 60, waitDays: 3, reviewDays: 4.5,
+    followUp: { reasons: ['narrative_detail', 'financial_totals'], comment: 'Please break out the transport costs by camp and add the follow-up visit numbers to the narrative.' } },
+  { partner: 'partnerLago', title: 'Optical Workshop Sustainability', period: '2026 Q3', target: 'changes_requested', daysAgo: 30, waitDays: 2.5, reviewDays: 2.5,
+    followUp: { reasons: ['financial_totals'], comment: 'Narrative looks good. Please add the revenue line for spectacle sales to the financials, so the totals match.' } },
+  { partner: 'partnerDeccan', title: 'Tele-ophthalmology Pilot', period: '2026 Q3', target: 'changes_requested', daysAgo: 35, waitDays: 3.2, reviewDays: 5.5,
+    followUp: { reasons: ['narrative_detail'], comment: 'The narrative is one page. Please describe how the pilot sites were chosen and what patients experienced.' } },
+  { partner: 'partnerTonleSap', title: 'Floating Village Screening', period: '2026 Q2', target: 'approved', daysAgo: 150, waitDays: 4.1, reviewDays: 4.2,
+    followUp: { reasons: ['narrative_detail', 'results_numbers'], comment: 'Please say more about the villages visited, and add the number of people screened in each.' } },
+  { partner: 'partnerRapti', title: 'Primary Eye Care Training', period: '2026 Q2', target: 'approved', daysAgo: 140, waitDays: 2.8, reviewDays: 3.4,
+    followUp: { reasons: ['narrative_detail'], comment: 'Please add detail on who was trained and how they are using it.' } },
+  { partner: 'partnerSundarban', title: 'Cyclone Season Recovery Clinics', period: '2026 Q2', target: 'approved', daysAgo: 130, waitDays: 5.5, reviewDays: 6.5,
+    followUp: { reasons: ['narrative_detail', 'wrong_period'], comment: 'The narrative describes last year’s season. Please update it, with more on what changed this year.' } },
+  { partner: 'partnerRukwa', title: 'Community Case Finding', period: '2026 Q2', target: 'approved', daysAgo: 125, waitDays: 3.1, reviewDays: 7.5,
+    followUp: { reasons: ['financial_totals', 'wrong_period'], comment: 'The spreadsheet covers January to March and its totals don’t match the budget. Please attach April to June.' } },
+  { partner: 'partnerMekong', title: 'Optical Shop Network', period: '2026 Q2', target: 'approved', daysAgo: 120, waitDays: 2.2, reviewDays: 5.2,
+    followUp: { reasons: ['narrative_detail', 'results_numbers', 'next_steps_unclear'], comment: 'Please expand the narrative, add sales figures to the results, and say what you plan for the two shops that closed.' } },
+  { partner: 'partnerZambezi', title: 'Cataract Referral Pathway', period: '2026 Q3', target: 'changes_requested', daysAgo: 45, waitDays: 6.2, reviewDays: 9,
+    followUp: { reasons: ['narrative_detail'], comment: 'Please explain in the narrative why fewer patients reached surgery than were referred.' } },
+  { partner: 'partnerAltiplano', title: 'High-Altitude Eye Camps', period: '2026 Q2', target: 'approved', daysAgo: 115, waitDays: 3.6, reviewDays: 2.4,
+    followUp: { reasons: ['financial_totals', 'results_numbers'], comment: 'The actuals column doesn’t add up to the total, and the results are missing surgery numbers.' } },
+
+  // Decided without a follow-up.
+  { partner: 'partner', title: 'Cataract Surgery Outreach — Annual Report', period: 'FY2026', target: 'approved', daysAgo: 155, waitDays: 2.4, reviewDays: 3.6 },
+  { partner: 'partner', title: 'Pediatric Screening Camps', period: '2026 Q2', target: 'approved', daysAgo: 122, waitDays: 3.4, reviewDays: 5.6 },
+  { partner: 'partnerKaveri', title: 'Diabetic Retinopathy Screening Program', period: '2026 H1', target: 'approved', daysAgo: 182, waitDays: 7, reviewDays: 13 },
+  { partner: 'partnerKaveri', title: 'Community Health Worker Training', period: '2026 Q2', target: 'rejected', daysAgo: 124, waitDays: 2.1, reviewDays: 4.8,
     comment: 'The financial report covers a different grant period than the narrative. Please submit a new report for the correct period.' },
-  { partner: 'partnerKaveri', title: 'Low-Cost Spectacles Distribution', period: '2026 Q3', target: 'under_review', monthsAgo: 1 },
-  { partner: 'partnerKaveri', title: 'Surgical Training Fellowship', period: '2026 Q4', target: 'submitted', monthsAgo: 0 },
-  { partner: 'partnerLago', title: 'Indigenous Communities Eye Health', period: '2026 H1', target: 'approved', monthsAgo: 5, reviewDays: 5 },
-  { partner: 'partnerLago', title: 'Glaucoma Follow-up Clinics', period: '2026 Q3', target: 'approved', monthsAgo: 2, reviewDays: 3 },
-  { partner: 'partnerLago', title: 'Women & Girls Vision Access', period: '2026 Q3', target: 'under_review', monthsAgo: 1 },
-  { partner: 'partnerLago', title: 'Highland Outreach Expansion', period: '2026 Q4', target: 'submitted', monthsAgo: 0 },
-  { partner: 'partnerLago', title: 'Optical Workshop Sustainability', period: '2026 Q4', target: 'changes_requested', monthsAgo: 1, reviewDays: 2,
-    comment: 'Narrative looks good. Please add the revenue line for spectacle sales to the financials.' },
+  { partner: 'partnerLago', title: 'Indigenous Communities Eye Health', period: '2026 H1', target: 'approved', daysAgo: 152, waitDays: 1.5, reviewDays: 3.3 },
+  { partner: 'partnerLago', title: 'Glaucoma Follow-up Clinics', period: '2026 Q3', target: 'approved', daysAgo: 62, waitDays: 1.2, reviewDays: 1.8 },
+  { partner: 'partnerTonleSap', title: 'Hospital Eye Unit Support', period: '2026 Q3', target: 'approved', daysAgo: 50, waitDays: 2.6, reviewDays: 2.7 },
+  { partner: 'partnerAltiplano', title: 'Quechua-Language Eye Education', period: '2026 Q3', target: 'approved', daysAgo: 48, waitDays: 3.9, reviewDays: 3.1 },
+  { partner: 'partnerDeccan', title: 'Factory Worker Vision Screening', period: '2026 Q2', target: 'approved', daysAgo: 118, waitDays: 4.4, reviewDays: 6.2 },
+  { partner: 'partnerKarnali', title: 'Post-Surgery Home Visits', period: '2026 Q3', target: 'approved', daysAgo: 55, waitDays: 3, reviewDays: 2.2 },
+  { partner: 'partnerSierraNorte', title: 'Reading Glasses for Artisans', period: '2026 Q3', target: 'approved', daysAgo: 52, waitDays: 1.8, reviewDays: 1.1 },
+  { partner: 'partnerCoralCoast', title: 'Diabetes Eye Clinics', period: '2026 Q2', target: 'approved', daysAgo: 128, waitDays: 5, reviewDays: 8.5 },
+  { partner: 'partnerCoralCoast', title: 'Nurse Training in Refraction', period: '2026 Q3', target: 'approved', daysAgo: 40, waitDays: 2.9, reviewDays: 3.8 },
+  { partner: 'partnerRukwa', title: 'Clinic Equipment Upgrade', period: '2026 Q3', target: 'approved', daysAgo: 44, waitDays: 3.3, reviewDays: 10.5 },
 ]
 
 // ---------------------------------------------------------------------------
+
+async function ensureOrganizations() {
+  must(await admin.from('organizations').upsert(Object.values(ORG)), 'upsert organizations')
+}
 
 async function ensureUsers(): Promise<Map<string, string>> {
   const ids = new Map<string, string>()
@@ -202,10 +279,11 @@ function slug(s: string) {
 }
 
 async function uploadDocs(partner: Client, r: DemoReport, reportId: string, orgId: string, orgName: string, uploaderId: string) {
-  const files = [
+  const all = [
     { kind: 'narrative' as const, name: `${slug(r.title)}-narrative.docx`, mime: DOCX_MIME, body: await narrativeDocx(r, orgName) },
     { kind: 'financial' as const, name: `${slug(r.title)}-financials.xlsx`, mime: XLSX_MIME, body: await financialXlsx(r, orgName) },
   ]
+  const files = all.filter((f) => !r.missing?.includes(f.kind))
   for (const f of files) {
     const path = `${orgId}/${reportId}/${f.kind}/${f.name}`
     const up = await partner.storage.from('report-files').upload(path, f.body, { contentType: f.mime, upsert: false })
@@ -232,8 +310,8 @@ function sectionText(r: DemoReport, orgName: string) {
 async function writeSections(partner: Client, r: DemoReport, reportId: string, orgName: string) {
   const text = sectionText(r, orgName)
   for (const section of ['summary', 'results', 'next_steps'] as const) {
-    // The draft is left part-finished, so the demo shows what a partner still has to do.
-    if (r.target === 'submitting' && section === 'next_steps') continue
+    // Drafts are left part-finished, so the demo shows what partners still have to do.
+    if (r.missing?.includes(section)) continue
     must(await partner.rpc('save_report_section', {
       p_report_id: reportId, p_section: section, p_body: text[section], p_base_version: 0,
     }), `save ${section}`)
@@ -258,39 +336,50 @@ async function seedReport(r: DemoReport, ids: Map<string, string>, orgNames: Map
   must(await staff.rpc('start_review', { p_report_id: reportId }), 'start_review')
   if (r.target === 'under_review') return reportId
 
+  if (r.followUp) {
+    must(await staff.rpc('decide_report', { p_report_id: reportId, p_decision: 'changes_requested', p_comment: r.followUp.comment }), 'request changes')
+    must(await admin.from('report_status_events').update({ follow_up_reasons: r.followUp.reasons })
+      .eq('report_id', reportId).eq('to_status', 'changes_requested'), 'record follow-up reasons')
+    if (r.target === 'changes_requested') return reportId
+
+    must(await partner.rpc('reopen_report', { p_report_id: reportId }), 'reopen_report')
+    must(await partner.rpc('submit_report', { p_report_id: reportId }), 'resubmit')
+    must(await staff.rpc('start_review', { p_report_id: reportId }), 'start second review')
+  }
+
   must(await staff.rpc('decide_report', { p_report_id: reportId, p_decision: r.target, p_comment: r.comment }), 'decide_report')
   return reportId
 }
 
 // Spread timestamps over the past months (secret key; clients can't do this).
+// Walks the report's real history and gives each step its time after the one before.
 async function backdate(reportId: string, r: DemoReport) {
   const DAY = 86_400_000
-  const created = new Date(Date.now() - r.monthsAgo * 30 * DAY - Math.random() * 10 * DAY)
-  const submitted = new Date(created.getTime() + (1 + Math.random() * 4) * DAY)
-  const reviewStart = new Date(submitted.getTime() + (0.5 + Math.random()) * DAY)
-  const decided = new Date(submitted.getTime() + (r.reviewDays ?? 3) * DAY)
-  const now = Date.now()
-  const clamp = (d: Date) => new Date(Math.min(d.getTime(), now - 60_000)).toISOString()
+  const clamp = (ms: number) => new Date(Math.min(ms, Date.now() - 60_000)).toISOString()
+  const created = Date.now() - r.daysAgo * DAY
+  const events = must(await admin.from('report_status_events').select('id, to_status').eq('report_id', reportId).order('id'), 'read events') ?? []
 
-  const update: Database['public']['Tables']['reports']['Update'] = { created_at: clamp(created) }
-  if (r.target !== 'submitting') update.submitted_at = clamp(submitted)
-  if (['approved', 'rejected', 'changes_requested'].includes(r.target)) update.decided_at = clamp(decided)
-  must(await admin.from('reports').update(update).eq('id', reportId), 'backdate report')
+  let at = created
+  let secondRound = false
+  let submittedAt: string | undefined
+  let decidedAt: string | undefined
+  for (const [i, e] of events.entries()) {
+    if (i > 0) {
+      if (e.to_status === 'submitting') { at += 2 * DAY; secondRound = true } // the partner reopens it
+      else if (e.to_status === 'submitted') at += (secondRound ? 3 : 2) * DAY
+      // Resent reports go faster: staff already know them.
+      else if (e.to_status === 'under_review') at += (r.waitDays ?? 3) * (secondRound ? 0.6 : 1) * DAY
+      else at += (r.reviewDays ?? 3) * (secondRound ? 0.4 : 1) * DAY
+    }
+    must(await admin.from('report_status_events').update({ created_at: clamp(at) }).eq('id', e.id), 'backdate event')
+    if (e.to_status === 'submitted') submittedAt = clamp(at)
+    if (['approved', 'rejected', 'changes_requested'].includes(e.to_status)) decidedAt = clamp(at)
+  }
 
-  const { data: events } = await admin.from('report_status_events').select('id, to_status').eq('report_id', reportId).order('id')
-  const when: Record<string, string> = {
-    submitting: clamp(created), submitted: clamp(submitted), under_review: clamp(reviewStart),
-    approved: clamp(decided), rejected: clamp(decided), changes_requested: clamp(decided),
-  }
-  let last = clamp(created)
-  for (const e of events ?? []) {
-    must(await admin.from('report_status_events').update({ created_at: when[e.to_status] }).eq('id', e.id), 'backdate event')
-    if (when[e.to_status]! > last) last = when[e.to_status]!
-  }
   // Files arrive the day after the report is started; updated_at follows the latest status change.
-  const filesAt = clamp(new Date(created.getTime() + 0.8 * DAY))
-  must(await admin.from('report_documents').update({ created_at: filesAt }).eq('report_id', reportId), 'backdate documents')
-  must(await admin.from('reports').update({ updated_at: last }).eq('id', reportId), 'backdate updated_at')
+  must(await admin.from('report_documents').update({ created_at: clamp(created + 0.8 * DAY) }).eq('report_id', reportId), 'backdate documents')
+  must(await admin.from('reports').update({ created_at: clamp(created), submitted_at: submittedAt, decided_at: decidedAt }).eq('id', reportId), 'backdate report')
+  must(await admin.from('reports').update({ updated_at: clamp(at) }).eq('id', reportId), 'backdate updated_at')
 }
 
 async function reset() {
@@ -306,6 +395,7 @@ async function reset() {
 async function main() {
   if (process.argv.includes('--reset')) await reset()
 
+  await ensureOrganizations()
   console.log('Users:')
   const ids = await ensureUsers()
 

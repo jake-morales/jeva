@@ -177,7 +177,7 @@ Each status has a foreground of at least 4.5:1 on its own pale background. Badge
 - **Rejected** (#a3135f on #fbe9f2): magenta.
 
 ### Status (chart fills)
-These are read only through `STATUS_FILL` in `src/lib/status.ts`. The pipeline bar, partner bars and history duration bars all use them. The set was validated with the dataviz palette validator in the order submitted, under_review, approved, changes_requested, rejected (CVD ΔE ≥ 10.1, normal-vision ΔE ≥ 15).
+These are read only through `STATUS_FILL` in `src/lib/status.ts`. The history duration bars use them. The set was validated with the dataviz palette validator in the order submitted, under_review, approved, changes_requested, rejected (CVD ΔE ≥ 10.1, normal-vision ΔE ≥ 15).
 - **Submitted fill** (#7a4a8c): a deeper violet-plum, so Rejected can keep SEVA magenta.
 - **Review fill** (#f0a020): amber, under 3:1 on white.
 - **Approved fill** (#2f8f5b), **Changes fill** (#e8451a, SEVA sunrise), **Rejected fill** (#d6338a).
@@ -196,14 +196,15 @@ These are read only through `STATUS_FILL` in `src/lib/status.ts`. The pipeline b
 **Mono:** Geist Mono Variable (`@fontsource-variable/geist-mono`, mapped to `--font-mono`). It is used only for report codes such as HSC-26Q3 and for one-time passwords in the account-created dialog.
 
 ### Hierarchy
+- **Figure** (600, 36px, tracking −0.025em): the one headline number in each dashboard section.
 - **Wordmark** (600, 24px on login and 18px in the rail, 0.18em tracking, plum): "JEVA" in plain letters. It is the only tracked-out text in the system.
 - **Headline** (600, 20px rising to 24px from md, tracking −0.025em, `text-balance`): the page title in `PageHeader`, with one per screen.
-- **Title** (600, 16px): section headings such as Pipeline, Review queue, Documents and History, each followed by a 14px muted description.
+- **Title** (600, 16px): section headings such as Compliance, Documents and History, each followed by a 14px muted description.
 - **Panel title** (600, 14px): headings in the side panel and document cards.
 - **Body** (400–500, 14px): table cells, list rows, nav items, buttons and callout copy. Comments use `leading-relaxed`.
 - **Label** (500, 12px): badges, metadata lines, count chips and helper text.
 
-**The Tabular Figures Rule.** Every count, period, duration and code gets the `.tabular` class (`font-variant-numeric: tabular-nums`), so numbers align in columns and do not jitter during realtime updates.
+**The Tabular Figures Rule.** Every count, period, duration and code gets the `.tabular` class (`font-variant-numeric: tabular-nums`), so numbers align in columns and do not jitter when they change.
 
 **The Sentence Case Rule.** Headings, buttons and labels are sentence case ("Send for review", "Or try a demo role"). There is no uppercase eyebrow text anywhere in the app.
 
@@ -211,7 +212,8 @@ These are read only through `STATUS_FILL` in `src/lib/status.ts`. The pipeline b
 
 - **Shell** (`src/components/app-shell.tsx`): a 232px left rail (sticky, full height) beside a fluid main column from md (768px). Below md the rail collapses to a top bar with horizontally scrolling nav.
 - **Page gutters**: 20px on mobile and 32px from md. `PageHeader` uses 24px top padding (32px from md), 20px bottom padding and a hairline under it.
-- **Detail pages**: a main column plus a 340px sticky side panel from lg (`src/routes/report-detail.tsx`). The dashboard has a 380px sticky activity column from xl (`src/routes/dashboard.tsx`).
+- **Detail pages**: a main column plus a 340px sticky side panel from lg (`src/routes/report-detail.tsx`).
+- **Dashboard** (`src/routes/dashboard.tsx`): stacked sections, each a title, the question it answers and one panel. From lg the panel splits at a hairline into a 280px figure column and the chart that explains it; below lg they stack.
 - **Rhythm**: 40px between dashboard sections, 32px between detail sections, 16px inside panels, 12px × 16px list rows and 10px × 16px table header cells.
 - **Login**: a centred 420px column on white with 48px vertical padding (80px from md). The independence note is pinned to the foot.
 - **Breakpoints**: Tailwind defaults (sm 640, md 768, lg 1024, xl 1280).
@@ -231,7 +233,7 @@ The surfaces are flat. Hierarchy comes from 1px hairlines and pale washes, not s
 - `--radius` is 0.5rem. Buttons, inputs, selects, panels, tables, callouts and demo-role buttons use **8px**. Nav items, menu items and decision options use **6.4px**. The shadcn Card (login, password forms) and Dialog keep **11.2px**.
 - **Pills** (fully rounded) are only for status badges, tab count chips, avatars, the history duration bar and status dots.
 - **The Dashed Means Draft Rule.** A dashed outline only ever means "not yet done": the Submitting badge and unmet checklist items in the submit panel.
-- Pipeline and partner bars are square-ended segments with 2px gaps. Legend swatches are 10px with a 4.8px radius.
+- Chart bars are square at the baseline with a 4.8px radius at the data end.
 
 ## Components
 
@@ -263,8 +265,8 @@ This is a bordered 8px panel at the top of the detail side panel (`report-detail
 This is a radio list of bordered 6.4px options with a label and a hint. The selected option gets a plum border and a plum-wash fill. Nothing is pre-selected. When the decision needs a comment the textarea is marked "(required)" in error red, and the submit button stays disabled until a decision is chosen and any required comment is entered.
 
 ### Charts
-- **Pipeline bar**: one 40px row, with segments sized on a single scale in `STATUS_FILL`. Each segment links to its filtered list. The bar has a legend with swatch, icon, label and count, and an `aria-label` that lists every count.
-- **Partner bars**: 12px rows on a shared scale inside the by-partner table.
+- **Ranked bars**: 20px bars on a shared scale, longest first, with the label on the left and the count at the tip. The top bar is plum with a bolder label; the rest are neutral `--chart-5`, because these bars are not statuses.
+- **Histogram**: adjacent columns with 2px gaps, the count above and the range below. The column holding the median is plum.
 - **History durations**: 6px pill bars on a wash track, with duration text beside them.
 
 ## Do's and Don'ts

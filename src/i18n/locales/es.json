@@ -344,36 +344,53 @@
   },
   "dashboard": {
     "title": "Panel",
-    "description": "En vivo. Los cambios de socios y revisores aparecen sin recargar.",
-    "loadFailed": "No se pudieron cargar los informes",
+    "asOf": "Datos del {{time}}. Recargue la página para actualizarlos.",
+    "loadFailed": "No se pudo cargar el panel",
     "tryAgain": "Intentar de nuevo",
-    "byStatus": "Informes por estado",
-    "waiting": "En espera de la fundación: <b>{{count}}</b>",
-    "total_one": "<b>{{count}}</b> informe en total",
-    "total_other": "<b>{{count}}</b> informes en total",
-    "median": "tiempo mediano de decisión: <b>{{duration}}</b>",
-    "noReports": "Aún no hay informes.",
-    "queue": {
-      "title": "Cola de revisión",
-      "description": "Informes enviados y en revisión, primero los que llevan más tiempo esperando.",
-      "empty": "Nada en espera. Todos los informes enviados tienen una decisión.",
-      "waiting": "{{duration}} en espera",
-      "justArrived": "recién llegado"
+    "compliance": {
+      "title": "Cumplimiento",
+      "subtitle": "¿Qué socios no están completando a tiempo y por qué?",
+      "figure": "{{late}} <rest>de {{total}}</rest>",
+      "figureLabel": "socios no han enviado su informe",
+      "chartTitle": "Qué falta en sus informes",
+      "chartDescription": "Cuántos de estos socios aún deben agregar cada parte.",
+      "part": {
+        "narrative": "Informe narrativo (Word)",
+        "financial": "Informe financiero (Excel)"
+      },
+      "share": "{{count}} de {{total}} socios ({{share}})",
+      "empty": "Todos los socios han enviado su informe."
     },
-    "partners": {
-      "title": "Por socio",
-      "description": "Las barras usan una misma escala, así que sus largos se comparan directamente.",
-      "partner": "Socio",
-      "reports": "Informes",
-      "waiting": "En espera",
-      "median": "Tiempo mediano",
-      "empty": "Aún no hay informes de socios."
+    "quality": {
+      "title": "Calidad",
+      "subtitle": "¿Los informes enviados son de buena calidad?",
+      "figureLabel": "de los informes revisados necesitó seguimiento",
+      "detail": "{{followedUp}} de {{reviewed}} devueltos para cambios",
+      "chartTitle": "Principales motivos de seguimiento",
+      "chartDescription": "Cuántos informes se devolvieron por cada motivo. Uno puede tener varios.",
+      "reason": {
+        "narrative_detail": "El narrativo en Word necesita más detalle",
+        "financial_totals": "Los totales del Excel no cuadran",
+        "results_numbers": "Faltan cifras en los resultados",
+        "wrong_period": "Los archivos son de otro período",
+        "next_steps_unclear": "Los próximos pasos no están claros"
+      },
+      "share": "{{count}} de {{total}} seguimientos ({{share}})",
+      "withoutReason_one": "{{count}} seguimiento más no tiene motivo registrado.",
+      "withoutReason_other": "{{count}} seguimientos más no tienen motivo registrado.",
+      "empty": "Ningún informe ha necesitado seguimiento."
     },
-    "activity": {
-      "title": "Actividad reciente",
-      "description": "Cada cambio de estado entre los socios.",
-      "loadFailed": "No se pudo cargar la actividad: {{message}}",
-      "empty": "Aún no hay actividad."
+    "reviews": {
+      "title": "Revisiones",
+      "subtitle": "¿El personal los revisa con eficiencia?",
+      "figureLabel": "de espera mediana entre Enviado y En revisión",
+      "chartTitle": "Tiempo de revisión",
+      "chartDescription": "Desde En revisión hasta Aprobado, Rechazado o Cambios solicitados.",
+      "axis": "Días en revisión",
+      "share": "{{count}} de {{total}} revisiones tomaron {{days}} días",
+      "median_one": "Mediana de {{count}} revisión: {{duration}}.",
+      "median_other": "Mediana de {{count}} revisiones: {{duration}}.",
+      "empty": "Aún no ha terminado ninguna revisión."
     }
   },
   "accounts": {

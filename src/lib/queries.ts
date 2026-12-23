@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import i18n from '@/i18n'
+import { summarize } from '@/lib/dashboard'
 import { serverErrorMessage } from '@/lib/server-errors'
 import { supabase } from '@/lib/supabase/client'
 import type { SectionRow } from '@/lib/report-draft'
@@ -97,30 +98,31 @@ export function useReportSections(reportId: string) {
   })
 }
 
-export function useRecentEvents(limit = 12) {
+/**
+ * Everything on the dashboard, read once when the page opens. It stays as it was until the
+ * page is opened again: no realtime, no refetch on focus, and nothing kept between visits.
+ */
+export function useDashboard() {
   return useQuery({
-    queryKey: ['events', 'recent', limit],
+    queryKey: ['dashboard'],
+    staleTime: Infinity,
+    gcTime: 0,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('report_status_events')
-        .select(`*, actor:profiles(${PERSON}), report:reports(id, title, reporting_period, organization:organizations(id, name, country))`)
-        .order('created_at', { ascending: false })
-        .limit(limit)
-      if (error) throw error
-      return data as unknown as (ReportEvent & {
-        report: (Pick<Tables<'reports'>, 'id' | 'title' | 'reporting_period'> & { organization: OrgRef }) | null
-      })[]
-    },
-  })
-}
-
-export function useTurnaround() {
-  return useQuery({
-    queryKey: ['turnaround'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('report_turnaround').select('*')
-      if (error) throw error
-      return data
+      const [partners, reports] = await Promise.all([
+        supabase.from('organizations').select('id, name').order('name'),
+        supabase
+          .from('reports')
+          .select(
+            `organization_id, submitted_at,
+             report_sections(section), report_documents(kind),
+             report_status_events(to_status, created_at, follow_up_reasons)`,
+          )
+          .filter('report_sections.body', 'match', '\\S') // same test submit_report uses for "filled in"
+          .order('id', { referencedTable: 'report_status_events', ascending: true }),
+      ])
+      if (partners.error) throw partners.error
+      if (reports.error) throw reports.error
+      return summarize(partners.data, reports.data)
     },
   })
 }
@@ -162,8 +164,6 @@ export function useRealtimeReports(enabled: boolean) {
     if (!enabled) return
     const refresh = (reportId?: string) => {
       qc.invalidateQueries({ queryKey: ['reports'] })
-      qc.invalidateQueries({ queryKey: ['events'] })
-      qc.invalidateQueries({ queryKey: ['turnaround'] })
       if (reportId) qc.invalidateQueries({ queryKey: ['report', reportId] })
     }
     const channel = supabase
@@ -201,7 +201,6 @@ function useWorkflowAction<TArgs>(
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['reports'] })
       qc.invalidateQueries({ queryKey: ['report'] })
-      qc.invalidateQueries({ queryKey: ['events'] })
       toast.success(i18n.t(`report.toast.${success}`))
     },
     onError: (err) => toast.error(serverErrorMessage(err.message)),

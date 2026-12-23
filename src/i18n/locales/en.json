@@ -344,36 +344,53 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "description": "Live. Changes from partners and reviewers appear without refreshing.",
-    "loadFailed": "Couldn’t load reports",
+    "asOf": "Data from {{time}}. Reload the page to update it.",
+    "loadFailed": "Couldn’t load the dashboard",
     "tryAgain": "Try again",
-    "byStatus": "Reports by status",
-    "waiting": "<b>{{count}}</b> waiting on the foundation",
-    "total_one": "<b>{{count}}</b> report in total",
-    "total_other": "<b>{{count}}</b> reports in total",
-    "median": "median decision in <b>{{duration}}</b>",
-    "noReports": "No reports yet.",
-    "queue": {
-      "title": "Review queue",
-      "description": "Submitted and in-review reports, longest waiting first.",
-      "empty": "Nothing waiting. Every submitted report has a decision.",
-      "waiting": "{{duration}} waiting",
-      "justArrived": "just arrived"
+    "compliance": {
+      "title": "Compliance",
+      "subtitle": "Which partners are not completing on time and why?",
+      "figure": "{{late}} <rest>of {{total}}</rest>",
+      "figureLabel": "partners have not submitted",
+      "chartTitle": "What’s missing from their reports",
+      "chartDescription": "How many of these partners still have to add each part.",
+      "part": {
+        "narrative": "Narrative (Word)",
+        "financial": "Financial report (Excel)"
+      },
+      "share": "{{count}} of {{total}} partners ({{share}})",
+      "empty": "Every partner has submitted."
     },
-    "partners": {
-      "title": "By partner",
-      "description": "Bars share one scale, so their lengths compare directly.",
-      "partner": "Partner",
-      "reports": "Reports",
-      "waiting": "Waiting",
-      "median": "Median decision",
-      "empty": "No partner reports yet."
+    "quality": {
+      "title": "Quality",
+      "subtitle": "Are the submissions good quality?",
+      "figureLabel": "of reviewed submissions needed a follow-up",
+      "detail": "{{followedUp}} of {{reviewed}} sent back for changes",
+      "chartTitle": "Top reasons for follow-up",
+      "chartDescription": "How many submissions were sent back for each reason. One can have several.",
+      "reason": {
+        "narrative_detail": "Word narrative needs more detail",
+        "financial_totals": "Excel totals don’t add up",
+        "results_numbers": "Results are missing numbers",
+        "wrong_period": "Files cover the wrong period",
+        "next_steps_unclear": "Next steps are unclear"
+      },
+      "share": "{{count}} of {{total}} follow-ups ({{share}})",
+      "withoutReason_one": "{{count}} more follow-up has no reason recorded.",
+      "withoutReason_other": "{{count}} more follow-ups have no reason recorded.",
+      "empty": "No submission has needed a follow-up."
     },
-    "activity": {
-      "title": "Recent activity",
-      "description": "Every status change across partners.",
-      "loadFailed": "Couldn’t load activity: {{message}}",
-      "empty": "No activity yet."
+    "reviews": {
+      "title": "Reviews",
+      "subtitle": "Are the staff reviewing them efficiently?",
+      "figureLabel": "median wait from Submitted to Under review",
+      "chartTitle": "Time to review",
+      "chartDescription": "From Under review to Approved, Rejected or Changes requested.",
+      "axis": "Days in review",
+      "share": "{{count}} of {{total}} reviews took {{days}} days",
+      "median_one": "Median of {{count}} review: {{duration}}.",
+      "median_other": "Median of {{count}} reviews: {{duration}}.",
+      "empty": "No review has finished yet."
     }
   },
   "accounts": {

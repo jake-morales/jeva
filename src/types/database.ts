@@ -189,6 +189,7 @@ export type Database = {
           actor_id: string | null
           comment: string | null
           created_at: string
+          follow_up_reasons: Database["public"]["Enums"]["follow_up_reason"][]
           from_status: Database["public"]["Enums"]["report_status"] | null
           id: number
           report_id: string
@@ -199,6 +200,7 @@ export type Database = {
           actor_id?: string | null
           comment?: string | null
           created_at?: string
+          follow_up_reasons?: Database["public"]["Enums"]["follow_up_reason"][]
           from_status?: Database["public"]["Enums"]["report_status"] | null
           id?: never
           report_id: string
@@ -208,6 +210,7 @@ export type Database = {
           actor_id?: string | null
           comment?: string | null
           created_at?: string
+          follow_up_reasons?: Database["public"]["Enums"]["follow_up_reason"][]
           from_status?: Database["public"]["Enums"]["report_status"] | null
           id?: never
           report_id?: string
@@ -427,6 +430,12 @@ export type Database = {
     Enums: {
       app_role: "partner" | "staff" | "admin"
       document_kind: "narrative" | "financial"
+      follow_up_reason:
+        | "narrative_detail"
+        | "financial_totals"
+        | "results_numbers"
+        | "wrong_period"
+        | "next_steps_unclear"
       report_section: "summary" | "results" | "next_steps"
       report_status:
         | "submitting"
@@ -564,6 +573,13 @@ export const Constants = {
     Enums: {
       app_role: ["partner", "staff", "admin"],
       document_kind: ["narrative", "financial"],
+      follow_up_reason: [
+        "narrative_detail",
+        "financial_totals",
+        "results_numbers",
+        "wrong_period",
+        "next_steps_unclear",
+      ],
       report_section: ["summary", "results", "next_steps"],
       report_status: [
         "submitting",

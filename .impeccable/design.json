@@ -58,20 +58,19 @@
       { "name": "color-transition", "value": "transition-colors 150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Hover on nav, rows, tabs, buttons." },
       { "name": "popover-in", "value": "100ms fade/zoom/slide (tw-animate-css)", "purpose": "Menus, selects, dialogs, tooltips." },
       { "name": "press", "value": "translateY(1px) on :active", "purpose": "Buttons." },
-      { "name": "arrow-nudge", "value": "translateX(2px) on group hover", "purpose": "Demo-role arrow on login." },
-      { "name": "live-ping", "value": "animate-ping on an approved-green dot; hidden under prefers-reduced-motion", "purpose": "Dashboard realtime indicator." }
+      { "name": "arrow-nudge", "value": "translateX(2px) on group hover", "purpose": "Demo-role arrow on login." }
     ],
     "breakpoints": [
       { "name": "sm", "value": "640px" },
       { "name": "md", "value": "768px", "purpose": "Rail appears; gutters 32px; headline 24px." },
       { "name": "lg", "value": "1024px", "purpose": "Report detail gains 340px sticky side panel." },
-      { "name": "xl", "value": "1280px", "purpose": "Dashboard gains 380px sticky activity column." }
+      { "name": "xl", "value": "1280px", "purpose": "Tailwind default." }
     ],
     "layout": {
       "railWidth": "232px",
       "loginColumn": "420px",
       "detailAside": "340px",
-      "dashboardAside": "380px"
+      "dashboardFigure": "280px"
     }
   },
   "components": [
@@ -132,11 +131,11 @@
       "css": ".ds-callout { padding:16px; border:1px solid color-mix(in oklab, #b93a0e 25%, transparent); border-radius:8px; background:#fff0e9; color:#1f1a1d; font:400 14px/20px 'Geist Variable', sans-serif; max-width:340px; } .ds-callout-next { margin:0; font-weight:500; } .ds-callout-quote { margin:12px 0 0; padding-top:12px; border-top:1px solid color-mix(in oklab, #b93a0e 20%, transparent); } .ds-callout-quote blockquote { margin:0; line-height:1.625; } .ds-callout-quote figcaption { margin-top:6px; font-size:12px; color:#6b6166; }"
     },
     {
-      "name": "Pipeline Bar",
+      "name": "Ranked Bars",
       "kind": "custom",
-      "description": "One-scale stacked bar of report status with a counted legend.",
-      "html": "<div class=\"ds-pipe\"><span style=\"flex:2;background:#c9c1c5\"></span><span style=\"flex:3;background:#7a4a8c\"></span><span style=\"flex:2;background:#f0a020\"></span><span style=\"flex:1;background:#e8451a\"></span><span style=\"flex:4;background:#2f8f5b\"></span><span style=\"flex:1;background:#d6338a\"></span></div><ul class=\"ds-legend\"><li><i style=\"background:#7a4a8c\"></i>Submitted <b>3</b></li><li><i style=\"background:#f0a020\"></i>Under review <b>2</b></li><li><i style=\"background:#2f8f5b\"></i>Approved <b>4</b></li></ul>",
-      "css": ".ds-pipe { display:flex; gap:2px; height:40px; width:100%; } .ds-pipe span { min-width:6px; height:100%; transition:opacity 150ms; } .ds-pipe span:hover { opacity:.85; } .ds-legend { display:flex; flex-wrap:wrap; gap:8px 24px; margin:12px 0 0; padding:0; list-style:none; font:400 14px/20px 'Geist Variable', sans-serif; color:#6b6166; } .ds-legend li { display:inline-flex; align-items:center; gap:8px; } .ds-legend i { width:10px; height:10px; border-radius:4.8px; } .ds-legend b { color:#1f1a1d; font-weight:600; font-variant-numeric:tabular-nums; }"
+      "description": "Dashboard bars on one scale, longest first, count at the tip; the top bar in plum, the rest neutral.",
+      "html": "<ol class=\"ds-rank\"><li><span>Financial report (Excel)</span><i style=\"width:210px;background:#801a50\"></i><b>7</b></li><li><span>Narrative (Word)</span><i style=\"width:120px;background:#9a8f95\"></i><b>4</b></li></ol>",
+      "css": ".ds-rank { display:grid; gap:12px; margin:0; padding:0; list-style:none; font:400 14px/20px 'Geist Variable', sans-serif; color:#1f1a1d; } .ds-rank li { display:flex; align-items:center; gap:8px; } .ds-rank span { width:224px; } .ds-rank i { height:20px; border-radius:0 4.8px 4.8px 0; } .ds-rank b { font-weight:600; font-variant-numeric:tabular-nums; }"
     },
     {
       "name": "Data Table",
@@ -162,7 +161,7 @@
       { "name": "The Status Owns Colour Rule", "body": "Apart from plum for brand and action, and red for errors, every hue on screen means a report status. Audit test: any coloured element that is not plum, error red or a `--status-*`/`--chart-*` token is drift.", "section": "colors" },
       { "name": "The Two-Token Rule", "body": "Text and icons use `--status-*-fg`. Filled marks use `STATUS_FILL`. Never set text in a chart fill, because amber and magenta fills fail contrast as text.", "section": "colors" },
       { "name": "The Attention Orange Rule", "body": "The changes-requested orange (#b93a0e as text) also marks anything that needs the partner's action: a missing document, the \"changes requested\" note in a table row, and any queue wait of seven days or more.", "section": "colors" },
-      { "name": "The Tabular Figures Rule", "body": "Every count, period, duration and code gets the `.tabular` class (`font-variant-numeric: tabular-nums`), so numbers align in columns and do not jitter during realtime updates.", "section": "typography" },
+      { "name": "The Tabular Figures Rule", "body": "Every count, period, duration and code gets the `.tabular` class (`font-variant-numeric: tabular-nums`), so numbers align in columns and do not jitter when they change.", "section": "typography" },
       { "name": "The Sentence Case Rule", "body": "Headings, buttons and labels are sentence case (\"Send for review\", \"Or try a demo role\"). There is no uppercase eyebrow text anywhere in the app.", "section": "typography" },
       { "name": "The Floating-Only Shadow Rule", "body": "A shadow means the element floats above the page (menus, selects). Panels, cards, tables and callouts are never shadowed.", "section": "elevation" },
       { "name": "The Dashed Means Draft Rule", "body": "A dashed outline only ever means \"not yet done\": the Submitting badge and unmet checklist items in the submit panel.", "section": "shapes" }
