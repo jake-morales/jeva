@@ -388,8 +388,8 @@
       "chartDescription": "Desde En revisión hasta Aprobado, Rechazado o Cambios solicitados.",
       "axis": "Días en revisión",
       "share": "{{count}} de {{total}} revisiones tomaron {{days}} días",
-      "median_one": "Mediana de {{count}} revisión: {{duration}}.",
-      "median_other": "Mediana de {{count}} revisiones: {{duration}}.",
+      "median_one": "Mediana de {{count}} revisión: {{duration}} (resaltada).",
+      "median_other": "Mediana de {{count}} revisiones: {{duration}} (resaltada).",
       "empty": "Aún no ha terminado ninguna revisión."
     }
   },

@@ -388,8 +388,8 @@
       "chartDescription": "From Under review to Approved, Rejected or Changes requested.",
       "axis": "Days in review",
       "share": "{{count}} of {{total}} reviews took {{days}} days",
-      "median_one": "Median of {{count}} review: {{duration}}.",
-      "median_other": "Median of {{count}} reviews: {{duration}}.",
+      "median_one": "Median of {{count}} review: {{duration}} (highlighted).",
+      "median_other": "Median of {{count}} reviews: {{duration}} (highlighted).",
       "empty": "No review has finished yet."
     }
   },
