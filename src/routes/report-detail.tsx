@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, Check as CheckIcon, Download, FileSpreadsheet, FileText, Loader2, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -39,6 +39,7 @@ export default function ReportDetailPage() {
   const { profile } = useAuth()
   const { data: report, isLoading, error } = useReport(id)
   const staff = isStaffRole(profile?.role)
+  const listSearch = useListSearch()
 
   if (isLoading) {
     return (
@@ -57,7 +58,7 @@ export default function ReportDetailPage() {
           {error ? serverErrorMessage(error.message) : t('report.notFoundBody')}
         </p>
         <Button variant="outline" className="mt-4" asChild>
-          <Link to="/reports">{t('report.back')}</Link>
+          <Link to={`/reports${listSearch}`}>{t('report.back')}</Link>
         </Button>
       </div>
     )
@@ -66,9 +67,16 @@ export default function ReportDetailPage() {
   return <ReportView key={report.id} report={report} staff={staff} />
 }
 
+/** The filters, sort and page the reports list had, so going back returns to the same place. */
+function useListSearch() {
+  const state = useLocation().state as { listSearch?: string } | null
+  return state?.listSearch ?? ''
+}
+
 function ReportView({ report, staff }: { report: ReportDetail; staff: boolean }) {
   const { t } = useTranslation()
   const { session } = useAuth()
+  const listSearch = useListSearch()
   const [sending, setSending] = useState(false)
   const sections = useReportSections(report.id)
   const code = reportCode(report.organization?.name, report.reporting_period, report.id)
@@ -98,7 +106,7 @@ function ReportView({ report, staff }: { report: ReportDetail; staff: boolean })
         }
       >
         <Button variant="link" asChild className="mt-2 -ml-3 h-auto px-3 text-muted-foreground">
-          <Link to="/reports">
+          <Link to={`/reports${listSearch}`}>
             <ArrowLeft className="size-3.5" aria-hidden /> {t('report.all')}
           </Link>
         </Button>

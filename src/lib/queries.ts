@@ -21,7 +21,6 @@ export type ReportListItem = Tables<'reports'> & {
   organization: OrgRef
   created_by_profile: PersonRef
   reviewer: PersonRef
-  documents: { kind: Tables<'report_documents'>['kind'] }[]
 }
 
 export type ReportEvent = Tables<'report_status_events'> & { actor: PersonRef }
@@ -44,17 +43,16 @@ export function useReports() {
   return useQuery({
     queryKey: ['reports'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const rows = await allRows((from, to) => supabase
         .from('reports')
         .select(
           `*, organization:organizations(id, name, country),
            created_by_profile:profiles!reports_created_by_fkey(${PERSON}),
-           reviewer:profiles!reports_reviewed_by_fkey(${PERSON}),
-           documents:report_documents(kind)`,
+           reviewer:profiles!reports_reviewed_by_fkey(${PERSON})`,
         )
-        .order('updated_at', { ascending: false })
-      if (error) throw error
-      return data as unknown as ReportListItem[]
+        .order('id') // the page sorts them; ids don't move while we read
+        .range(from, to))
+      return rows as unknown as ReportListItem[]
     },
   })
 }
