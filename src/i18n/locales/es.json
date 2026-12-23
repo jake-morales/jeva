@@ -146,16 +146,14 @@
     "allPartners": "Todos los socios",
     "filterByCountry": "Filtrar por país",
     "allCountries": "Todos los países",
-    "filterByPeriod": "Filtrar por período",
-    "anyPeriod": "Cualquier período",
-    "filterByFiles": "Filtrar por archivos",
-    "anyFiles": "Cualquier archivo",
+    "filterByQuarter": "Filtrar por trimestre",
+    "anyQuarter": "Cualquier trimestre",
     "filterByUpdated": "Filtrar por última actualización",
     "anyTime": "Actualizado en cualquier fecha",
     "updatedWithin": "Actualizado en los últimos {{days}} días",
     "clearFilters": "Quitar filtros",
-    "searchStaff": "Buscar por título, socio, período o código",
-    "searchPartner": "Buscar por título, período o código",
+    "searchStaff": "Buscar por título, socio, trimestre o código",
+    "searchPartner": "Buscar por título, trimestre o código",
     "searchLabel": "Buscar informes",
     "loadFailed": "No se pudieron cargar los informes: {{message}}",
     "filter": {
@@ -168,17 +166,10 @@
     "column": {
       "report": "Informe",
       "partner": "Socio",
-      "period": "Período",
+      "country": "País",
+      "quarter": "Trimestre",
       "status": "Estado",
-      "files": "Archivos",
       "updated": "Actualizado"
-    },
-    "files": {
-      "both": "Ambos adjuntos",
-      "none": "Ninguno aún",
-      "narrativeMissing": "Falta el narrativo",
-      "financialMissing": "Falta el financiero",
-      "incomplete": "Falta algún archivo"
     },
     "pagination": {
       "label": "Páginas de informes",
@@ -192,7 +183,7 @@
       "filtered": "Ningún informe coincide con este filtro.",
       "staff": "Aún no hay informes de socios. Aparecerán aquí en cuanto un socio inicie uno.",
       "partnerTitle": "Aún no hay informes",
-      "partnerBody": "Inicie su primer informe de este período. Después podrá escribirlo y adjuntar archivos."
+      "partnerBody": "Inicie su primer informe de este trimestre. Después podrá escribirlo y adjuntar archivos."
     }
   },
   "newReport": {

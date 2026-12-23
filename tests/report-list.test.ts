@@ -2,14 +2,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { filterReports, filesState, pageButtons, paginate, periodEnd, periodOptions, readListParams, sortReports } from '../src/lib/report-list.ts'
+import { filterReports, pageButtons, paginate, periodEnd, periodOptions, readListParams, sortReports } from '../src/lib/report-list.ts'
 import type { ListedReport, ReportFilters, Sort } from '../src/lib/report-list.ts'
 
 const NOW = Date.UTC(2026, 11, 23)
-const ORDER = ['submitting', 'submitted', 'under_review', 'changes_requested', 'approved', 'rejected'] as const
-const ANY: ReportFilters = { query: '', organization: null, country: null, period: null, files: null, updatedWithin: null }
+const ANY: ReportFilters = { query: '', organization: null, country: null, period: null, updatedWithin: null }
 
-/** A complete, approved report updated the given number of days ago. */
+/** An approved report updated the given number of days ago. */
 const report = (id: string, daysAgo: number, r: Partial<ListedReport> = {}): ListedReport => ({
   id,
   title: `Report ${id}`,
@@ -18,33 +17,27 @@ const report = (id: string, daysAgo: number, r: Partial<ListedReport> = {}): Lis
   updated_at: new Date(NOW - daysAgo * 86_400_000).toISOString(),
   organization_id: 'org-1',
   organization: { name: 'Kaveri Vision Trust', country: 'India' },
-  documents: [{ kind: 'narrative' }, { kind: 'financial' }],
   ...r,
 })
 
 const ids = (rs: ListedReport[]) => rs.map((r) => r.id).join(' ')
 const filter = (rs: ListedReport[], f: Partial<ReportFilters>) => ids(filterReports(rs, { ...ANY, ...f }, (r) => `CODE-${r.id}`, NOW))
-const sort = (rs: ListedReport[], key: Sort['key'], direction: Sort['direction']) => ids(sortReports(rs, { key, direction }, ORDER, 'en'))
+const sort = (rs: ListedReport[], key: Sort['key'], direction: Sort['direction']) => ids(sortReports(rs, { key, direction }, 'en'))
 
 test('each filter narrows the list, and filters combine', () => {
   const nepal = { organization_id: 'org-2', organization: { name: 'Himalaya Sight', country: 'Nepal' } }
   const rs = [
     report('a', 1),
-    report('b', 20, { ...nepal, documents: [{ kind: 'narrative' }] }),
-    report('c', 60, { ...nepal, reporting_period: ' 2026  q2', documents: [] }),
-    report('d', 200, { documents: [{ kind: 'financial' }] }),
+    report('b', 20, nepal),
+    report('c', 60, { ...nepal, reporting_period: ' 2026  q2' }),
+    report('d', 200),
   ]
   assert.equal(filter(rs, {}), 'a b c d')
   assert.equal(filter(rs, { organization: 'org-2' }), 'b c')
   assert.equal(filter(rs, { country: 'India' }), 'a d')
   assert.equal(filter(rs, { period: '2026 Q2' }), 'c')
   assert.equal(filter(rs, { updatedWithin: '30' }), 'a b')
-  assert.equal(filter(rs, { files: 'both' }), 'a')
-  assert.equal(filter(rs, { files: 'incomplete' }), 'b c d')
-  assert.equal(filter(rs, { files: 'narrativeMissing' }), 'd')
-  assert.equal(filter(rs, { files: 'financialMissing' }), 'b')
-  assert.equal(filter(rs, { files: 'none' }), 'c')
-  assert.equal(filter(rs, { country: 'Nepal', files: 'incomplete', updatedWithin: '30' }), 'b')
+  assert.equal(filter(rs, { country: 'Nepal', updatedWithin: '30' }), 'b')
 })
 
 test('search looks at title, partner, country, period and code, ignoring case and outer spaces', () => {
@@ -53,37 +46,38 @@ test('search looks at title, partner, country, period and code, ignoring case an
   assert.equal(filter(rs, { query: 'fy2026' }), 'b')
 })
 
-test('sorts every column both ways', () => {
+test('sorts by title, partner, country and last update, both ways', () => {
+  const org = (name: string, country: string | null) => ({ organization: { name, country } })
   const rs = [
-    report('a', 3, { title: 'banana', status: 'rejected', documents: [] }),
-    report('b', 1, { title: 'Apple', status: 'submitted', organization: { name: 'Zambezi', country: null } }),
-    report('c', 2, { title: 'cherry', status: 'under_review', organization: { name: 'altiplano', country: null }, documents: [{ kind: 'financial' }] }),
+    report('a', 3, { title: 'banana', ...org('Mekong', 'nepal') }),
+    report('b', 1, { title: 'Apple', ...org('Zambezi', 'Zambia') }),
+    report('c', 2, { title: 'cherry', ...org('altiplano', 'Bolivia') }),
   ]
   assert.equal(sort(rs, 'updated', 'desc'), 'b c a')
   assert.equal(sort(rs, 'updated', 'asc'), 'a c b')
   assert.equal(sort(rs, 'report', 'asc'), 'b a c')
   assert.equal(sort(rs, 'report', 'desc'), 'c a b')
   assert.equal(sort(rs, 'partner', 'asc'), 'c a b')
-  assert.equal(sort(rs, 'status', 'asc'), 'b c a')
-  assert.equal(sort(rs, 'files', 'asc'), 'a c b')
-  assert.equal(sort(rs, 'files', 'desc'), 'b c a')
+  assert.equal(sort(rs, 'country', 'asc'), 'c a b')
+  assert.equal(sort(rs, 'country', 'desc'), 'b a c')
+  const unknown = report('x', 0, org('No country', null))
+  assert.equal(sort([unknown, ...rs], 'country', 'asc'), 'c a b x')
+  assert.equal(sort([unknown, ...rs], 'country', 'desc'), 'b a c x')
 })
 
 test('ties stay newest first in both directions, and the input is not reordered', () => {
   const rs = [report('old', 9), report('new', 1), report('mid', 5)]
-  assert.equal(sort(rs, 'status', 'asc'), 'new mid old')
-  assert.equal(sort(rs, 'status', 'desc'), 'new mid old')
+  assert.equal(sort(rs, 'country', 'asc'), 'new mid old')
+  assert.equal(sort(rs, 'country', 'desc'), 'new mid old')
   assert.equal(ids(rs), 'old new mid')
 })
 
-test('periods sort by when they end, and ones without a year go last both ways', () => {
+test('quarter options run newest first by when they end, with ones that have no year last', () => {
   assert.equal(periodEnd('2026 Q2'), periodEnd('2026 H1'))
   assert.equal(periodEnd('FY2026'), periodEnd('Q4 2026'))
   assert.equal(periodEnd('spring'), null)
   const p = (id: string, reporting_period: string) => report(id, 1, { reporting_period })
   const rs = [p('x', 'spring'), p('q3', '2026 Q3'), p('q1', '2026 Q1'), p('last', '2025 Q4'), p('h1', '2026 H1')]
-  assert.equal(sort(rs, 'period', 'asc'), 'last q1 h1 q3 x')
-  assert.equal(sort(rs, 'period', 'desc'), 'q3 h1 q1 last x')
   assert.deepEqual(periodOptions([...rs, p('dup', '2026  q3 ')]).map((o) => o.label), ['2026 Q3', '2026 H1', '2026 Q1', '2025 Q4', 'spring'])
 })
 
@@ -118,14 +112,11 @@ test('the address bar is read safely, and partners cannot use staff-only filters
   const read = (q: string, staff = true) => readListParams(new URLSearchParams(q), staff)
   assert.deepEqual(read('').sort, { key: 'updated', direction: 'desc' })
   assert.deepEqual(read('sort=partner.desc').sort, { key: 'partner', direction: 'desc' })
-  assert.deepEqual(read('sort=period').sort, { key: 'period', direction: 'desc' })
+  assert.deepEqual(read('sort=country').sort, { key: 'country', direction: 'asc' })
+  for (const key of ['status', 'period', 'quarter', 'files']) assert.deepEqual(read(`sort=${key}.asc`).sort, { key: 'updated', direction: 'desc' }, key)
   assert.deepEqual(read('sort=nonsense.asc').sort, { key: 'updated', direction: 'desc' })
-  assert.equal(read('files=nonsense&updated=8').files, null)
   assert.equal(read('updated=8').updatedWithin, null)
-  const partner = read('sort=partner.asc&org=x&country=Nepal&period=2026 Q3', false)
+  const partner = read('sort=partner.asc&org=x&country=Nepal&quarter=2026 Q3', false)
+  assert.equal(read('sort=country.asc', false).sort.key, 'updated')
   assert.deepEqual([partner.sort.key, partner.organization, partner.country, partner.period], ['updated', null, null, '2026 Q3'])
-})
-
-test('files state', () => {
-  assert.equal(filesState([{ kind: 'narrative' }, { kind: 'narrative' }]), 'financialMissing')
 })

@@ -21,7 +21,6 @@ export type ReportListItem = Tables<'reports'> & {
   organization: OrgRef
   created_by_profile: PersonRef
   reviewer: PersonRef
-  documents: { kind: Tables<'report_documents'>['kind'] }[]
 }
 
 export type ReportEvent = Tables<'report_status_events'> & { actor: PersonRef }
@@ -49,8 +48,7 @@ export function useReports() {
         .select(
           `*, organization:organizations(id, name, country),
            created_by_profile:profiles!reports_created_by_fkey(${PERSON}),
-           reviewer:profiles!reports_reviewed_by_fkey(${PERSON}),
-           documents:report_documents(kind)`,
+           reviewer:profiles!reports_reviewed_by_fkey(${PERSON})`,
         )
         .order('id') // the page sorts them; ids don't move while we read
         .range(from, to))

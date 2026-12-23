@@ -1,10 +1,10 @@
 // How the reports table is filtered, sorted and split into pages.
 // No React or Supabase in here, so `npm test` can run it.
-import type { DocumentKind, ReportStatus } from '@/lib/status'
+import type { ReportStatus } from '@/lib/status'
 
 export const PAGE_SIZE = 15
 
-export const SORT_KEYS = ['report', 'partner', 'period', 'status', 'files', 'updated'] as const
+export const SORT_KEYS = ['report', 'partner', 'country', 'updated'] as const
 export type SortKey = (typeof SORT_KEYS)[number]
 export type SortDirection = 'asc' | 'desc'
 export interface Sort {
@@ -14,22 +14,13 @@ export interface Sort {
 
 export const DEFAULT_SORT: Sort = { key: 'updated', direction: 'desc' }
 
-/** Where a column starts when first chosen: newest first for time, A to Z (or first step first) for the rest. */
+/** Where a column starts when first chosen: newest first for time, A to Z for the rest. */
 export const FIRST_DIRECTION: Record<SortKey, SortDirection> = {
   report: 'asc',
   partner: 'asc',
-  period: 'desc',
-  status: 'asc',
-  files: 'asc',
+  country: 'asc',
   updated: 'desc',
 }
-
-/** Which files a report has. In sort order: the least complete first. */
-export const FILES_STATES = ['none', 'narrativeMissing', 'financialMissing', 'both'] as const
-export type FilesState = (typeof FILES_STATES)[number]
-/** `incomplete` is any report that still needs a file. */
-export const FILES_FILTERS = ['both', 'incomplete', 'narrativeMissing', 'financialMissing', 'none'] as const
-export type FilesFilter = (typeof FILES_FILTERS)[number]
 
 /** "Updated in the last N days". */
 export const UPDATED_WITHIN = ['7', '30', '90'] as const
@@ -43,7 +34,6 @@ export interface ListedReport {
   updated_at: string
   organization_id: string
   organization: { name: string; country: string | null } | null
-  documents: { kind: DocumentKind }[]
 }
 
 /** Everything that narrows the table except the status tabs. Null means "any". */
@@ -52,19 +42,10 @@ export interface ReportFilters {
   organization: string | null
   country: string | null
   period: string | null
-  files: FilesFilter | null
   updatedWithin: UpdatedWithin | null
 }
 
-export function filesState(documents: { kind: DocumentKind }[]): FilesState {
-  const narrative = documents.some((d) => d.kind === 'narrative')
-  const financial = documents.some((d) => d.kind === 'financial')
-  if (narrative && financial) return 'both'
-  if (narrative) return 'financialMissing'
-  return financial ? 'narrativeMissing' : 'none'
-}
-
-/** Partners type the period themselves, so "2026 q3" and "2026  Q3" have to count as one. */
+/** The app calls this the quarter; the database calls it the reporting period. Partners type it themselves, so "2026 q3" and "2026  Q3" have to count as one. */
 export const periodKey = (period: string) => period.trim().replace(/\s+/g, ' ').toUpperCase()
 
 /**
@@ -117,10 +98,6 @@ export function filterReports<T extends ListedReport>(reports: T[], f: ReportFil
     if (f.country !== null && r.organization?.country !== f.country) return false
     if (f.period !== null && periodKey(r.reporting_period) !== f.period) return false
     if (since !== null && new Date(r.updated_at).getTime() < since) return false
-    if (f.files !== null) {
-      const state = filesState(r.documents)
-      if (f.files === 'incomplete' ? state === 'both' : state !== f.files) return false
-    }
     return (
       !q ||
       [r.title, r.reporting_period, r.organization?.name, r.organization?.country, codeOf(r)].some((s) => s?.toLowerCase().includes(q))
@@ -129,7 +106,7 @@ export function filterReports<T extends ListedReport>(reports: T[], f: ReportFil
 }
 
 /** Sorted copy. Rows that tie on the chosen column stay newest first. */
-export function sortReports<T extends ListedReport>(reports: T[], sort: Sort, statusOrder: readonly ReportStatus[], language: string) {
+export function sortReports<T extends ListedReport>(reports: T[], sort: Sort, language: string) {
   const text = compareText(language)
   const sign = sort.direction === 'asc' ? 1 : -1
   const updated: Compare<T> = (a, b) => new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime()
@@ -137,11 +114,7 @@ export function sortReports<T extends ListedReport>(reports: T[], sort: Sort, st
   const by: Record<SortKey, Compare<T>> = {
     report: (a, b) => sign * text(a.title, b.title),
     partner: (a, b) => nullsLast(a.organization?.name ?? null, b.organization?.name ?? null, (x, y) => sign * text(x, y)),
-    period: (a, b) =>
-      nullsLast(periodEnd(a.reporting_period), periodEnd(b.reporting_period), (x, y) => sign * (x - y)) ||
-      sign * text(periodKey(a.reporting_period), periodKey(b.reporting_period)),
-    status: (a, b) => sign * (statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status)),
-    files: (a, b) => sign * (FILES_STATES.indexOf(filesState(a.documents)) - FILES_STATES.indexOf(filesState(b.documents))),
+    country: (a, b) => nullsLast(a.organization?.country ?? null, b.organization?.country ?? null, (x, y) => sign * text(x, y)),
     updated: (a, b) => sign * updated(a, b),
   }
   return [...reports].sort((a, b) => by[sort.key](a, b) || updated(b, a) || (a.id < b.id ? -1 : 1))
@@ -182,7 +155,7 @@ export function readListParams(params: URLSearchParams, staff: boolean) {
   const [key, direction] = (params.get('sort') ?? '').split('.')
   const sortKey = oneOf(SORT_KEYS, key ?? null)
   const sort: Sort =
-    sortKey && (staff || sortKey !== 'partner')
+    sortKey && (staff || (sortKey !== 'partner' && sortKey !== 'country'))
       ? { key: sortKey, direction: oneOf(['asc', 'desc'], direction ?? null) ?? FIRST_DIRECTION[sortKey] }
       : DEFAULT_SORT
   return {
@@ -190,8 +163,7 @@ export function readListParams(params: URLSearchParams, staff: boolean) {
     page: Number(params.get('page') ?? 1),
     organization: staff ? params.get('org') : null,
     country: staff ? params.get('country') : null,
-    period: params.get('period'),
-    files: oneOf(FILES_FILTERS, params.get('files')),
+    period: params.get('quarter'),
     updatedWithin: oneOf(UPDATED_WITHIN, params.get('updated')),
   }
 }

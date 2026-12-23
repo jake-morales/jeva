@@ -9,11 +9,9 @@ import { serverErrorMessage } from '@/lib/server-errors'
 import { useOrganizations, useReports, type ReportListItem } from '@/lib/queries'
 import {
   DEFAULT_SORT,
-  FILES_FILTERS,
   FIRST_DIRECTION,
   UPDATED_WITHIN,
   compareText,
-  filesState,
   filterReports,
   paginate,
   periodOptions,
@@ -22,7 +20,7 @@ import {
   type Sort,
   type SortKey,
 } from '@/lib/report-list'
-import { reportCode, STATUS_ORDER, type ReportStatus } from '@/lib/status'
+import { reportCode, type ReportStatus } from '@/lib/status'
 import { timeAgo, formatDate } from '@/lib/format'
 import { currentLanguage } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -80,11 +78,11 @@ export default function ReportsPage() {
   const [params, setParams] = useSearchParams()
   const tab = tabs.find((f) => f.key === params.get('filter')) ?? tabs[0]!
   const query = params.get('q') ?? ''
-  const { sort, page: requestedPage, organization, country, period, files, updatedWithin } = useMemo(
+  const { sort, page: requestedPage, organization, country, period, updatedWithin } = useMemo(
     () => readListParams(params, staff),
     [params, staff],
   )
-  const narrowed = [query, organization, country, period, files, updatedWithin].some(Boolean)
+  const narrowed = [query, organization, country, period, updatedWithin].some(Boolean)
 
   /** Null removes a parameter. Any change to what is listed goes back to page 1. */
   const update = (changes: Record<string, string | null>) => {
@@ -96,7 +94,7 @@ export default function ReportsPage() {
     setParams(next, { replace: true })
   }
 
-  const clearFilters = () => update({ q: null, org: null, country: null, period: null, files: null, updated: null })
+  const clearFilters = () => update({ q: null, org: null, country: null, quarter: null, updated: null })
 
   const toggleSort = (key: SortKey) => {
     const direction = sort.key !== key ? FIRST_DIRECTION[key] : sort.direction === 'asc' ? 'desc' : 'asc'
@@ -112,11 +110,11 @@ export default function ReportsPage() {
 
   // Everything but the tab, so each tab's count says what choosing it would show.
   const scoped = useMemo(
-    () => filterReports(reports ?? [], { query, organization, country, period, files, updatedWithin }, codeOf),
-    [reports, query, organization, country, period, files, updatedWithin],
+    () => filterReports(reports ?? [], { query, organization, country, period, updatedWithin }, codeOf),
+    [reports, query, organization, country, period, updatedWithin],
   )
   const sorted = useMemo(
-    () => sortReports(scoped.filter((r) => tab.match(r.status)), sort, STATUS_ORDER, language),
+    () => sortReports(scoped.filter((r) => tab.match(r.status)), sort, language),
     [scoped, tab, sort, language],
   )
   const page = paginate(sorted, requestedPage)
@@ -134,7 +132,7 @@ export default function ReportsPage() {
     update(keepsPartner ? { country: value } : { country: value, org: null })
   }
 
-  const columnCount = staff ? 6 : 5
+  const columnCount = staff ? 6 : 4
   const head = (key: SortKey, className?: string) => (
     <SortableHead label={t(`reports.column.${key}`)} sort={sort} sortKey={key} onSort={toggleSort} className={className} />
   )
@@ -219,18 +217,11 @@ export default function ReportsPage() {
             </>
           )}
           <FilterSelect
-            label={t('reports.filterByPeriod')}
-            anyLabel={t('reports.anyPeriod')}
+            label={t('reports.filterByQuarter')}
+            anyLabel={t('reports.anyQuarter')}
             value={period}
             options={periods}
-            onChange={(v) => update({ period: v })}
-          />
-          <FilterSelect
-            label={t('reports.filterByFiles')}
-            anyLabel={t('reports.anyFiles')}
-            value={files}
-            options={FILES_FILTERS.map((f) => ({ value: f, label: t(`reports.files.${f}`) }))}
-            onChange={(v) => update({ files: v })}
+            onChange={(v) => update({ quarter: v })}
           />
           <FilterSelect
             label={t('reports.filterByUpdated')}
@@ -257,9 +248,9 @@ export default function ReportsPage() {
                 <TableRow>
                   {head('report', 'min-w-64')}
                   {staff && head('partner')}
-                  {head('period')}
-                  {head('status')}
-                  {head('files')}
+                  {staff && head('country')}
+                  <TableHead className="text-muted-foreground">{t('reports.column.quarter')}</TableHead>
+                  <TableHead className="text-muted-foreground">{t('reports.column.status')}</TableHead>
                   {head('updated', 'text-right')}
                 </TableRow>
               </TableHeader>
@@ -359,7 +350,6 @@ function FilterSelect({
 
 function ReportRow({ report: r, staff, listSearch, onOpen }: { report: ReportListItem; staff: boolean; listSearch: string; onOpen: () => void }) {
   const { t } = useTranslation()
-  const files = filesState(r.documents)
   const needsPartner = !staff && (r.status === 'submitting' || r.status === 'changes_requested')
   return (
     <TableRow className="cursor-pointer" onClick={onOpen}>
@@ -382,22 +372,14 @@ function ReportRow({ report: r, staff, listSearch, onOpen }: { report: ReportLis
         </div>
       </TableCell>
       {staff && (
-        <TableCell>
-          <div className="text-sm">{r.organization?.name}</div>
-          <div className="text-xs text-muted-foreground">{r.organization?.country}</div>
-        </TableCell>
+        <>
+          <TableCell>{r.organization?.name}</TableCell>
+          <TableCell>{r.organization?.country}</TableCell>
+        </>
       )}
       <TableCell className="tabular whitespace-nowrap">{r.reporting_period}</TableCell>
       <TableCell>
         <StatusBadge status={r.status} />
-      </TableCell>
-      <TableCell className="whitespace-nowrap text-sm">
-        <span
-          className={files === 'both' ? 'text-muted-foreground' : 'font-medium'}
-          style={files === 'both' ? undefined : { color: 'var(--status-changes-fg)' }}
-        >
-          {t(`reports.files.${files}`)}
-        </span>
       </TableCell>
       <TableCell className="text-right whitespace-nowrap text-muted-foreground" title={formatDate(r.updated_at)}>
         {timeAgo(r.updated_at)}

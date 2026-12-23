@@ -40,7 +40,7 @@ RLS decides what each user can *read*. A few explicit Postgres functions decide 
 
 ## Finding a report
 
-The reports table shows 15 at a time. Every column sorts, and staff can filter by status, partner, country, period, files and last update (partners get the same, minus partner and country) or search by title, partner, country, period or code. The view lives in the address bar, so it survives a reload and can be shared as a link. The browser holds the whole list and does this work itself; the rules are in `src/lib/report-list.ts`.
+The reports table shows 15 at a time. Staff can sort by report, partner, country and last update, filter by status, partner, country, quarter and last update, or search by title, partner, country, quarter or code. Partners get the same, minus partner and country. "Quarter" is what the table calls `reporting_period`. The view lives in the address bar, so it survives a reload and can be shared as a link. The browser holds the whole list and does this work itself; the rules are in `src/lib/report-list.ts`.
 
 ## Writing a report on a poor connection
 

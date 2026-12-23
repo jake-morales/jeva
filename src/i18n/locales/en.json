@@ -146,16 +146,14 @@
     "allPartners": "All partners",
     "filterByCountry": "Filter by country",
     "allCountries": "All countries",
-    "filterByPeriod": "Filter by period",
-    "anyPeriod": "Any period",
-    "filterByFiles": "Filter by files",
-    "anyFiles": "Any files",
+    "filterByQuarter": "Filter by quarter",
+    "anyQuarter": "Any quarter",
     "filterByUpdated": "Filter by last update",
     "anyTime": "Updated any time",
     "updatedWithin": "Updated in the last {{days}} days",
     "clearFilters": "Clear filters",
-    "searchStaff": "Search title, partner, period or code",
-    "searchPartner": "Search title, period or code",
+    "searchStaff": "Search title, partner, quarter or code",
+    "searchPartner": "Search title, quarter or code",
     "searchLabel": "Search reports",
     "loadFailed": "Couldn’t load reports: {{message}}",
     "filter": {
@@ -168,17 +166,10 @@
     "column": {
       "report": "Report",
       "partner": "Partner",
-      "period": "Period",
+      "country": "Country",
+      "quarter": "Quarter",
       "status": "Status",
-      "files": "Files",
       "updated": "Updated"
-    },
-    "files": {
-      "both": "Both attached",
-      "none": "None yet",
-      "narrativeMissing": "Narrative missing",
-      "financialMissing": "Financial missing",
-      "incomplete": "Any file missing"
     },
     "pagination": {
       "label": "Pages of reports",
@@ -192,7 +183,7 @@
       "filtered": "No reports match this filter.",
       "staff": "No partner reports yet. They’ll appear here the moment a partner starts one.",
       "partnerTitle": "No reports yet",
-      "partnerBody": "Start your first report for this period. You can write it and attach files next."
+      "partnerBody": "Start your first report for this quarter. You can write it and attach files next."
     }
   },
   "newReport": {
