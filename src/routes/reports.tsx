@@ -1,6 +1,6 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowDown, ArrowUp, ChevronsUpDown, Plus, Search, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown, Plus, Search, X } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
@@ -28,6 +28,13 @@ import { PageHeader } from '@/components/app-shell'
 import { StatusBadge } from '@/components/status-badge'
 import { TablePagination } from '@/components/table-pagination'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -78,18 +85,18 @@ export default function ReportsPage() {
   const [params, setParams] = useSearchParams()
   const tab = tabs.find((f) => f.key === params.get('filter')) ?? tabs[0]!
   const query = params.get('q') ?? ''
-  const { sort, page: requestedPage, organization, country, period, updatedWithin } = useMemo(
+  const { sort, page: requestedPage, organizations, countries, periods, updatedWithin } = useMemo(
     () => readListParams(params, staff),
     [params, staff],
   )
-  const narrowed = [query, organization, country, period, updatedWithin].some(Boolean)
+  const narrowed = Boolean(query || organizations.length || countries.length || periods.length || updatedWithin)
 
-  /** Null removes a parameter. Any change to what is listed goes back to page 1. */
-  const update = (changes: Record<string, string | null>) => {
+  /** Null or an empty list removes a parameter. Any change to what is listed goes back to page 1. */
+  const update = (changes: Record<string, string | string[] | null>) => {
     const next = new URLSearchParams(params)
     for (const [key, value] of Object.entries({ page: null, ...changes })) {
-      if (value) next.set(key, value)
-      else next.delete(key)
+      next.delete(key)
+      for (const v of [value ?? []].flat()) if (v) next.append(key, v)
     }
     setParams(next, { replace: true })
   }
@@ -110,8 +117,8 @@ export default function ReportsPage() {
 
   // Everything but the tab, so each tab's count says what choosing it would show.
   const scoped = useMemo(
-    () => filterReports(reports ?? [], { query, organization, country, period, updatedWithin }, codeOf),
-    [reports, query, organization, country, period, updatedWithin],
+    () => filterReports(reports ?? [], { query, organizations, countries, periods, updatedWithin }, codeOf),
+    [reports, query, organizations, countries, periods, updatedWithin],
   )
   const sorted = useMemo(
     () => sortReports(scoped.filter((r) => tab.match(r.status)), sort, language),
@@ -119,17 +126,17 @@ export default function ReportsPage() {
   )
   const page = paginate(sorted, requestedPage)
 
-  const countries = useMemo(
+  const countryOptions = useMemo(
     () => [...new Set(orgs?.map((o) => o.country).filter((c) => c !== null))].sort(compareText(language)),
     [orgs, language],
   )
-  const partners = orgs?.filter((o) => !country || o.country === country) ?? []
-  const periods = useMemo(() => periodOptions(reports ?? []), [reports])
+  const inCountries = (chosen: string[]) => orgs?.filter((o) => !chosen.length || (o.country !== null && chosen.includes(o.country))) ?? []
+  const quarterOptions = useMemo(() => periodOptions(reports ?? []), [reports])
 
-  const chooseCountry = (value: string | null) => {
-    // A partner from another country would leave the table empty.
-    const keepsPartner = !value || orgs?.find((o) => o.id === organization)?.country === value
-    update(keepsPartner ? { country: value } : { country: value, org: null })
+  const chooseCountries = (chosen: string[]) => {
+    // Partners outside the chosen countries match nothing, and are no longer in the partner list to untick.
+    const partners = inCountries(chosen)
+    update({ country: chosen, org: chosen.length ? organizations.filter((id) => partners.some((o) => o.id === id)) : organizations })
   }
 
   const columnCount = staff ? 6 : 4
@@ -200,27 +207,30 @@ export default function ReportsPage() {
           </div>
           {staff && (
             <>
-              <FilterSelect
+              <FilterMultiSelect
                 label={t('reports.filterByPartner')}
                 anyLabel={t('reports.allPartners')}
-                value={organization}
-                options={partners.map((o) => ({ value: o.id, label: o.name }))}
+                countLabel={(count) => t('reports.partnerCount', { count })}
+                values={organizations}
+                options={inCountries(countries).map((o) => ({ value: o.id, label: o.name }))}
                 onChange={(v) => update({ org: v })}
               />
-              <FilterSelect
+              <FilterMultiSelect
                 label={t('reports.filterByCountry')}
                 anyLabel={t('reports.allCountries')}
-                value={country}
-                options={countries.map((c) => ({ value: c, label: c }))}
-                onChange={chooseCountry}
+                countLabel={(count) => t('reports.countryCount', { count })}
+                values={countries}
+                options={countryOptions.map((c) => ({ value: c, label: c }))}
+                onChange={chooseCountries}
               />
             </>
           )}
-          <FilterSelect
+          <FilterMultiSelect
             label={t('reports.filterByQuarter')}
             anyLabel={t('reports.anyQuarter')}
-            value={period}
-            options={periods}
+            countLabel={(count) => t('reports.quarterCount', { count })}
+            values={periods}
+            options={quarterOptions}
             onChange={(v) => update({ quarter: v })}
           />
           <FilterSelect
@@ -314,8 +324,15 @@ function SortableHead({
   )
 }
 
-// Radix Select has no empty value, so "any" stands in for it. Ids, countries and periods are never this.
+// Radix Select has no empty value, so "any" stands in for it.
 const ANY = '__any'
+
+interface FilterOption {
+  value: string
+  label: string
+}
+
+const FILTER_IN_USE = 'border-primary/40 bg-accent text-accent-foreground'
 
 function FilterSelect({
   label,
@@ -327,12 +344,12 @@ function FilterSelect({
   label: string
   anyLabel: string
   value: string | null
-  options: { value: string; label: string }[]
+  options: FilterOption[]
   onChange: (value: string | null) => void
 }) {
   return (
     <Select value={value ?? ANY} onValueChange={(v) => onChange(v === ANY ? null : v)}>
-      <SelectTrigger aria-label={label} className={cn('max-w-56', value && 'border-primary/40 bg-accent text-accent-foreground')}>
+      <SelectTrigger aria-label={label} className={cn('max-w-56', value && FILTER_IN_USE)}>
         {/* The filter's name stands in while the options load, or if the address bar names one that's gone. */}
         <SelectValue>{value === null ? anyLabel : (options.find((o) => o.value === value)?.label ?? label)}</SelectValue>
       </SelectTrigger>
@@ -345,6 +362,69 @@ function FilterSelect({
         ))}
       </SelectContent>
     </Select>
+  )
+}
+
+interface MultiSelectProps {
+  anyLabel: string
+  /** The options ticked. None means any. */
+  values: string[]
+  options: FilterOption[]
+  onChange: (values: string[]) => void
+}
+
+/** A filter that takes several values. The menu stays open while they are ticked. */
+function FilterMultiSelect({ label, countLabel, ...menu }: MultiSelectProps & { label: string; countLabel: (count: number) => string }) {
+  const { anyLabel, values, options } = menu
+  // As in FilterSelect, the filter's name stands in for a value that isn't in the list.
+  const summary =
+    values.length === 0 ? anyLabel : values.length === 1 ? (options.find((o) => o.value === values[0])?.label ?? label) : countLabel(values.length)
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          aria-label={`${label}: ${summary}`}
+          className={cn('max-w-56 border-input bg-transparent pr-2 font-normal', values.length > 0 && FILTER_IN_USE)}
+        >
+          <span className="truncate">{summary}</span>
+          <ChevronDown aria-hidden className="text-muted-foreground" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-auto max-w-80 min-w-(--radix-dropdown-menu-trigger-width)">
+        <MultiSelectItems {...menu} />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/** Mounted each time the menu opens. */
+function MultiSelectItems({ anyLabel, values, options, onChange }: MultiSelectProps) {
+  // What was ticked on opening comes first, so it can be found in a long list. Fixed until the next opening, so rows don't move under the pointer.
+  const [first] = useState(values)
+  const top = options.filter((o) => first.includes(o.value))
+  const rest = options.filter((o) => !first.includes(o.value))
+  const keepOpen = (e: Event) => e.preventDefault()
+  const item = (o: FilterOption) => (
+    <DropdownMenuCheckboxItem
+      key={o.value}
+      checked={values.includes(o.value)}
+      onCheckedChange={(on) => onChange(on ? [...values, o.value] : values.filter((v) => v !== o.value))}
+      onSelect={keepOpen}
+    >
+      {o.label}
+    </DropdownMenuCheckboxItem>
+  )
+  return (
+    <>
+      <DropdownMenuCheckboxItem checked={values.length === 0} onCheckedChange={() => onChange([])} onSelect={keepOpen}>
+        {anyLabel}
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuSeparator />
+      {top.map(item)}
+      {top.length > 0 && rest.length > 0 && <DropdownMenuSeparator />}
+      {rest.map(item)}
+    </>
   )
 }
 

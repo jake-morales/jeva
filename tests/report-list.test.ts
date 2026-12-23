@@ -6,7 +6,7 @@ import { filterReports, pageButtons, paginate, periodEnd, periodOptions, readLis
 import type { ListedReport, ReportFilters, Sort } from '../src/lib/report-list.ts'
 
 const NOW = Date.UTC(2026, 11, 23)
-const ANY: ReportFilters = { query: '', organization: null, country: null, period: null, updatedWithin: null }
+const ANY: ReportFilters = { query: '', organizations: [], countries: [], periods: [], updatedWithin: null }
 
 /** An approved report updated the given number of days ago. */
 const report = (id: string, daysAgo: number, r: Partial<ListedReport> = {}): ListedReport => ({
@@ -33,11 +33,21 @@ test('each filter narrows the list, and filters combine', () => {
     report('d', 200),
   ]
   assert.equal(filter(rs, {}), 'a b c d')
-  assert.equal(filter(rs, { organization: 'org-2' }), 'b c')
-  assert.equal(filter(rs, { country: 'India' }), 'a d')
-  assert.equal(filter(rs, { period: '2026 Q2' }), 'c')
+  assert.equal(filter(rs, { organizations: ['org-2'] }), 'b c')
+  assert.equal(filter(rs, { countries: ['India'] }), 'a d')
+  assert.equal(filter(rs, { periods: ['2026 Q2'] }), 'c')
   assert.equal(filter(rs, { updatedWithin: '30' }), 'a b')
-  assert.equal(filter(rs, { country: 'Nepal', updatedWithin: '30' }), 'b')
+  assert.equal(filter(rs, { countries: ['Nepal'], updatedWithin: '30' }), 'b')
+})
+
+test('several values in one filter widen it, while other filters still apply', () => {
+  const from = (id: string, country: string | null, reporting_period = '2026 Q3') =>
+    report(id, 1, { organization_id: `org-${id}`, organization: { name: id, country }, reporting_period })
+  const rs = [from('a', 'India'), from('b', 'Nepal', '2026 Q2'), from('c', 'Peru'), from('d', null, '2026 Q1')]
+  assert.equal(filter(rs, { countries: ['India', 'Nepal'] }), 'a b')
+  assert.equal(filter(rs, { organizations: ['org-a', 'org-d'] }), 'a d')
+  assert.equal(filter(rs, { periods: ['2026 Q1', '2026 Q2'] }), 'b d')
+  assert.equal(filter(rs, { countries: ['India', 'Nepal'], periods: ['2026 Q1', '2026 Q2'] }), 'b')
 })
 
 test('search looks at title, partner, country, period and code, ignoring case and outer spaces', () => {
@@ -124,5 +134,7 @@ test('the address bar is read safely, and partners cannot use staff-only filters
   assert.equal(read('updated=8').updatedWithin, null)
   const partner = read('sort=partner.asc&org=x&country=Nepal&quarter=2026 Q3', false)
   assert.equal(read('sort=country.asc', false).sort.key, 'updated')
-  assert.deepEqual([partner.sort.key, partner.organization, partner.country, partner.period], ['updated', null, null, '2026 Q3'])
+  assert.deepEqual([partner.sort.key, partner.organizations, partner.countries, partner.periods], ['updated', [], [], ['2026 Q3']])
+  assert.deepEqual(read('country=India&country=Nepal&country=India&country=').countries, ['India', 'Nepal'])
+  assert.deepEqual(read('').periods, [])
 })

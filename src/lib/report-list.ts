@@ -37,12 +37,12 @@ export interface ListedReport {
   organization: { name: string; country: string | null } | null
 }
 
-/** Everything that narrows the table except the status tabs. Null means "any". */
+/** Everything that narrows the table except the status tabs. An empty list or null means "any". */
 export interface ReportFilters {
   query: string
-  organization: string | null
-  country: string | null
-  period: string | null
+  organizations: string[]
+  countries: string[]
+  periods: string[]
   updatedWithin: UpdatedWithin | null
 }
 
@@ -91,13 +91,17 @@ export function periodOptions(reports: ListedReport[]) {
     .sort((a, b) => nullsLast(periodEnd(a.value), periodEnd(b.value), (x, y) => y - x) || text(a.value, b.value))
 }
 
+/** Whether a value is one of those chosen in a filter. Choosing none lets everything through. */
+const chosen = (values: string[], value: string | null | undefined) => !values.length || (value != null && values.includes(value))
+
+/** A report has to pass every filter, and passes one by matching any of the values chosen in it. */
 export function filterReports<T extends ListedReport>(reports: T[], f: ReportFilters, codeOf: (r: T) => string, now = Date.now()) {
   const q = f.query.trim().toLowerCase()
   const since = f.updatedWithin === null ? null : now - Number(f.updatedWithin) * 86_400_000
   return reports.filter((r) => {
-    if (f.organization !== null && r.organization_id !== f.organization) return false
-    if (f.country !== null && r.organization?.country !== f.country) return false
-    if (f.period !== null && periodKey(r.reporting_period) !== f.period) return false
+    if (!chosen(f.organizations, r.organization_id)) return false
+    if (!chosen(f.countries, r.organization?.country)) return false
+    if (!chosen(f.periods, periodKey(r.reporting_period))) return false
     if (since !== null && new Date(r.updated_at).getTime() < since) return false
     return (
       !q ||
@@ -154,7 +158,7 @@ export function pageButtons(page: number, pageCount: number): (number | 'gap')[]
 
 const oneOf = <T extends string>(options: readonly T[], value: string | null): T | null => options.find((o) => o === value) ?? null
 
-/** Reads the table's state from the address bar. Anything unrecognised is ignored. */
+/** Reads the table's state from the address bar. A filter with several values repeats its name: country=India&country=Nepal. Anything unrecognised is ignored. */
 export function readListParams(params: URLSearchParams, staff: boolean) {
   const [key, direction] = (params.get('sort') ?? '').split('.')
   const sortKey = oneOf(SORT_KEYS, key ?? null)
@@ -162,12 +166,13 @@ export function readListParams(params: URLSearchParams, staff: boolean) {
     sortKey && (staff || (sortKey !== 'partner' && sortKey !== 'country'))
       ? { key: sortKey, direction: oneOf(['asc', 'desc'], direction ?? null) ?? FIRST_DIRECTION[sortKey] }
       : DEFAULT_SORT
+  const list = (name: string) => [...new Set(params.getAll(name).filter(Boolean))]
   return {
     sort,
     page: Number(params.get('page') ?? 1),
-    organization: staff ? params.get('org') : null,
-    country: staff ? params.get('country') : null,
-    period: params.get('quarter'),
+    organizations: staff ? list('org') : [],
+    countries: staff ? list('country') : [],
+    periods: list('quarter'),
     updatedWithin: oneOf(UPDATED_WITHIN, params.get('updated')),
   }
 }
