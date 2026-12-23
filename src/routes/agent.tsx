@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowUp, Loader2, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { AGENT_MODELS, isAgentModel, MAX_QUESTION, useAsk, useConversation, useConversations, type AgentModel } from '@/lib/agent'
+import { AGENT_MODELS, isAgentModel, MAX_QUESTION, modelLabel, useAsk, useConversation, useConversations, type AgentModel } from '@/lib/agent'
 import { serverErrorMessage } from '@/lib/server-errors'
 import { timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -59,7 +59,6 @@ export default function AgentPage() {
     <>
       <PageHeader
         title={t('agent.title')}
-        description={t('agent.description')}
         actions={
           !empty && (
             <Button variant="outline" asChild>
@@ -208,7 +207,7 @@ function Composer({
             <SelectContent position="popper">
               {AGENT_MODELS.map((m) => (
                 <SelectItem key={m} value={m}>
-                  {t(`agent.modelHint.${m}`)}
+                  {t(`agent.modelHint.${m}`, { model: modelLabel(m) })}
                 </SelectItem>
               ))}
             </SelectContent>

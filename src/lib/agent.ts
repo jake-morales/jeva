@@ -5,13 +5,18 @@ import { FunctionsHttpError } from '@supabase/supabase-js'
 import { serverErrorMessage } from '@/lib/server-errors'
 import { supabase } from '@/lib/supabase/client'
 import type { Tables } from '@/types/database'
+import { isModelKey, MODELS, modelName, type ModelKey } from '../../supabase/functions/agent/models.ts'
 
 // The Agent runs in the `agent` Edge Function. This file sends it questions, follows its
 // progress, and reads saved conversations straight from the database (RLS: own ones only).
 
-export const AGENT_MODELS = ['opus', 'sonnet'] as const
-export type AgentModel = (typeof AGENT_MODELS)[number]
-export const isAgentModel = (v: unknown): v is AgentModel => AGENT_MODELS.includes(v as AgentModel)
+// The list the server uses, so a label always names the version that answers
+export type AgentModel = ModelKey
+export const AGENT_MODELS = Object.keys(MODELS) as AgentModel[]
+export const isAgentModel = isModelKey
+
+/** "Opus 5.6". Answers save the exact model ID; the first ones saved only "opus" or "sonnet". */
+export const modelLabel = (model: string) => modelName(isModelKey(model) ? MODELS[model] : model)
 
 export const MAX_QUESTION = 2000
 
