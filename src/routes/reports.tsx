@@ -1,17 +1,34 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Plus, Search } from 'lucide-react'
+import { useMemo, useRef } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowDown, ArrowUp, ChevronsUpDown, Plus, Search, X } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { useAuth, isStaffRole } from '@/lib/auth'
 import { serverErrorMessage } from '@/lib/server-errors'
 import { useOrganizations, useReports, type ReportListItem } from '@/lib/queries'
-import { reportCode, type ReportStatus } from '@/lib/status'
+import {
+  DEFAULT_SORT,
+  FILES_FILTERS,
+  FIRST_DIRECTION,
+  UPDATED_WITHIN,
+  compareText,
+  filesState,
+  filterReports,
+  paginate,
+  periodOptions,
+  readListParams,
+  sortReports,
+  type Sort,
+  type SortKey,
+} from '@/lib/report-list'
+import { reportCode, STATUS_ORDER, type ReportStatus } from '@/lib/status'
 import { timeAgo, formatDate } from '@/lib/format'
+import { currentLanguage } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/app-shell'
 import { StatusBadge } from '@/components/status-badge'
+import { TablePagination } from '@/components/table-pagination'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -45,44 +62,82 @@ const PARTNER_FILTERS: FilterDef[] = [
   { key: 'rejected', label: 'status.rejected.label', match: (s) => s === 'rejected' },
 ]
 
+const codeOf = (r: ReportListItem) => reportCode(r.organization?.name, r.reporting_period, r.id)
+
 export default function ReportsPage() {
   const { t } = useTranslation()
   const { profile } = useAuth()
   const staff = isStaffRole(profile?.role)
-  const filters = staff ? STAFF_FILTERS : PARTNER_FILTERS
-  const [params, setParams] = useSearchParams()
-  const active = (params.get('filter') as FilterKey) ?? filters[0]!.key
-  const orgFilter = params.get('org') ?? 'all'
-  const [query, setQuery] = useState('')
+  const tabs = staff ? STAFF_FILTERS : PARTNER_FILTERS
   const { data: reports, isLoading, error } = useReports()
   const { data: orgs } = useOrganizations()
   const navigate = useNavigate()
+  const { search } = useLocation()
+  const tableRef = useRef<HTMLDivElement>(null)
+  const language = currentLanguage()
 
-  const setParam = (key: string, value: string | null) => {
+  // The address bar holds the tab, search, filters, sort and page, so a view survives a reload and can be shared.
+  const [params, setParams] = useSearchParams()
+  const tab = tabs.find((f) => f.key === params.get('filter')) ?? tabs[0]!
+  const query = params.get('q') ?? ''
+  const { sort, page: requestedPage, organization, country, period, files, updatedWithin } = useMemo(
+    () => readListParams(params, staff),
+    [params, staff],
+  )
+  const narrowed = [query, organization, country, period, files, updatedWithin].some(Boolean)
+
+  /** Null removes a parameter. Any change to what is listed goes back to page 1. */
+  const update = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params)
-    if (value === null) next.delete(key)
-    else next.set(key, value)
+    for (const [key, value] of Object.entries({ page: null, ...changes })) {
+      if (value) next.set(key, value)
+      else next.delete(key)
+    }
     setParams(next, { replace: true })
   }
 
-  const scoped = useMemo(
-    () => (reports ?? []).filter((r) => orgFilter === 'all' || r.organization_id === orgFilter),
-    [reports, orgFilter],
-  )
+  const clearFilters = () => update({ q: null, org: null, country: null, period: null, files: null, updated: null })
 
-  const visible = useMemo(() => {
-    const def = filters.find((f) => f.key === active) ?? filters[0]!
-    const q = query.trim().toLowerCase()
-    return scoped.filter(
-      (r) =>
-        def.match(r.status) &&
-        (!q ||
-          r.title.toLowerCase().includes(q) ||
-          r.reporting_period.toLowerCase().includes(q) ||
-          r.organization?.name.toLowerCase().includes(q) ||
-          reportCode(r.organization?.name, r.reporting_period, r.id).toLowerCase().includes(q)),
-    )
-  }, [scoped, filters, active, query])
+  const toggleSort = (key: SortKey) => {
+    const direction = sort.key !== key ? FIRST_DIRECTION[key] : sort.direction === 'asc' ? 'desc' : 'asc'
+    const isDefault = key === DEFAULT_SORT.key && direction === DEFAULT_SORT.direction
+    update({ sort: isDefault ? null : `${key}.${direction}` })
+  }
+
+  const goToPage = (page: number) => {
+    update({ page: page === 1 ? null : String(page) })
+    const table = tableRef.current
+    if (table && table.getBoundingClientRect().top < 0) table.scrollIntoView({ block: 'start' })
+  }
+
+  // Everything but the tab, so each tab's count says what choosing it would show.
+  const scoped = useMemo(
+    () => filterReports(reports ?? [], { query, organization, country, period, files, updatedWithin }, codeOf),
+    [reports, query, organization, country, period, files, updatedWithin],
+  )
+  const sorted = useMemo(
+    () => sortReports(scoped.filter((r) => tab.match(r.status)), sort, STATUS_ORDER, language),
+    [scoped, tab, sort, language],
+  )
+  const page = paginate(sorted, requestedPage)
+
+  const countries = useMemo(
+    () => [...new Set(orgs?.map((o) => o.country).filter((c) => c !== null))].sort(compareText(language)),
+    [orgs, language],
+  )
+  const partners = orgs?.filter((o) => !country || o.country === country) ?? []
+  const periods = useMemo(() => periodOptions(reports ?? []), [reports])
+
+  const chooseCountry = (value: string | null) => {
+    // A partner from another country would leave the table empty.
+    const keepsPartner = !value || orgs?.find((o) => o.id === organization)?.country === value
+    update(keepsPartner ? { country: value } : { country: value, org: null })
+  }
+
+  const columnCount = staff ? 6 : 5
+  const head = (key: SortKey, className?: string) => (
+    <SortableHead label={t(`reports.column.${key}`)} sort={sort} sortKey={key} onSort={toggleSort} className={className} />
+  )
 
   return (
     <>
@@ -104,15 +159,15 @@ export default function ReportsPage() {
         }
       >
         <div className="-mb-5 mt-5 flex gap-5 overflow-x-auto" role="tablist" aria-label={t('reports.filterByStatus')}>
-          {filters.map((f) => {
+          {tabs.map((f) => {
             const count = scoped.filter((r) => f.match(r.status)).length
-            const selected = f.key === active
+            const selected = f.key === tab.key
             return (
               <button
                 key={f.key}
                 role="tab"
                 aria-selected={selected}
-                onClick={() => setParam('filter', f.key === filters[0]!.key ? null : f.key)}
+                onClick={() => update({ filter: f.key === tabs[0]!.key ? null : f.key })}
                 className={cn(
                   'flex shrink-0 items-center gap-1.5 border-b-2 border-transparent pb-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
                   selected && 'border-primary text-foreground',
@@ -139,26 +194,55 @@ export default function ReportsPage() {
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => update({ q: e.target.value })}
               placeholder={staff ? t('reports.searchStaff') : t('reports.searchPartner')}
               aria-label={t('reports.searchLabel')}
               className="pl-8"
             />
           </div>
           {staff && (
-            <Select value={orgFilter} onValueChange={(v) => setParam('org', v === 'all' ? null : v)}>
-              <SelectTrigger className="w-56" aria-label={t('reports.filterByPartner')}>
-                <SelectValue placeholder={t('reports.allPartners')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t('reports.allPartners')}</SelectItem>
-                {orgs?.map((o) => (
-                  <SelectItem key={o.id} value={o.id}>
-                    {o.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <>
+              <FilterSelect
+                label={t('reports.filterByPartner')}
+                anyLabel={t('reports.allPartners')}
+                value={organization}
+                options={partners.map((o) => ({ value: o.id, label: o.name }))}
+                onChange={(v) => update({ org: v })}
+              />
+              <FilterSelect
+                label={t('reports.filterByCountry')}
+                anyLabel={t('reports.allCountries')}
+                value={country}
+                options={countries.map((c) => ({ value: c, label: c }))}
+                onChange={chooseCountry}
+              />
+            </>
+          )}
+          <FilterSelect
+            label={t('reports.filterByPeriod')}
+            anyLabel={t('reports.anyPeriod')}
+            value={period}
+            options={periods}
+            onChange={(v) => update({ period: v })}
+          />
+          <FilterSelect
+            label={t('reports.filterByFiles')}
+            anyLabel={t('reports.anyFiles')}
+            value={files}
+            options={FILES_FILTERS.map((f) => ({ value: f, label: t(`reports.files.${f}`) }))}
+            onChange={(v) => update({ files: v })}
+          />
+          <FilterSelect
+            label={t('reports.filterByUpdated')}
+            anyLabel={t('reports.anyTime')}
+            value={updatedWithin}
+            options={UPDATED_WITHIN.map((days) => ({ value: days, label: t('reports.updatedWithin', { days }) }))}
+            onChange={(v) => update({ updated: v })}
+          />
+          {narrowed && (
+            <Button variant="ghost" className="text-muted-foreground" onClick={clearFilters}>
+              <X aria-hidden /> {t('reports.clearFilters')}
+            </Button>
           )}
         </div>
 
@@ -167,40 +251,41 @@ export default function ReportsPage() {
             {t('reports.loadFailed', { message: serverErrorMessage(error.message) })}
           </p>
         ) : (
-          <div className="overflow-hidden rounded-lg border border-border">
+          <div ref={tableRef} className="scroll-mt-4 overflow-hidden rounded-lg border border-border">
             <Table>
               <TableHeader className="bg-muted/50">
                 <TableRow>
-                  <TableHead className="min-w-64">{t('reports.column.report')}</TableHead>
-                  {staff && <TableHead>{t('reports.column.partner')}</TableHead>}
-                  <TableHead>{t('reports.column.period')}</TableHead>
-                  <TableHead>{t('reports.column.status')}</TableHead>
-                  <TableHead>{t('reports.column.files')}</TableHead>
-                  <TableHead className="text-right">{t('reports.column.updated')}</TableHead>
+                  {head('report', 'min-w-64')}
+                  {staff && head('partner')}
+                  {head('period')}
+                  {head('status')}
+                  {head('files')}
+                  {head('updated', 'text-right')}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {isLoading &&
                   Array.from({ length: 6 }).map((_, i) => (
                     <TableRow key={i}>
-                      <TableCell colSpan={staff ? 6 : 5}>
+                      <TableCell colSpan={columnCount}>
                         <Skeleton className="h-5 w-full" />
                       </TableCell>
                     </TableRow>
                   ))}
                 {!isLoading &&
-                  visible.map((r) => (
-                    <ReportRow key={r.id} report={r} staff={staff} onOpen={() => navigate(`/reports/${r.id}`)} />
+                  page.rows.map((r) => (
+                    <ReportRow key={r.id} report={r} staff={staff} listSearch={search} onOpen={() => navigate(`/reports/${r.id}`, { state: { listSearch: search } })} />
                   ))}
-                {!isLoading && visible.length === 0 && (
+                {!isLoading && page.total === 0 && (
                   <TableRow>
-                    <TableCell colSpan={staff ? 6 : 5} className="py-12 text-center">
-                      <EmptyState staff={staff} filtered={(reports?.length ?? 0) > 0} />
+                    <TableCell colSpan={columnCount} className="py-12 text-center">
+                      <EmptyState staff={staff} filtered={(reports?.length ?? 0) > 0} onClear={narrowed ? clearFilters : undefined} />
                     </TableCell>
                   </TableRow>
                 )}
               </TableBody>
             </Table>
+            {!isLoading && page.total > 0 && <TablePagination page={page} onPage={goToPage} />}
           </div>
         )}
       </div>
@@ -208,23 +293,87 @@ export default function ReportsPage() {
   )
 }
 
-function ReportRow({ report: r, staff, onOpen }: { report: ReportListItem; staff: boolean; onOpen: () => void }) {
+function SortableHead({
+  label,
+  sort,
+  sortKey,
+  onSort,
+  className,
+}: {
+  label: string
+  sort: Sort
+  sortKey: SortKey
+  onSort: (key: SortKey) => void
+  className?: string
+}) {
+  const active = sort.key === sortKey
+  const Icon = !active ? ChevronsUpDown : sort.direction === 'asc' ? ArrowUp : ArrowDown
+  return (
+    <TableHead className={className} aria-sort={!active ? undefined : sort.direction === 'asc' ? 'ascending' : 'descending'}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className={cn('-mx-1.5 px-1.5 text-sm hover:bg-muted', active ? 'text-foreground' : 'text-muted-foreground')}
+        onClick={() => onSort(sortKey)}
+      >
+        {label}
+        <Icon aria-hidden className={cn(active ? 'text-primary' : 'opacity-60')} />
+      </Button>
+    </TableHead>
+  )
+}
+
+// Radix Select has no empty value, so "any" stands in for it. Ids, countries and periods are never this.
+const ANY = '__any'
+
+function FilterSelect({
+  label,
+  anyLabel,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  anyLabel: string
+  value: string | null
+  options: { value: string; label: string }[]
+  onChange: (value: string | null) => void
+}) {
+  return (
+    <Select value={value ?? ANY} onValueChange={(v) => onChange(v === ANY ? null : v)}>
+      <SelectTrigger aria-label={label} className={cn('max-w-56', value && 'border-primary/40 bg-accent text-accent-foreground')}>
+        {/* The filter's name stands in while the options load, or if the address bar names one that's gone. */}
+        <SelectValue>{value === null ? anyLabel : (options.find((o) => o.value === value)?.label ?? label)}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ANY}>{anyLabel}</SelectItem>
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+function ReportRow({ report: r, staff, listSearch, onOpen }: { report: ReportListItem; staff: boolean; listSearch: string; onOpen: () => void }) {
   const { t } = useTranslation()
-  const hasNarrative = r.documents.some((d) => d.kind === 'narrative')
-  const hasFinancial = r.documents.some((d) => d.kind === 'financial')
+  const files = filesState(r.documents)
   const needsPartner = !staff && (r.status === 'submitting' || r.status === 'changes_requested')
   return (
     <TableRow className="cursor-pointer" onClick={onOpen}>
       <TableCell>
         <Link
           to={`/reports/${r.id}`}
+          state={{ listSearch }}
           className="font-medium text-foreground hover:text-primary focus-visible:underline focus-visible:outline-none"
           onClick={(e) => e.stopPropagation()}
         >
           {r.title}
         </Link>
         <div className="tabular mt-0.5 font-mono text-xs text-muted-foreground">
-          {reportCode(r.organization?.name, r.reporting_period, r.id)}
+          {codeOf(r)}
           {needsPartner && (
             <span className="ml-2 font-sans font-medium" style={{ color: 'var(--status-changes-fg)' }}>
               · {t('reports.filter.needsYou')}
@@ -243,13 +392,12 @@ function ReportRow({ report: r, staff, onOpen }: { report: ReportListItem; staff
         <StatusBadge status={r.status} />
       </TableCell>
       <TableCell className="whitespace-nowrap text-sm">
-        {hasNarrative && hasFinancial ? (
-          <span className="text-muted-foreground">{t('reports.files.both')}</span>
-        ) : (
-          <span style={{ color: 'var(--status-changes-fg)' }} className="font-medium">
-            {t(!hasNarrative && !hasFinancial ? 'reports.files.none' : !hasNarrative ? 'reports.files.narrativeMissing' : 'reports.files.financialMissing')}
-          </span>
-        )}
+        <span
+          className={files === 'both' ? 'text-muted-foreground' : 'font-medium'}
+          style={files === 'both' ? undefined : { color: 'var(--status-changes-fg)' }}
+        >
+          {t(`reports.files.${files}`)}
+        </span>
       </TableCell>
       <TableCell className="text-right whitespace-nowrap text-muted-foreground" title={formatDate(r.updated_at)}>
         {timeAgo(r.updated_at)}
@@ -258,9 +406,19 @@ function ReportRow({ report: r, staff, onOpen }: { report: ReportListItem; staff
   )
 }
 
-function EmptyState({ staff, filtered }: { staff: boolean; filtered: boolean }) {
+function EmptyState({ staff, filtered, onClear }: { staff: boolean; filtered: boolean; onClear?: () => void }) {
   const { t } = useTranslation()
-  if (filtered) return <p className="text-sm text-muted-foreground">{t('reports.empty.filtered')}</p>
+  if (filtered)
+    return (
+      <div>
+        <p className="text-sm text-muted-foreground">{t('reports.empty.filtered')}</p>
+        {onClear && (
+          <Button variant="outline" size="sm" className="mt-3" onClick={onClear}>
+            {t('reports.clearFilters')}
+          </Button>
+        )}
+      </div>
+    )
   return staff ? (
     <p className="text-sm text-muted-foreground">{t('reports.empty.staff')}</p>
   ) : (

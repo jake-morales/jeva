@@ -138,12 +138,22 @@
   },
   "reports": {
     "title": "रिपोर्टहरू",
-    "staffDescription": "सबै साझेदार रिपोर्ट, पछिल्लो गतिविधि भएको पहिले। अपडेट लाइभ आउँछन्।",
+    "staffDescription": "सबै साझेदार रिपोर्ट। अपडेट लाइभ आउँछन्।",
     "partnerDescription": "{{organization}} का रिपोर्टहरू। अपडेट लाइभ आउँछन्।",
     "new": "नयाँ रिपोर्ट",
     "filterByStatus": "स्थितिअनुसार रिपोर्ट छान्नुहोस्",
     "filterByPartner": "साझेदारअनुसार छान्नुहोस्",
     "allPartners": "सबै साझेदार",
+    "filterByCountry": "देशअनुसार छान्नुहोस्",
+    "allCountries": "सबै देश",
+    "filterByPeriod": "अवधिअनुसार छान्नुहोस्",
+    "anyPeriod": "सबै अवधि",
+    "filterByFiles": "फाइलअनुसार छान्नुहोस्",
+    "anyFiles": "सबै फाइल",
+    "filterByUpdated": "पछिल्लो अद्यावधिकअनुसार छान्नुहोस्",
+    "anyTime": "जुनसुकै समय अद्यावधिक",
+    "updatedWithin": "पछिल्लो {{days}} दिनमा अद्यावधिक",
+    "clearFilters": "फिल्टर हटाउनुहोस्",
     "searchStaff": "शीर्षक, साझेदार, अवधि वा कोड खोज्नुहोस्",
     "searchPartner": "शीर्षक, अवधि वा कोड खोज्नुहोस्",
     "searchLabel": "रिपोर्ट खोज्नुहोस्",
@@ -167,7 +177,16 @@
       "both": "दुवै संलग्न",
       "none": "अझै छैन",
       "narrativeMissing": "नरेटिभ बाँकी",
-      "financialMissing": "वित्तीय बाँकी"
+      "financialMissing": "वित्तीय बाँकी",
+      "incomplete": "कुनै फाइल बाँकी"
+    },
+    "pagination": {
+      "label": "रिपोर्टका पृष्ठहरू",
+      "range": "{{total}} मध्ये {{from}}–{{to}} देखाइँदै",
+      "page": "पृष्ठ {{page}}",
+      "pageOf": "पृष्ठ {{page}} / {{total}}",
+      "previous": "अघिल्लो पृष्ठ",
+      "next": "अर्को पृष्ठ"
     },
     "empty": {
       "filtered": "यो फिल्टरसँग मिल्ने रिपोर्ट छैन।",

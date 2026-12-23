@@ -38,6 +38,10 @@ Every transition writes a row to `report_status_events`. The report page shows t
 
 RLS decides what each user can *read*. A few explicit Postgres functions decide what each user can *do*: they are the only way to change a report's status, and direct writes are revoked. The one action that needs elevated privileges, creating a user, runs server-side in an Edge Function. Business rules therefore live in six small functions that are easy to read, and a client cannot get around them, whether it is the React app, curl or the browser console. `supabase/tests/workflow_security.sql` checks this with assertions covering cross-organization access, forbidden transitions, outdated saves, missing comments and anonymous access, then rolls everything back.
 
+## Finding a report
+
+The reports table shows 15 at a time. Every column sorts, and staff can filter by status, partner, country, period, files and last update (partners get the same, minus partner and country) or search by title, partner, country, period or code. The view lives in the address bar, so it survives a reload and can be shared as a link. The browser holds the whole list and does this work itself; the rules are in `src/lib/report-list.ts`.
+
 ## Writing a report on a poor connection
 
 A report has three sections (Summary, Results, Next steps), and the form saves by itself:
@@ -115,12 +119,12 @@ src/
   routes/          login, reports, report-new, report-detail, dashboard, accounts
   components/      app shell, status badge, document uploader, Supabase UI blocks, shadcn/ui
   i18n/            language setup and the en/es/ne/km catalogs
-  lib/             supabase client, auth context, queries + realtime, report auto-save, dashboard numbers, status keys, formatting
+  lib/             supabase client, auth context, queries + realtime, report auto-save, reports table rules, dashboard numbers, status keys, formatting
   types/database.ts  generated from the schema
 supabase/
   migrations/      schema, RLS, workflow RPCs, storage, realtime + dashboard views
   functions/admin-create-user/
   tests/workflow_security.sql
 scripts/seed-demo.ts, demo-partners.ts
-tests/               auto-save and dashboard tests (npm test, needs Node 24.5+)
+tests/               auto-save, reports table and dashboard tests (npm test, needs Node 24.5+)
 ```

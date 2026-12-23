@@ -138,12 +138,22 @@
   },
   "reports": {
     "title": "Reports",
-    "staffDescription": "Every partner report, newest activity first. Updates arrive live.",
+    "staffDescription": "Every partner report. Updates arrive live.",
     "partnerDescription": "Reports from {{organization}}. Updates arrive live.",
     "new": "New report",
     "filterByStatus": "Filter reports by status",
     "filterByPartner": "Filter by partner",
     "allPartners": "All partners",
+    "filterByCountry": "Filter by country",
+    "allCountries": "All countries",
+    "filterByPeriod": "Filter by period",
+    "anyPeriod": "Any period",
+    "filterByFiles": "Filter by files",
+    "anyFiles": "Any files",
+    "filterByUpdated": "Filter by last update",
+    "anyTime": "Updated any time",
+    "updatedWithin": "Updated in the last {{days}} days",
+    "clearFilters": "Clear filters",
     "searchStaff": "Search title, partner, period or code",
     "searchPartner": "Search title, period or code",
     "searchLabel": "Search reports",
@@ -167,7 +177,16 @@
       "both": "Both attached",
       "none": "None yet",
       "narrativeMissing": "Narrative missing",
-      "financialMissing": "Financial missing"
+      "financialMissing": "Financial missing",
+      "incomplete": "Any file missing"
+    },
+    "pagination": {
+      "label": "Pages of reports",
+      "range": "Showing {{from}}–{{to}} of {{total}}",
+      "page": "Page {{page}}",
+      "pageOf": "Page {{page}} of {{total}}",
+      "previous": "Previous page",
+      "next": "Next page"
     },
     "empty": {
       "filtered": "No reports match this filter.",

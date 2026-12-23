@@ -138,12 +138,22 @@
   },
   "reports": {
     "title": "របាយការណ៍",
-    "staffDescription": "របាយការណ៍ដៃគូទាំងអស់ ដោយបង្ហាញសកម្មភាពថ្មីបំផុតមុនគេ។ ព័ត៌មានថ្មីបង្ហាញភ្លាមៗ។",
+    "staffDescription": "របាយការណ៍ដៃគូទាំងអស់។ ព័ត៌មានថ្មីបង្ហាញភ្លាមៗ។",
     "partnerDescription": "របាយការណ៍ពី {{organization}}។ ព័ត៌មានថ្មីបង្ហាញភ្លាមៗ។",
     "new": "របាយការណ៍ថ្មី",
     "filterByStatus": "ត្រងរបាយការណ៍តាមស្ថានភាព",
     "filterByPartner": "ត្រងតាមដៃគូ",
     "allPartners": "ដៃគូទាំងអស់",
+    "filterByCountry": "ត្រងតាមប្រទេស",
+    "allCountries": "ប្រទេសទាំងអស់",
+    "filterByPeriod": "ត្រងតាមរយៈពេល",
+    "anyPeriod": "រយៈពេលទាំងអស់",
+    "filterByFiles": "ត្រងតាមឯកសារ",
+    "anyFiles": "ឯកសារទាំងអស់",
+    "filterByUpdated": "ត្រងតាមការកែប្រែចុងក្រោយ",
+    "anyTime": "បានកែប្រែនៅពេលណាក៏បាន",
+    "updatedWithin": "បានកែប្រែក្នុង {{days}} ថ្ងៃចុងក្រោយ",
+    "clearFilters": "សម្អាតតម្រង",
     "searchStaff": "ស្វែងរកចំណងជើង ដៃគូ រយៈពេល ឬលេខកូដ",
     "searchPartner": "ស្វែងរកចំណងជើង រយៈពេល ឬលេខកូដ",
     "searchLabel": "ស្វែងរករបាយការណ៍",
@@ -167,7 +177,16 @@
       "both": "បានភ្ជាប់ទាំងពីរ",
       "none": "មិនទាន់មាន",
       "narrativeMissing": "ខ្វះរបាយការណ៍បរិយាយ",
-      "financialMissing": "ខ្វះរបាយការណ៍ហិរញ្ញវត្ថុ"
+      "financialMissing": "ខ្វះរបាយការណ៍ហិរញ្ញវត្ថុ",
+      "incomplete": "ខ្វះឯកសារណាមួយ"
+    },
+    "pagination": {
+      "label": "ទំព័ររបាយការណ៍",
+      "range": "បង្ហាញ {{from}}–{{to}} នៃ {{total}}",
+      "page": "ទំព័រ {{page}}",
+      "pageOf": "ទំព័រ {{page}} នៃ {{total}}",
+      "previous": "ទំព័រមុន",
+      "next": "ទំព័របន្ទាប់"
     },
     "empty": {
       "filtered": "គ្មានរបាយការណ៍ត្រូវនឹងតម្រងនេះទេ។",
